@@ -41,10 +41,7 @@ def _end_index_for_byte_target(
 ) -> int:
     target_end_byte = byte_offsets[start_index] + target_size
     end_index = start_index + 1
-    while (
-        end_index + 1 < len(byte_offsets)
-        and byte_offsets[end_index + 1] <= target_end_byte
-    ):
+    while end_index + 1 < len(byte_offsets) and byte_offsets[end_index + 1] <= target_end_byte:
         end_index += 1
     return end_index
 

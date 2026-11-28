@@ -3,9 +3,17 @@ from agenttrace.agents.analysis.bm25 import ChunkBM25Index
 
 def test_bm25_returns_relevant_chunks_first():
     chunks = [
-        {"chunk_id": "c1", "file_path": "src/agent.py", "content": "class Agent:\n    def run(self):\n        tool.call()"},
+        {
+            "chunk_id": "c1",
+            "file_path": "src/agent.py",
+            "content": "class Agent:\n    def run(self):\n        tool.call()",
+        },
         {"chunk_id": "c2", "file_path": "src/utils.py", "content": "def helper():\n    return 42"},
-        {"chunk_id": "c3", "file_path": "src/tool.py", "content": "class Tool:\n    def call(self):\n        pass"},
+        {
+            "chunk_id": "c3",
+            "file_path": "src/tool.py",
+            "content": "class Tool:\n    def call(self):\n        pass",
+        },
     ]
     index = ChunkBM25Index(chunks)
     results = index.search("agent tool", top_k=3)
@@ -29,9 +37,21 @@ def test_bm25_empty_query_returns_empty():
 
 def test_bm25_get_scores_dict():
     chunks = [
-        {"chunk_id": "c1", "file_path": "src/agent.py", "content": "agent tool prompt model context"},
-        {"chunk_id": "c2", "file_path": "src/utils.py", "content": "helper function for formatting"},
-        {"chunk_id": "c3", "file_path": "src/config.py", "content": "configuration settings loader"},
+        {
+            "chunk_id": "c1",
+            "file_path": "src/agent.py",
+            "content": "agent tool prompt model context",
+        },
+        {
+            "chunk_id": "c2",
+            "file_path": "src/utils.py",
+            "content": "helper function for formatting",
+        },
+        {
+            "chunk_id": "c3",
+            "file_path": "src/config.py",
+            "content": "configuration settings loader",
+        },
         {"chunk_id": "c4", "file_path": "src/test.py", "content": "test fixture for agent"},
     ]
     index = ChunkBM25Index(chunks)

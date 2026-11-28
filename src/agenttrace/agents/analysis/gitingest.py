@@ -7,7 +7,6 @@ import httpx
 
 from agenttrace.agents.analysis.schemas.input import SourceFile
 
-
 FILE_RE = re.compile(
     r"^={48}\nFILE: (?P<path>.+?)\n={48}\n(?P<content>.*?)(?=\n={48}\nFILE: |\Z)",
     re.DOTALL | re.MULTILINE,
@@ -24,9 +23,7 @@ def parse_gitingest_output(raw: str) -> list[SourceFile]:
     return files
 
 
-def build_gitingest_url(
-    github_url: str, base_url: str = "https://gitingest.com"
-) -> str:
+def build_gitingest_url(github_url: str, base_url: str = "https://gitingest.com") -> str:
     parsed = urlparse(github_url)
     repository_path = parsed.path if parsed.scheme else github_url
     return f"{base_url.rstrip('/')}/{repository_path.strip('/')}"
@@ -40,6 +37,7 @@ def fetch_gitingest_text(url: str) -> str:
         url = parsed._replace(path=api_path).geturl()
 
     from agenttrace.config import get_settings
+
     settings = get_settings()
     headers = {}
     if settings.repo_ingest_host_header:

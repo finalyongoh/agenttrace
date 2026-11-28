@@ -84,7 +84,7 @@ class SourceInventory:
         lines = record.lines
         start = max(1, line_start)
         end = min(max(start, line_end), len(lines))
-        return "\n".join(lines[start - 1:end])
+        return "\n".join(lines[start - 1 : end])
 
     def build_evidence_ref(
         self,

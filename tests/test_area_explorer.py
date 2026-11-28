@@ -1,27 +1,35 @@
-import pytest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
-from agenttrace.agents.analysis.nodes.area_explorer import area_explorer, _sanitize_ref, _build_mock_result
+import pytest
+
+from agenttrace.agents.analysis.nodes.area_explorer import (
+    _build_mock_result,
+    _sanitize_ref,
+    area_explorer,
+)
 from agenttrace.agents.analysis.schemas.result import (
+    COMMON_ANALYSIS_AREAS,
     AreaExplorationResult,
     AreaFinding,
     EvidenceRef,
-    COMMON_ANALYSIS_AREAS,
 )
 
 
 @pytest.fixture(autouse=True)
 def disable_openai_api_key(monkeypatch):
     import agenttrace.config
+
     original_get_settings = agenttrace.config.get_settings
 
     def mocked_get_settings():
         settings = original_get_settings()
         from dataclasses import replace
+
         return replace(settings, openai_api_key=None)
 
     monkeypatch.setattr(agenttrace.config, "get_settings", mocked_get_settings)
     import agenttrace.agents.analysis.nodes.area_explorer as ae_module
+
     monkeypatch.setattr(ae_module, "get_settings", mocked_get_settings)
 
 
@@ -56,7 +64,7 @@ def test_mock_result_uses_repo_map_and_source_files_as_evidence(tmp_path):
         encoding="utf-8",
     )
     (repo / "package.json").write_text(
-        "{\"dependencies\":{\"@modelcontextprotocol/sdk\":\"latest\"}}\n",
+        '{"dependencies":{"@modelcontextprotocol/sdk":"latest"}}\n',
         encoding="utf-8",
     )
     state = {
@@ -90,8 +98,7 @@ def test_mock_result_uses_repo_map_and_source_files_as_evidence(tmp_path):
     assert result["evidence_refs"][0]["content_hash"].startswith("sha256:")
     assert result["agent_type"] == "MCP"
     assert any(
-        af["status"] in {"confirmed", "partially_confirmed"}
-        and af["findings"][0]["evidence_refs"]
+        af["status"] in {"confirmed", "partially_confirmed"} and af["findings"][0]["evidence_refs"]
         for af in result["area_findings"]
     )
 
@@ -167,7 +174,9 @@ def test_mock_result_prioritizes_core_server_over_cli_command_for_context_repos(
 
     result = _build_mock_result(state)
     refs_by_id = {ref["id"]: ref for ref in result["evidence_refs"]}
-    execution = next(area for area in result["area_findings"] if area["area_id"] == "execution-flow")
+    execution = next(
+        area for area in result["area_findings"] if area["area_id"] == "execution-flow"
+    )
     first_execution_ref = execution["findings"][0]["evidence_refs"][0]
 
     assert result["evidence_refs"][0]["path"] == "packages/mcp/src/server.ts"
@@ -228,9 +237,13 @@ def test_area_explorer_with_mock_agent(monkeypatch):
 
     mock_area_findings = [
         AreaFinding(
-            area_id=aid, area_name=aname,
-            status="confirmed", summary=f"{aname} 요약",
-            findings=[], limitations=[], unresolved_questions=[],
+            area_id=aid,
+            area_name=aname,
+            status="confirmed",
+            summary=f"{aname} 요약",
+            findings=[],
+            limitations=[],
+            unresolved_questions=[],
         )
         for aid, aname in COMMON_ANALYSIS_AREAS
     ]
@@ -256,6 +269,7 @@ def test_area_explorer_with_mock_agent(monkeypatch):
     monkeypatch.setattr(ae_module, "get_settings", lambda: MagicMock(openai_api_key="fake-key"))
 
     import langchain.agents
+
     monkeypatch.setattr(langchain.agents, "create_agent", mock_agent_builder)
 
     state = {
@@ -324,24 +338,27 @@ def test_area_explorer_hydrates_agent_evidence_from_source_file(monkeypatch, tmp
     monkeypatch.setattr(ae_module, "get_settings", lambda: MagicMock(openai_api_key="fake-key"))
 
     import langchain.agents
+
     monkeypatch.setattr(langchain.agents, "create_agent", MagicMock(return_value=mock_compiled))
 
-    result = area_explorer({
-        "run_id": "test-run",
-        "local_repo_dir": str(repo),
-        "readme": "# Test Repo",
-        "file_tree": [{"path": "src/main.py"}],
-        "repo_map": {
-            "files": {
-                "src/main.py": {
-                    "definitions": ["create_agent"],
-                    "references": ["tool", "search"],
-                    "category": "source",
+    result = area_explorer(
+        {
+            "run_id": "test-run",
+            "local_repo_dir": str(repo),
+            "readme": "# Test Repo",
+            "file_tree": [{"path": "src/main.py"}],
+            "repo_map": {
+                "files": {
+                    "src/main.py": {
+                        "definitions": ["create_agent"],
+                        "references": ["tool", "search"],
+                        "category": "source",
+                    }
                 }
-            }
-        },
-        "file_catalog": [{"path": "src/main.py", "category": "source"}],
-    })
+            },
+            "file_catalog": [{"path": "src/main.py", "category": "source"}],
+        }
+    )
 
     ref = result["evidence_refs"][0]
     assert ref["content_excerpt"] == "def create_agent():\n    return {'tool': 'search'}"
@@ -370,22 +387,25 @@ def test_area_explorer_can_skip_agent_and_use_fallback(monkeypatch, tmp_path):
         raise AssertionError("create_agent should not be called")
 
     import langchain.agents
+
     monkeypatch.setattr(langchain.agents, "create_agent", fail_create_agent)
 
-    result = area_explorer({
-        "run_id": "test-run",
-        "local_repo_dir": str(repo),
-        "repo_map": {
-            "files": {
-                "src/server.ts": {
-                    "definitions": ["createMcpServer"],
-                    "references": ["tool", "search", "mcp"],
-                    "category": "source",
+    result = area_explorer(
+        {
+            "run_id": "test-run",
+            "local_repo_dir": str(repo),
+            "repo_map": {
+                "files": {
+                    "src/server.ts": {
+                        "definitions": ["createMcpServer"],
+                        "references": ["tool", "search", "mcp"],
+                        "category": "source",
+                    }
                 }
-            }
-        },
-        "file_catalog": [{"path": "src/server.ts", "category": "source"}],
-    })
+            },
+            "file_catalog": [{"path": "src/server.ts", "category": "source"}],
+        }
+    )
 
     assert result["evidence_refs"]
     assert result["agent_type"] == "MCP"

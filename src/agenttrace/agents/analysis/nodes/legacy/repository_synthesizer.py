@@ -26,18 +26,19 @@ def repository_synthesizer(state: AnalysisState) -> AnalysisState:
     log.info("시작")
     tasks = state.get("analysis_plan", {}).get("tasks", [])
 
-    results_by_id = {
-        result.get("task_id"): result
-        for result in state.get("task_results", [])
-    }
+    results_by_id = {result.get("task_id"): result for result in state.get("task_results", [])}
     required_tasks = [task for task in tasks if task.get("required")]
     required_results = [results_by_id.get(task.get("task_id")) for task in required_tasks]
 
     if required_tasks and any(not result for result in required_results):
         analysis_status = "insufficient_evidence"
-    elif any(result and result.get("status") == "INSUFFICIENT_EVIDENCE" for result in required_results):
+    elif any(
+        result and result.get("status") == "INSUFFICIENT_EVIDENCE" for result in required_results
+    ):
         analysis_status = "insufficient_evidence"
-    elif any(result.get("status") == "INSUFFICIENT_EVIDENCE" for result in state.get("task_results", [])):
+    elif any(
+        result.get("status") == "INSUFFICIENT_EVIDENCE" for result in state.get("task_results", [])
+    ):
         analysis_status = "completed_with_limitations"
     elif not state.get("claims"):
         analysis_status = "uncertain_classification"
@@ -46,7 +47,9 @@ def repository_synthesizer(state: AnalysisState) -> AnalysisState:
 
     metadata = state.get("metadata", {}) or {}
     primary_language = metadata.get("primary_language") or metadata.get("language") or "Unknown"
-    agent_type = AGENT_TYPE_MAP.get(str(state.get("agent_type", "Unknown")), state.get("agent_type") or "Unknown")
+    agent_type = AGENT_TYPE_MAP.get(
+        str(state.get("agent_type", "Unknown")), state.get("agent_type") or "Unknown"
+    )
     if agent_type in {None, "Unknown"}:
         agent_type = _infer_agent_type(state)
 
@@ -91,17 +94,20 @@ def repository_synthesizer(state: AnalysisState) -> AnalysisState:
 
     # Record analysis limitations notes
     limitations_notes = list(state.get("analysis_limitations", {}).get("notes", []))
-    
+
     evidence_signals = state.get("evidence_signals", [])
-    has_implementation_evidence = any(sig.get("signal_type") == "IMPLEMENTATION_EVIDENCE" for sig in evidence_signals)
-    has_documentation_evidence = any(sig.get("signal_type") == "DOCUMENTATION_CORROBORATION" for sig in evidence_signals)
-    
+    has_implementation_evidence = any(
+        sig.get("signal_type") == "IMPLEMENTATION_EVIDENCE" for sig in evidence_signals
+    )
+
     if evidence_signals and not has_implementation_evidence:
         if analysis_status == "completed":
             analysis_status = "completed_with_limitations"
-        limitations_notes.extend([
-            "대부분의 Claim이 구현 코드가 아닌 문서 근거로 검토됨",
-        ])
+        limitations_notes.extend(
+            [
+                "대부분의 Claim이 구현 코드가 아닌 문서 근거로 검토됨",
+            ]
+        )
         if agent_type == "MCP":
             limitations_notes.append("일부 기능은 실제 MCP 서버 구현 경로에서 확인되지 않음")
         else:
@@ -115,10 +121,15 @@ def repository_synthesizer(state: AnalysisState) -> AnalysisState:
 
     follow_up_guide = {
         "ko": "README 및 탐지된 근거 신호(Evidence Signals) 목록을 참고하여 실제 샌드박스 보안 경계 및 OCI 호환 여부를 소스 코드에서 재차 확인하십시오.",
-        "en": "Refer to the README and detected Evidence Signals to manually verify sandbox security boundaries and OCI compatibility within the source code."
+        "en": "Refer to the README and detected Evidence Signals to manually verify sandbox security boundaries and OCI compatibility within the source code.",
     }
 
-    log.info("완료", status=analysis_status, agent_type=agent_type, duration_ms=int((time.perf_counter() - _t) * 1000))
+    log.info(
+        "완료",
+        status=analysis_status,
+        agent_type=agent_type,
+        duration_ms=int((time.perf_counter() - _t) * 1000),
+    )
     return {
         "synthesis": {
             "analysis_status": analysis_status,
@@ -133,18 +144,20 @@ def repository_synthesizer(state: AnalysisState) -> AnalysisState:
             "missing_inputs": state.get("analysis_limitations", {}).get("missing_inputs", []),
             "truncated_inputs": state.get("analysis_limitations", {}).get("truncated_inputs", []),
             "notes": list(dict.fromkeys(limitations_notes)),
-        }
+        },
     }
 
 
 def _infer_agent_type(state: AnalysisState) -> str:
     metadata = state.get("metadata", {}) or {}
-    text = " ".join([
-        str(metadata.get("description", "")),
-        " ".join(metadata.get("topics", []) or []),
-        state.get("readme", ""),
-        " ".join(item.get("path", "") for item in state.get("file_tree", [])),
-    ]).lower()
+    text = " ".join(
+        [
+            str(metadata.get("description", "")),
+            " ".join(metadata.get("topics", []) or []),
+            state.get("readme", ""),
+            " ".join(item.get("path", "") for item in state.get("file_tree", [])),
+        ]
+    ).lower()
     if "mcp" in text:
         return "MCP"
     if "skill" in text:

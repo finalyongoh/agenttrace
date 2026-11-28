@@ -32,6 +32,35 @@ uv remove <package_name>
 ### 가상환경 경로
 * 모든 실행 환경은 프로젝트 루트의 `.venv/` 내에 설정됩니다.
 
+### 공통 품질 검사와 자동 실행
+
+```bash
+uv sync --locked --extra dev
+uv run --locked python scripts/quality.py hooks  # 최초 한 번 Git hook 설치
+uv run --locked python scripts/quality.py fix    # 포맷·import 정리
+uv run --locked python scripts/quality.py check  # lint → 포맷 검사 → 타입 검사 → 전체 테스트
+```
+
+에이전트와 CI도 같은 `check` 명령을 사용합니다. 실패한 단계가 있으면 즉시
+중단하고 그 종료 코드를 반환합니다. `lint`, `format-check`, `typecheck`, `test`를
+인자로 넘겨 개별 검사도 실행할 수 있습니다. 일반 검사는 파일을 수정하지 않습니다.
+
+규칙은 `pyproject.toml`, 검사 도구 버전은 `uv.lock`에서 공유합니다. VS Code에서는
+Python 확장과 Ruff를 설치하고 `.venv`를 인터프리터로 선택한 뒤 프로젝트 환경의
+Ruff를 사용합니다. 저장 시 `editor.formatOnSave`와
+`source.organizeImports.ruff: explicit`을 사용하면 같은 규칙이 적용됩니다.
+
+기존 코드의 타입 진단 311건은 `.basedpyright/baseline.json`에 기록되어 있습니다.
+타입 검사는 이 목록에 없는 새 오류를 거부합니다. `--writebaseline`은 일반 작업에
+사용하지 않습니다. 기존 오류를 해결했다면 `uv run --locked basedpyright`로 제거된
+진단만 갱신하고 변경을 검토합니다. CI와 공통 검사 명령은 baseline을 잠가 검사합니다.
+
+테스트는 실행 중인 DB나 API 키 없이 동작합니다. `pytest-socket`으로 외부 네트워크를
+차단하고, PostgreSQL 연결은 테스트에서 명시적으로 대체해야 합니다. 실제 `.env`는
+읽지 않으며, dotenv 설정 테스트만 `allow_test_dotenv` fixture로 임시 파일을 읽습니다.
+참조 문서는 `finalyongoh/docs`를 `docs/reference`에 checkout한 뒤 현재 하위 디렉터리
+구조 그대로 참조합니다. 로컬 호환용 링크나 문서 복사는 필요하지 않습니다.
+
 ---
 
 ## 2. 환경 설정 (Environment Variables)

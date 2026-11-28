@@ -31,11 +31,16 @@
 
 ## 3. Development Workflow (개발 절차)
 
+- **공통 품질 검사**: 작업 완료 전에 `rtk uv run --locked python scripts/quality.py check`를 실행합니다. 이 명령은 lint, 포맷 검사, 타입 검사, 전체 pytest를 순서대로 실행하고 첫 실패에서 중단합니다.
+- **포맷·import 정리**: Python 파일 수정 후 `rtk uv run --locked python scripts/quality.py fix`를 실행합니다. 규칙은 `pyproject.toml`, 도구 버전은 `uv.lock`을 따릅니다.
+- **커밋 자동 검사**: 최초 설정 시 `rtk uv sync --locked --extra dev` 후 `rtk uv run --locked python scripts/quality.py hooks`를 실행합니다. Git hook은 변경 Python 파일의 lint/import/format과 프로젝트 타입 검사를 자동 실행합니다.
+- **타입 오류 baseline**: `.basedpyright/baseline.json`은 도입 시점의 기존 진단 목록입니다. 새 오류를 숨기기 위해 `--writebaseline`을 실행하지 않습니다. 기존 오류를 고쳤다면 일반 CLI 실행으로 제거된 진단만 갱신하고 diff를 검토합니다.
+- **테스트 격리**: 기본 pytest는 네트워크와 PostgreSQL 연결을 금지하고 실제 `.env`와 셸 자격증명을 읽지 않습니다. 외부 경계는 테스트 double로 대체하고, dotenv 파서 테스트는 `allow_test_dotenv` fixture의 임시 디렉터리만 사용합니다.
 - **RTK 프록시**: 모든 터미널 명령어(git, pytest 등)는 반드시 `rtk` 접두사를 붙여 토큰 소비를 최소화해야 합니다. (예: `rtk git status`)
 - **TDD (테스트 우선)**: 코드를 수정하거나 노드 동작을 바꾸기 전에 테스트 코드를 먼저 추가 혹은 보완하십시오.
 - **점진적 코드 수정**: 대량의 파일을 전체 덮어쓰기보다 `replace_file_content` 및 `multi_replace_file_content`로 변경이 필요한 코드 블록만 치환하여 정확도를 높이고 아웃풋 토큰을 절감하십시오.
 - **종속성 관리**: 패키지 설치에는 반드시 `uv`를 사용하고 변경 시 `uv.lock`이 커밋에 보장되게 하십시오.
-- **명세서 동기화 보장**: 영역 ID, 보고서 섹션명, JSON 구조화 스키마 등 인터페이스 상수를 수정할 때는 반드시 `docs/reference/artifacts/current/AI_ANALYSIS_SPEC.md`, `docs/reference/artifacts/current/ANALYSIS_QUALITY_EVALUATION_GUIDE.md`, `docs/reference/artifacts/current/CONTEXT7_ANALYSIS_EVALUATION.md` 및 로컬 품질 문서(`docs/analysis_quality_review_playbook.md`, `docs/analysis_evidence_policy.md`, `docs/analysis_run_artifact_contract.md`)를 읽고 목표 규격과 100% 동일하게 맞춰야 합니다.
+- **명세서 동기화 보장**: 영역 ID, 보고서 섹션명, JSON 구조화 스키마 등 인터페이스 상수를 수정할 때는 반드시 `docs/reference/artifacts/current/08_AI_에이전트_명세서/AI_에이전트_명세서.md`, `docs/reference/artifacts/current/10_기타_참고_문서/ANALYSIS_QUALITY_EVALUATION_GUIDE.md`, `docs/reference/artifacts/current/10_기타_참고_문서/CONTEXT7_ANALYSIS_EVALUATION.md` 및 로컬 품질 문서(`docs/analysis_quality_review_playbook.md`, `docs/analysis_evidence_policy.md`, `docs/analysis_run_artifact_contract.md`)를 읽고 목표 규격과 100% 동일하게 맞춰야 합니다.
 - **외부 시스템 영향 검토 (사용자 승인 필수)**: 데이터베이스 컬럼명이나 외부 백엔드(Spring 등)와 통신하는 API 요청/응답 필드 및 내부 JSON 키명을 변경할 때는, 기존 시스템과의 연동이 깨질 수 있으므로 변경 적용 전 반드시 사용자에게 명시적인 승인과 확인을 받아야 합니다.
 - **Specification-as-Code**: 목표 설계 문서와 소스 코드 간의 정합성을 검증하는 정적 테스트 코드를 작성하고 유지보수하여 완료 전 항상 자동 검증이 통과되도록 관리하십시오.
 

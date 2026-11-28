@@ -3,10 +3,10 @@
 algorithm.md §22.5: Repository Map으로 후보를 찾은 후 원문 청크를 다시 수집한다.
 LLM이 구조 지도를 보고 능동적으로 파일을 요청하는 ReAct 패턴을 구현한다.
 """
+
 from __future__ import annotations
 
 import hashlib
-import re
 from pathlib import Path
 from typing import Any
 

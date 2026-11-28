@@ -16,10 +16,7 @@ class ChunkBM25Index:
 
     def __init__(self, chunks: list[dict]):
         self._chunk_ids = [c.get("chunk_id", "") for c in chunks]
-        corpus = [
-            _tokenize(f"{c.get('file_path', '')} {c.get('content', '')}")
-            for c in chunks
-        ]
+        corpus = [_tokenize(f"{c.get('file_path', '')} {c.get('content', '')}") for c in chunks]
         self._bm25 = BM25Okapi(corpus) if corpus else None
 
     def search(self, query: str, top_k: int = 50) -> list[tuple[str, float]]:

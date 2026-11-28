@@ -1,14 +1,28 @@
 from __future__ import annotations
 
 import asyncio
-from dataclasses import replace
 import uuid
+from dataclasses import replace
+
 import pytest
 from fastapi.testclient import TestClient
 
 from agenttrace.api.analysis import active_analyses
 from agenttrace.app.main import create_app
 from agenttrace.config import get_settings
+
+
+@pytest.fixture(autouse=True)
+def isolated_sql_connection(monkeypatch, offline_github):
+    class SqlConnectionDouble:
+        def __init__(self, database_url):
+            self.statements = []
+
+        def execute(self, sql, params=None):
+            self.statements.append((sql, params))
+            return []
+
+    monkeypatch.setattr("agenttrace.services.database.PsycopgSqlConnection", SqlConnectionDouble)
 
 
 def mock_fetch_repo_digest(full_name):
@@ -38,14 +52,14 @@ def mock_fetch_repo_digest(full_name):
 def test_trigger_analysis_concurrency(monkeypatch) -> None:
     # Ensure active_analyses is empty at start
     active_analyses.clear()
-    
+
     # Mock network calls
     monkeypatch.setattr("agenttrace.api.analysis.fetch_repo_digest", mock_fetch_repo_digest)
-    
+
     class MockResponse:
         def raise_for_status(self):
             pass
-            
+
     monkeypatch.setattr("httpx.post", lambda *args, **kwargs: MockResponse())
 
     # Let's mock background tasks to not execute automatically
@@ -109,7 +123,10 @@ def test_analysis_api_accepts_v2_backend_payload(monkeypatch) -> None:
         "/api/v1/analysis",
         json={
             "analysis_id": str(uuid.uuid4()),
-            "repository": {"full_name": "owner/repo", "github_url": "https://github.com/owner/repo"},
+            "repository": {
+                "full_name": "owner/repo",
+                "github_url": "https://github.com/owner/repo",
+            },
             "snapshot": {"snapshot_id": "snap-1"},
             "readme_text": "# Repo",
             "file_tree": ["README.md"],
@@ -283,8 +300,6 @@ def test_repository_analysis_report_returns_camel_case_markdown_contract(monkeyp
     assert set(response.json()) == {"analysisId", "lang", "title", "bodyMarkdown", "generatedAt"}
 
 
-
-
 def test_repository_analysis_result_returns_structured_camel_case_contract(monkeypatch) -> None:
     active_analyses.clear()
 
@@ -331,11 +346,11 @@ def test_repository_analysis_result_returns_structured_camel_case_contract(monke
 def test_trigger_analysis_e2e(monkeypatch) -> None:
     active_analyses.clear()
     monkeypatch.setattr("agenttrace.api.analysis.fetch_repo_digest", mock_fetch_repo_digest)
-    
+
     class MockResponse:
         def raise_for_status(self):
             pass
-            
+
     monkeypatch.setattr("httpx.post", lambda *args, **kwargs: MockResponse())
 
     client = TestClient(create_app())
@@ -375,7 +390,9 @@ def test_trigger_analysis_e2e(monkeypatch) -> None:
         ),
     ],
 )
-def test_trigger_analysis_callback(monkeypatch, description, file_tree, expected_agent_type) -> None:
+def test_trigger_analysis_callback(
+    monkeypatch, description, file_tree, expected_agent_type
+) -> None:
     active_analyses.clear()
 
     settings = replace(
@@ -400,11 +417,11 @@ def test_trigger_analysis_callback(monkeypatch, description, file_tree, expected
     monkeypatch.setattr("agenttrace.api.analysis.fetch_repo_digest", fetch_digest)
 
     captured_callbacks = []
-    
+
     class MockResponse:
         def raise_for_status(self):
             pass
-            
+
     def mock_post(url, *args, **kwargs):
         captured_callbacks.append((url, kwargs.get("json")))
         return MockResponse()
@@ -422,7 +439,7 @@ def test_trigger_analysis_callback(monkeypatch, description, file_tree, expected
     }
     response = client.post("/api/v1/analysis", json=req_payload)
     assert response.status_code == 202
-    
+
     # Assert that the callback was called exactly once with status COMPLETED
     assert len(captured_callbacks) == 1
     url, payload = captured_callbacks[0]
@@ -430,7 +447,7 @@ def test_trigger_analysis_callback(monkeypatch, description, file_tree, expected
     assert payload["analysis_id"] == str(analysis_id)
     assert payload["status"] == "COMPLETED"
     assert payload["error_message"] is None
-    
+
     # Assert result_json schema
     result = payload["result_json"]
     assert result["agent_type"] == expected_agent_type
@@ -452,19 +469,19 @@ def test_trigger_analysis_callback(monkeypatch, description, file_tree, expected
 
 def test_trigger_analysis_callback_failure(monkeypatch) -> None:
     active_analyses.clear()
-    
+
     # Simulate fetch_repo_digest raising an error
     def mock_fetch_repo_digest_fail(full_name):
         raise ValueError("Simulated repo ingest failure")
-        
+
     monkeypatch.setattr("agenttrace.api.analysis.fetch_repo_digest", mock_fetch_repo_digest_fail)
 
     captured_callbacks = []
-    
+
     class MockResponse:
         def raise_for_status(self):
             pass
-            
+
     def mock_post(url, *args, **kwargs):
         captured_callbacks.append((url, kwargs.get("json")))
         return MockResponse()
@@ -480,12 +497,12 @@ def test_trigger_analysis_callback_failure(monkeypatch) -> None:
         "commit_sha": "abcdef123456",
         "github_url": "https://github.com/acme/harness",
     }
-    
+
     # When background task runs synchronously under TestClient, it raises the re-raised ValueError,
     # so we expect client.post to raise it.
     with pytest.raises(ValueError, match="Simulated repo ingest failure"):
         client.post("/api/v1/analysis", json=req_payload)
-        
+
     # Assert that the callback was called exactly once with status FAILED
     assert len(captured_callbacks) == 1
     url, payload = captured_callbacks[0]
@@ -493,7 +510,7 @@ def test_trigger_analysis_callback_failure(monkeypatch) -> None:
     assert payload["analysis_id"] == str(analysis_id)
     assert payload["status"] == "FAILED"
     assert "Simulated repo ingest failure" in payload["error_message"]
-    
+
     # result_json should be a default dict matching the schema
     result = payload["result_json"]
     assert result["agent_type"] == "UNKNOWN"

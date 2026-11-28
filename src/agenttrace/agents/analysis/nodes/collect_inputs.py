@@ -1,5 +1,5 @@
-from pathlib import Path
 import time
+from pathlib import Path
 from uuid import UUID
 
 from agenttrace.agents.analysis.input_providers import AnalysisInputAssembler
@@ -8,7 +8,6 @@ from agenttrace.agents.analysis.state import AnalysisState
 from agenttrace.logging_config import get_logger
 
 logger = get_logger(__name__)
-
 
 
 def is_safe_path(base_dir: Path, target_path: str | Path) -> bool:
@@ -57,7 +56,9 @@ def collect_inputs(state: AnalysisState) -> AnalysisState:
                 if (item.get("path") if isinstance(item, dict) else item)
             ],
             "source_files": selected_files,
-            "external_ingest": snapshot.get("external_ingest", {"enabled": False, "provider": "gitingest"}),
+            "external_ingest": snapshot.get(
+                "external_ingest", {"enabled": False, "provider": "gitingest"}
+            ),
         }
     else:
         request_payload = state["analysis_request"]
@@ -101,7 +102,6 @@ def collect_inputs(state: AnalysisState) -> AnalysisState:
         duration_ms=int((time.perf_counter() - _t) * 1000),
     )
     return {
-
         "run_id": run_id,
         "local_repo_dir": str(local_repo_dir),
         "full_name": request.repository.full_name,

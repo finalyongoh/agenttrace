@@ -18,12 +18,8 @@ from agenttrace.agents.summary.schemas import (
     SummaryStatus,
 )
 from agenttrace.config import get_settings
-from agenttrace.shared.errors import (
-    MissingSummaryModelError,
-    SummaryGenerationError,
-    SummaryServiceError,
-)
 from agenttrace.logging_config import get_logger
+from agenttrace.shared.errors import MissingSummaryModelError, SummaryGenerationError
 
 logger = get_logger(__name__)
 
@@ -83,7 +79,9 @@ def summarize_repository(
 ) -> RepositorySummary:
     _t = time.perf_counter()
     repo_id = str(request.repository.repository_id or "-")
-    log = logger.bind(node="summarize_repository", repository_id=repo_id, full_name=request.repository.full_name)
+    log = logger.bind(
+        node="summarize_repository", repository_id=repo_id, full_name=request.repository.full_name
+    )
     log.info("시작")
 
     try:
@@ -123,12 +121,21 @@ def summarize_repository(
                 prompt_version=prompt_version,
                 error_message=None,
             )
-            status_val = res.summary_status.value if hasattr(res.summary_status, "value") else str(res.summary_status)
+            status_val = (
+                res.summary_status.value
+                if hasattr(res.summary_status, "value")
+                else str(res.summary_status)
+            )
             relevance_val = "unknown"
             if res.possible_agent_relevance:
                 lvl = res.possible_agent_relevance.level
                 relevance_val = lvl.value if hasattr(lvl, "value") else str(lvl)
-            log.info("완료", status=status_val, relevance=relevance_val, duration_ms=int((time.perf_counter() - _t) * 1000))
+            log.info(
+                "완료",
+                status=status_val,
+                relevance=relevance_val,
+                duration_ms=int((time.perf_counter() - _t) * 1000),
+            )
             return res
 
         if model is None:
@@ -140,9 +147,7 @@ def summarize_repository(
         try:
             result = structured_model.invoke(prompt_value)
         except Exception as exc:
-            raise SummaryGenerationError(
-                f"Repository summary generation failed: {exc}"
-            ) from exc
+            raise SummaryGenerationError(f"Repository summary generation failed: {exc}") from exc
 
         if not isinstance(result, RepositorySummary):
             try:
@@ -166,7 +171,11 @@ def summarize_repository(
             guarded_result,
             request,
         )
-        status_val = res.summary_status.value if hasattr(res.summary_status, "value") else str(res.summary_status)
+        status_val = (
+            res.summary_status.value
+            if hasattr(res.summary_status, "value")
+            else str(res.summary_status)
+        )
         relevance_val = "unknown"
         if res.possible_agent_relevance:
             lvl = res.possible_agent_relevance.level
@@ -175,7 +184,7 @@ def summarize_repository(
             "완료",
             status=status_val,
             relevance=relevance_val,
-            duration_ms=int((time.perf_counter() - _t) * 1000)
+            duration_ms=int((time.perf_counter() - _t) * 1000),
         )
         return res
     except Exception as exc:
@@ -263,27 +272,21 @@ def _constrain_followup_hints(
 
     original_files = list(summary.followup_hints.files)
     original_dirs = list(summary.followup_hints.directories)
-    summary.followup_hints.files = [
-        path for path in original_files if path in allowed_files
-    ]
+    summary.followup_hints.files = [path for path in original_files if path in allowed_files]
     summary.followup_hints.directories = [
         path for path in original_dirs if _normalize_dir(path) in allowed_dirs
     ]
 
     removed_files = [path for path in original_files if path not in allowed_files]
-    removed_dirs = [
-        path for path in original_dirs if _normalize_dir(path) not in allowed_dirs
-    ]
+    removed_dirs = [path for path in original_dirs if _normalize_dir(path) not in allowed_dirs]
 
     if removed_files:
         summary.summary_limitations.notes.append(
-            "Removed follow-up files not present in file_tree: "
-            + ", ".join(removed_files)
+            "Removed follow-up files not present in file_tree: " + ", ".join(removed_files)
         )
     if removed_dirs:
         summary.summary_limitations.notes.append(
-            "Removed follow-up directories not present in file_tree: "
-            + ", ".join(removed_dirs)
+            "Removed follow-up directories not present in file_tree: " + ", ".join(removed_dirs)
         )
 
     return summary

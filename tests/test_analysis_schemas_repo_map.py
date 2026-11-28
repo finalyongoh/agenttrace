@@ -1,9 +1,9 @@
 from agenttrace.agents.analysis.schemas.repo_map import (
-    SymbolTag,
-    SymbolEdge,
-    FileRank,
     DefinitionRank,
+    FileRank,
     RepoMapEntry,
+    SymbolEdge,
+    SymbolTag,
 )
 
 

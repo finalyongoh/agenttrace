@@ -83,14 +83,19 @@ class RecordingEmbeddingStore:
         return [{"chunk_id": row["chunk_id"]} for row in rows]
 
 
-def test_analysis_v2_graph_limited_path_completes_with_insufficient_evidence(monkeypatch):
+def test_analysis_v2_graph_limited_path_completes_with_insufficient_evidence(
+    monkeypatch, offline_github
+):
     _patch_deterministic_analysis(monkeypatch)
     graph = build_graph()
     result = graph.invoke(
         {
             "analysis_request": {
                 "analysis_id": str(uuid4()),
-                "repository": {"full_name": "owner/repo", "github_url": "https://github.com/owner/repo"},
+                "repository": {
+                    "full_name": "owner/repo",
+                    "github_url": "https://github.com/owner/repo",
+                },
                 "snapshot": {"snapshot_id": "snap-1"},
                 "readme_text": "# Repo\nProvides an MCP server.",
                 "file_tree": ["README.md", "src/server.py"],
@@ -115,7 +120,10 @@ def test_analysis_v2_graph_runs_area_pipeline_with_source_files(monkeypatch):
         {
             "analysis_request": {
                 "analysis_id": str(uuid4()),
-                "repository": {"full_name": "owner/repo", "github_url": "https://github.com/owner/repo"},
+                "repository": {
+                    "full_name": "owner/repo",
+                    "github_url": "https://github.com/owner/repo",
+                },
                 "snapshot": {"snapshot_id": "snap-1"},
                 "readme_text": "# Repo\nProvides an MCP server.",
                 "file_tree": ["README.md", "src/server.py"],

@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 REQUIRED_DOC_SECTIONS = {
     "docs/analysis_quality_review_playbook.md": [
         "Review Workflow",

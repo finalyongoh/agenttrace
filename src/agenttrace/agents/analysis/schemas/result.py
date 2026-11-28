@@ -4,7 +4,6 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-
 COMMON_ANALYSIS_AREAS: tuple[tuple[str, str], ...] = (
     ("project-purpose", "프로젝트 목적과 주요 기능"),
     ("execution-flow", "진입점과 핵심 실행 흐름"),
@@ -77,7 +76,11 @@ class EvidenceRef(BaseModel):
 
     @model_validator(mode="after")
     def validate_line_range(self) -> "EvidenceRef":
-        if self.line_start is not None and self.line_end is not None and self.line_start > self.line_end:
+        if (
+            self.line_start is not None
+            and self.line_end is not None
+            and self.line_start > self.line_end
+        ):
             raise ValueError("line_start must be less than or equal to line_end")
         return self
 
@@ -126,7 +129,14 @@ class EvidenceSignal(BaseModel):
 
 class ClaimVerdict(BaseModel):
     claim_id: str
-    verdict: Literal["SUPPORTED", "PARTIALLY_SUPPORTED", "CONTRADICTED", "NOT_FOUND", "INSUFFICIENT_EVIDENCE", "DOCUMENTED"]
+    verdict: Literal[
+        "SUPPORTED",
+        "PARTIALLY_SUPPORTED",
+        "CONTRADICTED",
+        "NOT_FOUND",
+        "INSUFFICIENT_EVIDENCE",
+        "DOCUMENTED",
+    ]
     reason: str
     evidence_signal_ids: list[str] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
@@ -149,6 +159,7 @@ class RiskSignal(BaseModel):
 
 class AreaExplorationResult(BaseModel):
     """area_explorer 노드가 LLM에서 구조화 출력으로 받는 결과 스키마."""
+
     area_findings: list[AreaFinding] = Field(default_factory=list)
     evidence_refs: list[EvidenceRef] = Field(default_factory=list)
     agent_type: str = "Unknown"
@@ -156,8 +167,15 @@ class AreaExplorationResult(BaseModel):
 
 
 class AnalysisResult(BaseModel):
-    analysis_status: Literal["completed", "completed_with_limitations", "insufficient_evidence", "uncertain_classification"]
-    agent_type: Literal["MCP", "Skill", "Eval", "ToolUse", "Framework", "Other", "Unknown"] | None = None
+    analysis_status: Literal[
+        "completed",
+        "completed_with_limitations",
+        "insufficient_evidence",
+        "uncertain_classification",
+    ]
+    agent_type: (
+        Literal["MCP", "Skill", "Eval", "ToolUse", "Framework", "Other", "Unknown"] | None
+    ) = None
     tech_stack_summary: TechStackSummary | LocalizedText | None = None
     area_findings: list[AreaFinding] = Field(default_factory=list)
     evidence_refs: list[EvidenceRef] = Field(default_factory=list)

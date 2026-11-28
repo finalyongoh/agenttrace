@@ -1,14 +1,15 @@
 import pytest
 
-from agenttrace.config import Settings
-from agenttrace.config import get_settings
-from agenttrace.services.embeddings import EmbeddingGenerationError
-from agenttrace.services.embeddings import EmbeddingService
-from agenttrace.services.embeddings import ChunkEmbeddingService
-from agenttrace.services.embeddings import PostgresChunkEmbeddingSql
-from agenttrace.services.embeddings import PostgresChunkEmbeddingStore
-from agenttrace.services.embeddings import OpenAIEmbeddingProvider
-from agenttrace.services.embeddings import build_openai_embedding_service
+from agenttrace.config import Settings, get_settings
+from agenttrace.services.embeddings import (
+    ChunkEmbeddingService,
+    EmbeddingGenerationError,
+    EmbeddingService,
+    OpenAIEmbeddingProvider,
+    PostgresChunkEmbeddingSql,
+    PostgresChunkEmbeddingStore,
+    build_openai_embedding_service,
+)
 
 
 class FakeProvider:
@@ -50,7 +51,9 @@ def test_settings_prefer_agenttrace_openai_base_over_generic_base(monkeypatch):
 
 def test_embedding_service_retries_transient_failures():
     provider = FakeProvider(failures=2)
-    service = EmbeddingService(provider=provider, model="text-embedding-3-small", dimension=1536, max_retries=3)
+    service = EmbeddingService(
+        provider=provider, model="text-embedding-3-small", dimension=1536, max_retries=3
+    )
 
     vectors = service.embed_texts(["hello"])
 
@@ -60,7 +63,9 @@ def test_embedding_service_retries_transient_failures():
 
 def test_embedding_service_fails_when_dimension_mismatches():
     provider = FakeProvider(vectors=[[0.1, 0.2]])
-    service = EmbeddingService(provider=provider, model="text-embedding-3-small", dimension=1536, max_retries=1)
+    service = EmbeddingService(
+        provider=provider, model="text-embedding-3-small", dimension=1536, max_retries=1
+    )
 
     with pytest.raises(EmbeddingGenerationError, match="dimension"):
         service.embed_texts(["hello"])
@@ -141,10 +146,12 @@ def test_chunk_embedding_service_skips_empty_chunks():
         )
     )
 
-    rows = service.embed_chunks([
-        {"chunk_id": "chunk-a", "content": ""},
-        {"chunk_id": "chunk-b", "content": "beta"},
-    ])
+    rows = service.embed_chunks(
+        [
+            {"chunk_id": "chunk-a", "content": ""},
+            {"chunk_id": "chunk-b", "content": "beta"},
+        ]
+    )
 
     assert rows[0]["chunk_id"] == "chunk-b"
 
@@ -175,5 +182,6 @@ def test_postgres_chunk_embedding_store_updates_rows():
     assert rows == [{"chunk_id": "chunk-a"}]
     assert "UPDATE source_chunks" in conn.calls[0][0]
     import json
+
     rows_data = json.loads(conn.calls[0][1]["rows"])
     assert rows_data[0]["chunk_id"] == "chunk-a"

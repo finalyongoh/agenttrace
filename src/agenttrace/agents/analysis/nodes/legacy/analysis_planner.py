@@ -8,10 +8,18 @@ from agenttrace.logging_config import get_logger
 logger = get_logger(__name__)
 
 
-
 REQUIRED_KEYWORDS = {
-    "agent", "mcp", "server", "client", "tool", "skill", "eval",
-    "benchmark", "framework", "workflow", "plugin",
+    "agent",
+    "mcp",
+    "server",
+    "client",
+    "tool",
+    "skill",
+    "eval",
+    "benchmark",
+    "framework",
+    "workflow",
+    "plugin",
 }
 
 CLAIM_AREA_MAP: dict[str, str] = {
@@ -79,29 +87,17 @@ def _target_paths(
 
     if file_catalog:
         # file_catalog 있음: source 카테고리 중심으로 선정
-        source_paths = [
-            e["path"] for e in file_catalog
-            if e.get("category") == "source"
-        ]
+        source_paths = [e["path"] for e in file_catalog if e.get("category") == "source"]
         # 토큰 매칭된 소스 파일 먼저
-        matched = [
-            p for p in source_paths
-            if any(token in p.lower() for token in tokens)
-        ]
+        matched = [p for p in source_paths if any(token in p.lower() for token in tokens)]
         # 나머지 소스 파일 (matched 없으면 source_paths 전체에서 보완)
         rest = [p for p in source_paths if p not in matched]
         candidates = list(dict.fromkeys([*matched, *rest]))
     else:
         # 휴리스틱 폴백: 기존 file_tree 기반
         paths = [item.get("path", "") for item in file_tree if isinstance(item, dict)]
-        matched = [
-            p for p in paths
-            if any(token in p.lower() for token in tokens)
-        ]
-        defaults = [
-            p for p in paths
-            if p.startswith(("src/", "lib/", "app/", "packages/"))
-        ]
+        matched = [p for p in paths if any(token in p.lower() for token in tokens)]
+        defaults = [p for p in paths if p.startswith(("src/", "lib/", "app/", "packages/"))]
         candidates = list(dict.fromkeys([*matched, *defaults, *paths[:5]]))
 
     # critical_config_paths는 호출측에서 주입하므로 여기서는 포함하지 않음
@@ -121,8 +117,7 @@ def analysis_planner(state: AnalysisState) -> AnalysisState:
     repository_id = state.get("metadata", {}).get("repository_id") or state.get("repository_id")
 
     required_claims = [
-        claim for claim in claims
-        if _claim_tokens(claim.get("claim_text", "")) & REQUIRED_KEYWORDS
+        claim for claim in claims if _claim_tokens(claim.get("claim_text", "")) & REQUIRED_KEYWORDS
     ]
     optional_claims = [claim for claim in claims if claim not in required_claims]
 
@@ -135,25 +130,29 @@ def analysis_planner(state: AnalysisState) -> AnalysisState:
 
     tasks: list[dict] = []
     if required_claims:
-        tasks.append({
-            "task_id": "task-001",
-            "claims": [claim["claim_id"] for claim in required_claims],
-            "area_id": _infer_area_id(" ".join(c["claim_text"] for c in required_claims)),
-            "target_paths": _build_target_paths(required_claims),
-            "required": True,
-            "status": "PENDING",
-            "result": None,
-        })
+        tasks.append(
+            {
+                "task_id": "task-001",
+                "claims": [claim["claim_id"] for claim in required_claims],
+                "area_id": _infer_area_id(" ".join(c["claim_text"] for c in required_claims)),
+                "target_paths": _build_target_paths(required_claims),
+                "required": True,
+                "status": "PENDING",
+                "result": None,
+            }
+        )
     if optional_claims:
-        tasks.append({
-            "task_id": f"task-{len(tasks) + 1:03d}",
-            "claims": [claim["claim_id"] for claim in optional_claims],
-            "area_id": _infer_area_id(" ".join(c["claim_text"] for c in optional_claims)),
-            "target_paths": _build_target_paths(optional_claims),
-            "required": False,
-            "status": "PENDING",
-            "result": None,
-        })
+        tasks.append(
+            {
+                "task_id": f"task-{len(tasks) + 1:03d}",
+                "claims": [claim["claim_id"] for claim in optional_claims],
+                "area_id": _infer_area_id(" ".join(c["claim_text"] for c in optional_claims)),
+                "target_paths": _build_target_paths(optional_claims),
+                "required": False,
+                "status": "PENDING",
+                "result": None,
+            }
+        )
 
     plan = {
         "plan_id": "plan-001",
@@ -162,4 +161,3 @@ def analysis_planner(state: AnalysisState) -> AnalysisState:
     }
     log.info("완료", tasks=len(tasks), duration_ms=int((time.perf_counter() - _t) * 1000))
     return {"analysis_plan": plan, "evidence_tasks": tasks}
-

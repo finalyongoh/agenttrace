@@ -20,4 +20,6 @@ def create_trend_report(
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Trend report generation failed: {exc}") from exc
+        raise HTTPException(
+            status_code=502, detail=f"Trend report generation failed: {exc}"
+        ) from exc

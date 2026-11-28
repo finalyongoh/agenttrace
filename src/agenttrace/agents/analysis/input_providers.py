@@ -33,6 +33,7 @@ class GitingestInputProvider:
         if not request.repository.github_url:
             return []
         from agenttrace.config import get_settings
+
         url = build_gitingest_url(
             request.repository.github_url,
             base_url=get_settings().repo_ingest_base_url,
@@ -66,8 +67,9 @@ class AnalysisInputAssembler:
 
         # 1순위: GitHub API 직접 수집 (지연 fetch 전략)
         if not source_files and request.repository.github_url:
-            from agenttrace.config import get_settings
             from agenttrace.agents.analysis.github_provider import GitHubInputProvider
+            from agenttrace.config import get_settings
+
             settings = get_settings()
             commit_sha = (
                 request.snapshot.commit_sha
@@ -121,4 +123,3 @@ class AnalysisInputAssembler:
             input_manifest=input_manifest,
             deferred_file_paths=deferred_paths,
         )
-

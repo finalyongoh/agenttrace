@@ -19,3 +19,5 @@ data/context7_snapshot.json
 .opencode/
 
 
+
+.ruff_cache/

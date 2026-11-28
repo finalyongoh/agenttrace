@@ -5,7 +5,6 @@ from agenttrace.agents.analysis.schemas.input import SourceFile
 from agenttrace.agents.analysis.state import AnalysisState
 from agenttrace.config import get_settings
 
-
 CHUNKING_VERSION = "semantic-v1"
 INDEX_VERSION = "pgvector-hnsw-v1"
 

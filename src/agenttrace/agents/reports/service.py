@@ -41,7 +41,9 @@ def generate_trend_report(request: TrendReportRequest, *, model: Any) -> TrendRe
     result.model_name = get_settings().summary_model
     result.prompt_version = REPORT_PROMPT_VERSION
     if len(request.repositories) < 3:
-        result.limitations.append("폭넓은 추세를 판단하기에는 사용 가능한 저장소 이력이 부족합니다.")
+        result.limitations.append(
+            "폭넓은 추세를 판단하기에는 사용 가능한 저장소 이력이 부족합니다."
+        )
     return result
 
 

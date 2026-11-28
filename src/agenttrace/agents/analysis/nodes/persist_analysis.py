@@ -5,8 +5,8 @@ import time
 from pathlib import Path
 
 from agenttrace.agents.analysis.state import AnalysisState
-from agenttrace.services.report_renderer import render_markdown_report
 from agenttrace.logging_config import get_logger
+from agenttrace.services.report_renderer import render_markdown_report
 
 logger = get_logger(__name__)
 

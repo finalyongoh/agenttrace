@@ -14,8 +14,8 @@ from agenttrace.agents.summary import (
 )
 from agenttrace.agents.summary.service import requires_llm_summary, summarize_repository
 from agenttrace.config import configure_runtime_environment
-from agenttrace.shared.errors import SummaryServiceError
 from agenttrace.logging_config import setup_logging
+from agenttrace.shared.errors import SummaryServiceError
 
 
 def main(argv: Sequence[str] | None = None) -> None:

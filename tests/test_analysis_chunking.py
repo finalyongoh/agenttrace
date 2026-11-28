@@ -1,5 +1,8 @@
-from agenttrace.agents.analysis.chunking import build_chunk_index, chunk_source_files
-from agenttrace.agents.analysis.chunking import source_chunk_table_contract_sql
+from agenttrace.agents.analysis.chunking import (
+    build_chunk_index,
+    chunk_source_files,
+    source_chunk_table_contract_sql,
+)
 from agenttrace.agents.analysis.schemas.input import SourceFile
 
 

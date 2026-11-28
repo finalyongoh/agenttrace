@@ -1,9 +1,11 @@
 import uuid
 
-from agenttrace.services.analysis_jobs import InMemoryAnalysisJobStore
-from agenttrace.services.analysis_jobs import DurableAnalysisWorker
-from agenttrace.services.analysis_jobs import PostgresAnalysisJobSql
-from agenttrace.services.analysis_jobs import PostgresAnalysisJobStore
+from agenttrace.services.analysis_jobs import (
+    DurableAnalysisWorker,
+    InMemoryAnalysisJobStore,
+    PostgresAnalysisJobSql,
+    PostgresAnalysisJobStore,
+)
 
 
 def test_job_store_reuses_running_job_for_same_snapshot_and_version():

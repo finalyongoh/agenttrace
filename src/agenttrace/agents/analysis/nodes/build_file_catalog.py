@@ -6,6 +6,7 @@ collect_inputs → content_preprocessor 사이에 위치하며 전체 파일 트
 이후 analysis_planner가 file_catalog와 critical_config_paths를 참조해
 보다 정확한 target_paths를 생성할 수 있도록 한다.
 """
+
 from __future__ import annotations
 
 import time
@@ -18,8 +19,17 @@ logger = get_logger(__name__)
 
 # 테스트/스펙 파일 판별 패턴
 _TEST_PATH_SEGMENTS = {"test", "tests", "spec", "specs", "__tests__"}
-_TEST_SUFFIXES = ("_test.go", "_test.py", "_spec.rb", ".test.ts", ".spec.ts",
-                  ".test.js", ".spec.js", ".test.tsx", ".spec.tsx")
+_TEST_SUFFIXES = (
+    "_test.go",
+    "_test.py",
+    "_spec.rb",
+    ".test.ts",
+    ".spec.ts",
+    ".test.js",
+    ".spec.js",
+    ".test.tsx",
+    ".spec.tsx",
+)
 
 # 문서 확장자
 _DOC_EXTENSIONS = {".md", ".mdx", ".rst", ".txt"}
@@ -53,9 +63,28 @@ def _classify_file(path: str) -> str:
 
     # 4. 소스 — 소스 확장자 보유 파일은 전부 source
     _SOURCE_EXTS = {
-        ".py", ".ts", ".tsx", ".js", ".jsx", ".go", ".java", ".kt",
-        ".rs", ".rb", ".cpp", ".c", ".h", ".cs", ".swift", ".scala",
-        ".clj", ".ex", ".exs", ".php", ".lua", ".r",
+        ".py",
+        ".ts",
+        ".tsx",
+        ".js",
+        ".jsx",
+        ".go",
+        ".java",
+        ".kt",
+        ".rs",
+        ".rb",
+        ".cpp",
+        ".c",
+        ".h",
+        ".cs",
+        ".swift",
+        ".scala",
+        ".clj",
+        ".ex",
+        ".exs",
+        ".php",
+        ".lua",
+        ".r",
     }
     if ext in _SOURCE_EXTS:
         return "source"

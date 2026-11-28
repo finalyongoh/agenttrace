@@ -3,22 +3,16 @@
 algorithm.md §22.5: 영역 기반 발견 패러다임 — 단일 ReAct 에이전트가 8개 영역을
 직접 탐색하며 Finding과 EvidenceRef를 생성한다.
 """
+
 from __future__ import annotations
 
-import time
-import os
 import hashlib
+import os
+import time
 from pathlib import Path
-from typing import Any
 
 from agenttrace.agents.analysis.react_tools import create_react_tools
-from agenttrace.agents.analysis.schemas.result import (
-    AreaExplorationResult,
-    AreaFinding,
-    COMMON_ANALYSIS_AREAS,
-    EvidenceRef,
-    EvidenceSignal,
-)
+from agenttrace.agents.analysis.schemas.result import COMMON_ANALYSIS_AREAS, AreaExplorationResult
 from agenttrace.agents.analysis.state import AnalysisState
 from agenttrace.config import get_settings
 from agenttrace.logging_config import get_logger
@@ -32,9 +26,7 @@ def _build_area_prompt(area_id: str, area_name: str) -> str:
 
 
 def _build_system_prompt() -> str:
-    areas_text = "\n".join(
-        _build_area_prompt(aid, aname) for aid, aname in COMMON_ANALYSIS_AREAS
-    )
+    areas_text = "\n".join(_build_area_prompt(aid, aname) for aid, aname in COMMON_ANALYSIS_AREAS)
     return (
         "You are an expert AI software analyst. Your task is to explore a repository "
         "using tools and produce findings for 8 analysis areas.\n\n"
@@ -82,7 +74,9 @@ def _build_system_prompt() -> str:
     )
 
 
-def _select_key_files(state: AnalysisState, max_files: int = 15, max_chars: int = 60000) -> list[tuple[str, str]]:
+def _select_key_files(
+    state: AnalysisState, max_files: int = 15, max_chars: int = 60000
+) -> list[tuple[str, str]]:
     """repo_map PageRank 상위 실제 소스 코드 파일들을 선택하여 내용을 읽어온다.
 
     메타데이터(package.json, .yml, Dockerfile 등)는 최대 3개로 제한하고,
@@ -118,7 +112,9 @@ def _select_key_files(state: AnalysisState, max_files: int = 15, max_chars: int 
         name = path.rsplit("/", 1)[-1]
         category = catalog_by_path.get(path, {}).get("category", "")
 
-        is_metadata = ext in metadata_exts or name in metadata_names or name.endswith((".env", ".example"))
+        is_metadata = (
+            ext in metadata_exts or name in metadata_names or name.endswith((".env", ".example"))
+        )
         is_source = ext in source_exts or (category == "source" and not is_metadata)
 
         try:
@@ -218,25 +214,27 @@ def _build_mock_result(state: AnalysisState) -> dict:
     for area_id, area_name in COMMON_ANALYSIS_AREAS:
         refs = evidence_ids_by_area.get(area_id, [])[:3]
         status = "partially_confirmed" if refs else "unconfirmed"
-        area_findings.append({
-            "area_id": area_id,
-            "area_name": area_name,
-            "status": status,
-            "summary": f"{area_name} 분석은 repo map과 수집된 파일 근거 기준으로 제한적으로 구성되었습니다.",
-            "findings": [
-                {
-                    "content": (
-                        f"{area_name}은 {', '.join(refs)} 근거를 기준으로 제한적으로 확인되었습니다."
-                        if refs
-                        else f"{area_name}은 수집된 파일 근거만으로는 추가 확인이 필요합니다."
-                    ),
-                    "type": "fact" if refs else "inference",
-                    "evidence_refs": refs,
-                }
-            ],
-            "limitations": ["정적 분석은 런타임 동작을 보장하지 않습니다."],
-            "unresolved_questions": ["실행 환경에서 동일 흐름이 재현되는지 확인이 필요합니다."],
-        })
+        area_findings.append(
+            {
+                "area_id": area_id,
+                "area_name": area_name,
+                "status": status,
+                "summary": f"{area_name} 분석은 repo map과 수집된 파일 근거 기준으로 제한적으로 구성되었습니다.",
+                "findings": [
+                    {
+                        "content": (
+                            f"{area_name}은 {', '.join(refs)} 근거를 기준으로 제한적으로 확인되었습니다."
+                            if refs
+                            else f"{area_name}은 수집된 파일 근거만으로는 추가 확인이 필요합니다."
+                        ),
+                        "type": "fact" if refs else "inference",
+                        "evidence_refs": refs,
+                    }
+                ],
+                "limitations": ["정적 분석은 런타임 동작을 보장하지 않습니다."],
+                "unresolved_questions": ["실행 환경에서 동일 흐름이 재현되는지 확인이 필요합니다."],
+            }
+        )
 
     evidence_signals = _build_evidence_signals(evidence_refs)
     return {
@@ -272,27 +270,48 @@ def _build_fallback_evidence_refs(state: AnalysisState) -> list[dict]:
     def score(path: str) -> tuple[int, str]:
         lower = path.lower()
         data = files.get(path, {}) or {}
-        refs = " ".join([
-            path,
-            " ".join(data.get("definitions", [])),
-            " ".join(data.get("references", [])),
-            catalog.get(path, {}).get("category", ""),
-        ]).lower()
+        refs = " ".join(
+            [
+                path,
+                " ".join(data.get("definitions", [])),
+                " ".join(data.get("references", [])),
+                catalog.get(path, {}).get("category", ""),
+            ]
+        ).lower()
         val = 0
-        
+
         category = catalog.get(path, {}).get("category") or data.get("category") or ""
         if category == "source":
             val += 200
         elif category == "critical_config":
             val += 50
-            
+
         if lower.endswith((".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".rs", ".java")):
             val += 50
-        if any(token in refs for token in ("mcp", "server", "tool", "agent", "sdk", "client", "api", "search", "context", "resolve")):
+        if any(
+            token in refs
+            for token in (
+                "mcp",
+                "server",
+                "tool",
+                "agent",
+                "sdk",
+                "client",
+                "api",
+                "search",
+                "context",
+                "resolve",
+            )
+        ):
             val += 30
-        if any(token in lower for token in ("/mcp/", "/server", "src/server", "src/index", "src/main")):
+        if any(
+            token in lower for token in ("/mcp/", "/server", "src/server", "src/index", "src/main")
+        ):
             val += 80
-        if any(token in refs for token in ("create", "handler", "route", "resolve-library-id", "tool handler")):
+        if any(
+            token in refs
+            for token in ("create", "handler", "route", "resolve-library-id", "tool handler")
+        ):
             val += 25
         if lower.endswith(("package.json", "pyproject.toml", ".yml", ".yaml", "dockerfile")):
             val += 20
@@ -300,12 +319,14 @@ def _build_fallback_evidence_refs(state: AnalysisState) -> list[dict]:
             val += 10
         if "/cli/src/commands/" in lower:
             val -= 40
-            
-        if "__tests__" in lower or lower.endswith((".test.ts", ".test.tsx", ".spec.ts", ".spec.tsx", "_test.py")):
+
+        if "__tests__" in lower or lower.endswith(
+            (".test.ts", ".test.tsx", ".spec.ts", ".spec.tsx", "_test.py")
+        ):
             val -= 500
         elif "test" in lower or "example" in lower or "mock" in lower or "fixture" in lower:
             val -= 300
-            
+
         return (-val, path)
 
     refs: list[dict] = []
@@ -316,24 +337,28 @@ def _build_fallback_evidence_refs(state: AnalysisState) -> list[dict]:
         source_type = _source_type_for_path(path, category)
         excerpt = _read_excerpt(local_repo_dir, path)
         symbols = data.get("definitions", [])[:3]
-        refs.append({
-            "id": f"fallback-ref-{idx:03d}",
-            "source_type": source_type,
-            "path": path,
-            "symbol": symbols[0] if symbols else None,
-            "description": _fallback_description(path, data, category),
-            "chunk_id": None,
-            "line_start": 1 if excerpt else None,
-            "line_end": min(20, len(excerpt.splitlines())) if excerpt else None,
-            "content_excerpt": excerpt,
-            "content_hash": None,
-        })
+        refs.append(
+            {
+                "id": f"fallback-ref-{idx:03d}",
+                "source_type": source_type,
+                "path": path,
+                "symbol": symbols[0] if symbols else None,
+                "description": _fallback_description(path, data, category),
+                "chunk_id": None,
+                "line_start": 1 if excerpt else None,
+                "line_end": min(20, len(excerpt.splitlines())) if excerpt else None,
+                "content_excerpt": excerpt,
+                "content_hash": None,
+            }
+        )
     return _hydrate_evidence_refs_from_source(local_repo_dir, refs)
 
 
 def _source_type_for_path(path: str, category: str) -> str:
     lower = path.lower()
-    if category == "critical_config" or lower.endswith((".json", ".toml", ".yml", ".yaml", "dockerfile")):
+    if category == "critical_config" or lower.endswith(
+        (".json", ".toml", ".yml", ".yaml", "dockerfile")
+    ):
         return "config"
     if lower.endswith((".md", ".mdx", ".txt")):
         return "doc"
@@ -375,7 +400,14 @@ def _fallback_evidence_ids_by_area(evidence_refs: list[dict]) -> dict[str, list[
         "agent-and-llm": ("agent", "mcp", "model", "prompt", "context"),
         "tools-and-integrations": ("tool", "api", "client", "sdk", "redis", "search", "resolve"),
         "state-and-storage": ("redis", "cache", "store", "db", "state"),
-        "configuration-and-deployment": ("package.json", ".yml", ".yaml", "docker", "config", "toml"),
+        "configuration-and-deployment": (
+            "package.json",
+            ".yml",
+            ".yaml",
+            "docker",
+            "config",
+            "toml",
+        ),
         "examples-and-tests": ("test", "example", "readme", "docs/"),
     }
     result: dict[str, list[str]] = {}
@@ -385,7 +417,9 @@ def _fallback_evidence_ids_by_area(evidence_refs: list[dict]) -> dict[str, list[
             haystack = f"{ref.get('path', '')} {ref.get('description', '')}".lower()
             if any(term in haystack for term in terms):
                 refs.append(ref["id"])
-        refs.sort(key=lambda ref_id: _area_evidence_sort_key(area_id, _ref_by_id(evidence_refs, ref_id)))
+        refs.sort(
+            key=lambda ref_id: _area_evidence_sort_key(area_id, _ref_by_id(evidence_refs, ref_id))
+        )
         if not refs and evidence_refs:
             refs = [evidence_refs[0]["id"]]
         result[area_id] = refs
@@ -422,7 +456,9 @@ def _area_evidence_sort_key(area_id: str, ref: dict) -> tuple[int, str]:
         if any(token in haystack for token in ("agent", "mcp", "model", "prompt", "context")):
             score += 100
     elif area_id == "tools-and-integrations":
-        if any(token in haystack for token in ("tool", "api", "client", "sdk", "search", "resolve")):
+        if any(
+            token in haystack for token in ("tool", "api", "client", "sdk", "search", "resolve")
+        ):
             score += 100
     elif area_id == "state-and-storage":
         if any(token in haystack for token in ("redis", "cache", "store", "db", "state")):
@@ -438,12 +474,14 @@ def _area_evidence_sort_key(area_id: str, ref: dict) -> tuple[int, str]:
 
 
 def _infer_fallback_agent_type(state: AnalysisState, evidence_refs: list[dict]) -> str:
-    text = " ".join([
-        state.get("readme", ""),
-        str(state.get("metadata", {})),
-        " ".join(ref.get("path", "") for ref in evidence_refs),
-        " ".join(ref.get("description", "") for ref in evidence_refs),
-    ]).lower()
+    text = " ".join(
+        [
+            state.get("readme", ""),
+            str(state.get("metadata", {})),
+            " ".join(ref.get("path", "") for ref in evidence_refs),
+            " ".join(ref.get("description", "") for ref in evidence_refs),
+        ]
+    ).lower()
     if "mcp" in text or "modelcontextprotocol" in text:
         return "MCP"
     if "skill" in text:
@@ -472,18 +510,20 @@ def _build_evidence_signals(evidence_refs: list[dict]) -> list[dict]:
     signals = []
     for idx, ref in enumerate(evidence_refs, start=1):
         path = ref.get("path") or "unknown"
-        signals.append({
-            "signal_id": f"signal-{idx:04d}",
-            "signal_type": _infer_signal_type(path),
-            "path": path,
-            "chunk_id": ref.get("chunk_id") or "",
-            "line_start": ref.get("line_start"),
-            "line_end": ref.get("line_end"),
-            "content_excerpt": ref.get("content_excerpt") or "",
-            "content_hash": ref.get("content_hash") or "",
-            "summary": ref.get("description") or "",
-            "confidence": 0.6,
-        })
+        signals.append(
+            {
+                "signal_id": f"signal-{idx:04d}",
+                "signal_type": _infer_signal_type(path),
+                "path": path,
+                "chunk_id": ref.get("chunk_id") or "",
+                "line_start": ref.get("line_start"),
+                "line_end": ref.get("line_end"),
+                "content_excerpt": ref.get("content_excerpt") or "",
+                "content_hash": ref.get("content_hash") or "",
+                "summary": ref.get("description") or "",
+                "confidence": 0.6,
+            }
+        )
     return signals
 
 
@@ -568,10 +608,13 @@ def area_explorer(state: AnalysisState) -> AnalysisState:
             structured_model = model.with_structured_output(AreaExplorationResult)
 
             from langchain_core.prompts import ChatPromptTemplate
-            prompt = ChatPromptTemplate.from_messages([
-                ("system", system_prompt),
-                ("human", "{content}"),
-            ])
+
+            prompt = ChatPromptTemplate.from_messages(
+                [
+                    ("system", system_prompt),
+                    ("human", "{content}"),
+                ]
+            )
             prompt_value = prompt.invoke({"content": user_prompt})
 
             structured_response = _invoke_structured_with_retry(
@@ -605,7 +648,9 @@ def area_explorer(state: AnalysisState) -> AnalysisState:
                 last_msg_content = ""
                 if messages:
                     last = messages[-1]
-                    content = getattr(last, "content", None) or (last.get("content") if isinstance(last, dict) else "")
+                    content = getattr(last, "content", None) or (
+                        last.get("content") if isinstance(last, dict) else ""
+                    )
                     last_msg_content = str(content)[:500] if content else ""
                 log.warning(
                     "structured_response 없음, mock fallback",
@@ -641,41 +686,41 @@ def area_explorer(state: AnalysisState) -> AnalysisState:
                     rid for rid in finding.get("evidence_refs", []) if rid in evidence_ids
                 ]
 
-        all_area_ids = {aid for aid, _ in COMMON_ANALYSIS_AREAS}
         present_area_ids = {af.get("area_id") for af in area_findings}
         for area_id, area_name in COMMON_ANALYSIS_AREAS:
             if area_id not in present_area_ids:
-                area_findings.append({
-                    "area_id": area_id,
-                    "area_name": area_name,
-                    "status": "unconfirmed",
-                    "summary": "분석 중 누락됨",
-                    "findings": [],
-                    "limitations": ["area_explorer 출력 누락"],
-                    "unresolved_questions": [],
-                })
+                area_findings.append(
+                    {
+                        "area_id": area_id,
+                        "area_name": area_name,
+                        "status": "unconfirmed",
+                        "summary": "분석 중 누락됨",
+                        "findings": [],
+                        "limitations": ["area_explorer 출력 누락"],
+                        "unresolved_questions": [],
+                    }
+                )
 
         evidence_signals: list[dict] = []
         for idx, ref in enumerate(evidence_refs, start=1):
             path = ref.get("path") or "unknown"
             sig_type = _infer_signal_type(path)
-            evidence_signals.append({
-                "signal_id": f"signal-{idx:04d}",
-                "signal_type": sig_type,
-                "path": path,
-                "chunk_id": ref.get("chunk_id") or "",
-                "line_start": ref.get("line_start"),
-                "line_end": ref.get("line_end"),
-                "content_excerpt": ref.get("content_excerpt") or "",
-                "content_hash": ref.get("content_hash") or "",
-                "summary": ref.get("description") or "",
-                "confidence": 0.8,
-            })
+            evidence_signals.append(
+                {
+                    "signal_id": f"signal-{idx:04d}",
+                    "signal_type": sig_type,
+                    "path": path,
+                    "chunk_id": ref.get("chunk_id") or "",
+                    "line_start": ref.get("line_start"),
+                    "line_end": ref.get("line_end"),
+                    "content_excerpt": ref.get("content_excerpt") or "",
+                    "content_hash": ref.get("content_hash") or "",
+                    "summary": ref.get("description") or "",
+                    "confidence": 0.8,
+                }
+            )
 
-        significant_areas = sum(
-            1 for af in area_findings
-            if af.get("status") == "confirmed"
-        )
+        significant_areas = sum(1 for af in area_findings if af.get("status") == "confirmed")
         analysis_status = "completed" if significant_areas >= 5 else "completed_with_limitations"
 
         log.info(
@@ -701,6 +746,7 @@ def area_explorer(state: AnalysisState) -> AnalysisState:
 
     except Exception as exc:
         import traceback
+
         log.error(
             f"area_explorer failed, falling back to mock: {exc}",
             traceback=traceback.format_exc()[:2000],
@@ -756,7 +802,9 @@ def _hydrate_evidence_refs_from_source(
                 continue
 
             if not next_ref.get("content_hash"):
-                next_ref["content_hash"] = f"sha256:{hashlib.sha256(content.encode('utf-8')).hexdigest()}"
+                next_ref["content_hash"] = (
+                    f"sha256:{hashlib.sha256(content.encode('utf-8')).hexdigest()}"
+                )
 
             start = next_ref.get("line_start")
             end = next_ref.get("line_end")
@@ -769,7 +817,7 @@ def _hydrate_evidence_refs_from_source(
             end = min(end, len(lines))
 
             if not next_ref.get("content_excerpt"):
-                next_ref["content_excerpt"] = "\n".join(lines[start - 1:end])
+                next_ref["content_excerpt"] = "\n".join(lines[start - 1 : end])
             next_ref["line_start"] = start
             next_ref["line_end"] = end
         except OSError:
@@ -783,8 +831,13 @@ def _infer_signal_type(file_path: str) -> str:
     lower_path = file_path.lower()
     if lower_path.endswith((".md", ".mdx", ".txt")):
         return "DOCUMENTATION_CORROBORATION"
-    if lower_path.endswith((".yml", ".yaml", ".json", ".toml", "dockerfile")) or "docker-compose" in lower_path:
+    if (
+        lower_path.endswith((".yml", ".yaml", ".json", ".toml", "dockerfile"))
+        or "docker-compose" in lower_path
+    ):
         return "CONFIGURATION_EVIDENCE"
-    if lower_path.endswith((".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".sh", ".rs", ".java", ".c", ".cpp", ".h")):
+    if lower_path.endswith(
+        (".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".sh", ".rs", ".java", ".c", ".cpp", ".h")
+    ):
         return "IMPLEMENTATION_EVIDENCE"
     return "METADATA_SIGNAL"

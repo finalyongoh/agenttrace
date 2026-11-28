@@ -9,13 +9,15 @@ def finalize_task(state: AnalysisState) -> AnalysisState:
         return {}
 
     task_traces = list(state.get("task_traces", []))
-    task_traces.append({
-        "task_id": task_result["task_id"],
-        "required": _is_required(state, task_result["task_id"]),
-        "search_attempts": [state.get("search_attempt", {})],
-        "task_parts": state.get("task_parts", []),
-        "task_result": task_result,
-    })
+    task_traces.append(
+        {
+            "task_id": task_result["task_id"],
+            "required": _is_required(state, task_result["task_id"]),
+            "search_attempts": [state.get("search_attempt", {})],
+            "task_parts": state.get("task_parts", []),
+            "task_result": task_result,
+        }
+    )
 
     return {
         "task_results": [*state.get("task_results", []), task_result],

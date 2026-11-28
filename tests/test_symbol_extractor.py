@@ -44,7 +44,7 @@ def test_typescript_export_function():
 
 
 def test_unsupported_language_falls_back_to_regex():
-    code = "func main() {\n  fmt.Println(\"hello\")\n}\n"
+    code = 'func main() {\n  fmt.Println("hello")\n}\n'
     tags = extract_symbols_tree_sitter("src/main.go", code)
 
     assert len(tags) > 0

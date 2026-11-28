@@ -26,6 +26,7 @@ def _path_text(state: AnalysisState) -> list[str]:
 
 def _selected_source_text(state: AnalysisState) -> list[tuple[str, str]]:
     from pathlib import Path
+
     local_repo_dir_str = state.get("local_repo_dir")
     local_repo_dir = Path(local_repo_dir_str) if local_repo_dir_str else None
 
@@ -110,10 +111,7 @@ def _level_for(
     strong_path_capabilities: set[str],
 ) -> tuple[str, str]:
     core_hits = present_capabilities & CORE_HIGH_RELEVANCE_CAPABILITIES
-    has_strong_harness_evidence = (
-        has_source_code_evidence
-        or len(strong_path_capabilities) >= 2
-    )
+    has_strong_harness_evidence = has_source_code_evidence or len(strong_path_capabilities) >= 2
     if (
         {"agent_loop", "tool_system"} <= present_capabilities
         and len(core_hits) >= 3
@@ -227,15 +225,19 @@ def harness_analyzer(state: AnalysisState) -> AnalysisState:
 
     followup_questions = []
     if "agent_loop" not in present_capabilities:
-        followup_questions.append("Does the repository include an executor or agent loop outside the captured file tree?")
+        followup_questions.append(
+            "Does the repository include an executor or agent loop outside the captured file tree?"
+        )
     if "permission_control" not in present_capabilities:
-        followup_questions.append("Does the repository enforce tool permissions, approvals, or command policies?")
+        followup_questions.append(
+            "Does the repository enforce tool permissions, approvals, or command policies?"
+        )
     if "sandbox_or_workspace" not in present_capabilities:
-        followup_questions.append("Does the repository isolate agent actions in a sandbox, workspace, container, or worktree?")
+        followup_questions.append(
+            "Does the repository isolate agent actions in a sandbox, workspace, container, or worktree?"
+        )
 
-    reason = (
-        f"Harness relevance is {level} based on {len(present_capabilities)} detected capability signals."
-    )
+    reason = f"Harness relevance is {level} based on {len(present_capabilities)} detected capability signals."
     if readme_mentions_harness and not evidence:
         reason += " [확인 필요] README language was not supported by available static evidence."
 
@@ -247,7 +249,13 @@ def harness_analyzer(state: AnalysisState) -> AnalysisState:
         "negative_evidence": negative_evidence,
     }
 
-    log.info("완료", level=level, confidence=confidence, evidence_count=len(evidence), duration_ms=int((time.perf_counter() - _t) * 1000))
+    log.info(
+        "완료",
+        level=level,
+        confidence=confidence,
+        evidence_count=len(evidence),
+        duration_ms=int((time.perf_counter() - _t) * 1000),
+    )
     return {
         "harness_relevance": harness_relevance,
         "harness_capabilities": capabilities,

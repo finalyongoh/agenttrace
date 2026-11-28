@@ -1,37 +1,47 @@
+import pytest
+
 from agenttrace.agents.analysis.nodes.analysis_precheck import analysis_precheck
 from agenttrace.agents.analysis.nodes.collect_inputs import collect_inputs
+from agenttrace.agents.analysis.nodes.finalize_analysis import (
+    _compact_area_findings,
+    _compact_evidence_refs,
+    _generate_mermaid_for_section,
+    finalize_analysis,
+    validate_mermaid_syntax,
+)
 from agenttrace.agents.analysis.nodes.legacy.analysis_planner import analysis_planner
+from agenttrace.agents.analysis.nodes.legacy.chunk_embedder import chunk_embedder
 from agenttrace.agents.analysis.nodes.legacy.claim_analyzer import claim_analyzer
 from agenttrace.agents.analysis.nodes.legacy.content_indexer import content_indexer
-from agenttrace.agents.analysis.nodes.legacy.chunk_embedder import chunk_embedder
 from agenttrace.agents.analysis.nodes.legacy.content_preprocessor import content_preprocessor
 from agenttrace.agents.analysis.nodes.legacy.evidence_evaluator import evidence_evaluator
 from agenttrace.agents.analysis.nodes.legacy.evidence_scout import evidence_scout
 from agenttrace.agents.analysis.nodes.legacy.finalize_task import finalize_task
-from agenttrace.agents.analysis.nodes.persist_analysis import persist_analysis
-from agenttrace.agents.analysis.nodes.finalize_analysis import (
-    finalize_analysis,
-    validate_mermaid_syntax,
-)
-from agenttrace.agents.analysis.nodes.quality_gate import quality_gate
-from agenttrace.agents.analysis.schemas.result import COMMON_ANALYSIS_AREAS
 from agenttrace.agents.analysis.nodes.legacy.repository_synthesizer import repository_synthesizer
 from agenttrace.agents.analysis.nodes.legacy.request_builder import request_builder
-import pytest
 from agenttrace.agents.analysis.nodes.legacy.task_result_merge import task_result_merge
+from agenttrace.agents.analysis.nodes.persist_analysis import persist_analysis
+from agenttrace.agents.analysis.nodes.quality_gate import quality_gate
+from agenttrace.agents.analysis.schemas.result import COMMON_ANALYSIS_AREAS
 
 
 @pytest.fixture(autouse=True)
 def disable_openai_api_key(monkeypatch):
-    import agenttrace.config
     import agenttrace.agents.analysis.nodes.finalize_analysis
+    import agenttrace.config
+
     original_get_settings = agenttrace.config.get_settings
+
     def mocked_get_settings():
         settings = original_get_settings()
         from dataclasses import replace
+
         return replace(settings, openai_api_key=None)
+
     monkeypatch.setattr(agenttrace.config, "get_settings", mocked_get_settings)
-    monkeypatch.setattr(agenttrace.agents.analysis.nodes.finalize_analysis, "get_settings", mocked_get_settings)
+    monkeypatch.setattr(
+        agenttrace.agents.analysis.nodes.finalize_analysis, "get_settings", mocked_get_settings
+    )
 
 
 def test_content_preprocessor_builds_chunks_from_source_files():
@@ -46,7 +56,9 @@ def test_content_preprocessor_builds_chunks_from_source_files():
     assert result["chunk_index"]["entries"][0]["file_path"] == "src/server.py"
 
 
-def test_collect_inputs_derives_file_tree_from_source_files_when_request_tree_empty(tmp_path, monkeypatch):
+def test_collect_inputs_derives_file_tree_from_source_files_when_request_tree_empty(
+    tmp_path, monkeypatch
+):
     monkeypatch.chdir(tmp_path)
     state = {
         "run_id": "00000000-0000-0000-0000-000000000101",
@@ -62,7 +74,7 @@ def test_collect_inputs_derives_file_tree_from_source_files_when_request_tree_em
             "source_files": [
                 {"path": "README.md", "content": "# Repo\n"},
                 {"path": "src/server.ts", "content": "export function serve() {}\n"},
-                {"path": "package.json", "content": "{\"type\":\"module\"}\n"},
+                {"path": "package.json", "content": '{"type":"module"}\n'},
             ],
             "external_ingest": {"enabled": False, "provider": "gitingest"},
         },
@@ -94,7 +106,10 @@ def test_content_preprocessor_prepares_index_and_embedding_metadata():
         "index_version": "pgvector-hnsw-v1",
     }
     assert result["embedding_candidates"][0]["chunk_id"] == result["content_chunks"][0]["chunk_id"]
-    assert result["embedding_candidates"][0]["content_hash"] == result["content_chunks"][0]["content_hash"]
+    assert (
+        result["embedding_candidates"][0]["content_hash"]
+        == result["content_chunks"][0]["content_hash"]
+    )
     assert "content" not in result["embedding_candidates"][0]
 
 
@@ -223,8 +238,16 @@ def test_analysis_planner_groups_claims_into_required_tasks():
         {
             "metadata": {"repository_id": "repo-1"},
             "claims": [
-                {"claim_id": "claim-1", "claim_text": "Provides an MCP server.", "source_path": "README.md"},
-                {"claim_id": "claim-2", "claim_text": "Supports tool registration.", "source_path": "README.md"},
+                {
+                    "claim_id": "claim-1",
+                    "claim_text": "Provides an MCP server.",
+                    "source_path": "README.md",
+                },
+                {
+                    "claim_id": "claim-2",
+                    "claim_text": "Supports tool registration.",
+                    "source_path": "README.md",
+                },
             ],
             "file_tree": [{"path": "src/server.py"}, {"path": "README.md"}],
         }
@@ -270,8 +293,7 @@ def _state_with_task_and_chunk():
                     "line_start": 1,
                     "line_end": 1,
                     "is_partial": False,
-                    "content_hash": "sha256:"
-                    + "0" * 64,
+                    "content_hash": "sha256:" + "0" * 64,
                 }
             },
         },
@@ -312,7 +334,11 @@ def test_evidence_scout_generates_structure_map_for_react_mode():
         "chunk_index": {"chunks_by_id": {}},
         "repo_map": {
             "files": {
-                "src/core.ts": {"definitions": ["createContextTool"], "references": ["tool", "prompt"], "category": "source"},
+                "src/core.ts": {
+                    "definitions": ["createContextTool"],
+                    "references": ["tool", "prompt"],
+                    "category": "source",
+                },
             },
             "area_file_ranks": {"agent-and-llm": {"src/core.ts": 1.0}},
             "definition_ranks": {"src/core.ts::createContextTool": 0.9},
@@ -341,7 +367,11 @@ def test_repository_synthesizer_marks_required_task_insufficient():
                 "limitations": ["no source"],
             }
         ],
-        "analysis_limitations": {"missing_inputs": ["source_files"], "truncated_inputs": [], "notes": []},
+        "analysis_limitations": {
+            "missing_inputs": ["source_files"],
+            "truncated_inputs": [],
+            "notes": [],
+        },
     }
 
     result = repository_synthesizer(state)
@@ -361,7 +391,11 @@ def test_finalize_analysis_builds_schema_valid_result():
         "task_results": [],
         "risk_signals": [],
         "follow_up_guide": {"ko": "README를 확인하세요.", "en": "Check README."},
-        "analysis_limitations": {"missing_inputs": ["source_files"], "truncated_inputs": [], "notes": ["limited"]},
+        "analysis_limitations": {
+            "missing_inputs": ["source_files"],
+            "truncated_inputs": [],
+            "notes": ["limited"],
+        },
     }
     result = finalize_analysis(state)
 
@@ -450,7 +484,11 @@ def test_finalize_analysis_builds_document_contract_result():
                 "content_hash": "sha256:" + "1" * 64,
             }
         ],
-        "analysis_limitations": {"missing_inputs": [], "truncated_inputs": [], "notes": ["정적 분석 결과"]},
+        "analysis_limitations": {
+            "missing_inputs": [],
+            "truncated_inputs": [],
+            "notes": ["정적 분석 결과"],
+        },
     }
 
     result = finalize_analysis(state)
@@ -664,7 +702,9 @@ def test_quality_gate_rejects_confirmed_finding_without_hydrated_evidence():
     gate = quality_gate(state)
 
     assert not gate["quality_gate_result"]["critical_errors"]
-    assert "confirmed evidence ref missing content_excerpt" in gate["quality_gate_result"]["warnings"]
+    assert (
+        "confirmed evidence ref missing content_excerpt" in gate["quality_gate_result"]["warnings"]
+    )
 
 
 def test_quality_gate_rejects_excerpt_mismatch_when_source_available(tmp_path):
@@ -822,24 +862,31 @@ def test_validate_mermaid_syntax():
 
 # ─── test_finalize_analysis_with_llm_success (rewrite) ────────────────────────────
 
+
 def test_finalize_analysis_with_llm_success(monkeypatch):
     """synthesis가 ReportBodyResult, Mermaid가 MermaidResult로 분리 동작."""
     import agenttrace.agents.analysis.nodes.finalize_analysis as fa_module
     from agenttrace.agents.analysis.nodes.finalize_analysis import (
-        ReportBodyResult, ReportBodySection, MermaidResult,
+        MermaidResult,
+        ReportBodyResult,
+        ReportBodySection,
     )
     from agenttrace.agents.analysis.schemas.result import COMMON_ANALYSIS_AREAS
 
     class FakeBodyModel:
         def invoke(self, prompt_value):
-            return ReportBodyResult(report_sections=[
-                ReportBodySection(
-                    section_id=idx, section_name=f"섭션 {idx}",
-                    status="confirmed", title=f"{idx}. 섭션 {idx}",
-                    body_markdown=f"내용 {idx}",
-                )
-                for idx in range(1, 12)
-            ])
+            return ReportBodyResult(
+                report_sections=[
+                    ReportBodySection(
+                        section_id=idx,
+                        section_name=f"섭션 {idx}",
+                        status="confirmed",
+                        title=f"{idx}. 섭션 {idx}",
+                        body_markdown=f"내용 {idx}",
+                    )
+                    for idx in range(1, 12)
+                ]
+            )
 
     class FakeMermaidModel:
         def invoke(self, prompt_value):
@@ -856,15 +903,20 @@ def test_finalize_analysis_with_llm_success(monkeypatch):
     monkeypatch.setattr(fa_module, "build_openai_finalize_model", lambda: FakeModel())
 
     import agenttrace.config
+
     original_get_settings = agenttrace.config.get_settings
+
     def mocked_get_settings():
         settings = original_get_settings()
         from dataclasses import replace
+
         return replace(settings, openai_api_key="fake-key")
+
     monkeypatch.setattr(agenttrace.config, "get_settings", mocked_get_settings)
     monkeypatch.setattr(fa_module, "get_settings", mocked_get_settings)
 
     from agenttrace.agents.analysis.nodes.finalize_analysis import finalize_analysis
+
     state = {
         "readme": "Project Readme",
         "synthesis": {"analysis_status": "completed", "agent_type": "Unknown"},
@@ -896,24 +948,31 @@ def test_finalize_analysis_with_llm_success(monkeypatch):
 
 # ─── test_finalize_analysis_with_llm_mermaid_retry (rewrite) ─────────────────────
 
+
 def test_finalize_analysis_with_llm_mermaid_retry(monkeypatch):
     """Mermaid 1회 invalid → retry → valid 반환 경로."""
     import agenttrace.agents.analysis.nodes.finalize_analysis as fa_module
     from agenttrace.agents.analysis.nodes.finalize_analysis import (
-        ReportBodyResult, ReportBodySection, MermaidResult,
+        MermaidResult,
+        ReportBodyResult,
+        ReportBodySection,
     )
     from agenttrace.agents.analysis.schemas.result import COMMON_ANALYSIS_AREAS
 
     class FakeBodyModel:
         def invoke(self, prompt_value):
-            return ReportBodyResult(report_sections=[
-                ReportBodySection(
-                    section_id=idx, section_name=f"섭션 {idx}",
-                    status="confirmed", title=f"{idx}. 섭션 {idx}",
-                    body_markdown=f"내용 {idx}",
-                )
-                for idx in range(1, 12)
-            ])
+            return ReportBodyResult(
+                report_sections=[
+                    ReportBodySection(
+                        section_id=idx,
+                        section_name=f"섭션 {idx}",
+                        status="confirmed",
+                        title=f"{idx}. 섭션 {idx}",
+                        body_markdown=f"내용 {idx}",
+                    )
+                    for idx in range(1, 12)
+                ]
+            )
 
     class FakeMermaidModel:
         def __init__(self):
@@ -940,15 +999,20 @@ def test_finalize_analysis_with_llm_mermaid_retry(monkeypatch):
     monkeypatch.setattr(fa_module, "build_openai_finalize_model", lambda: FakeModel())
 
     import agenttrace.config
+
     original_get_settings = agenttrace.config.get_settings
+
     def mocked_get_settings():
         settings = original_get_settings()
         from dataclasses import replace
+
         return replace(settings, openai_api_key="fake-key")
+
     monkeypatch.setattr(agenttrace.config, "get_settings", mocked_get_settings)
     monkeypatch.setattr(fa_module, "get_settings", mocked_get_settings)
 
     from agenttrace.agents.analysis.nodes.finalize_analysis import finalize_analysis
+
     state = {
         "readme": "Project Readme",
         "synthesis": {"analysis_status": "completed", "agent_type": "Unknown"},
@@ -981,24 +1045,31 @@ def test_finalize_analysis_with_llm_mermaid_retry(monkeypatch):
 
 # ─── test_finalize_analysis_with_llm_mermaid_fail_after_retry (rewrite) ──────────
 
+
 def test_finalize_analysis_with_llm_mermaid_fail_after_retry(monkeypatch):
     """Mermaid 2회 모두 invalid → None 반환 (섭션에서 mermaid_diagram=None)."""
     import agenttrace.agents.analysis.nodes.finalize_analysis as fa_module
     from agenttrace.agents.analysis.nodes.finalize_analysis import (
-        ReportBodyResult, ReportBodySection, MermaidResult,
+        MermaidResult,
+        ReportBodyResult,
+        ReportBodySection,
     )
     from agenttrace.agents.analysis.schemas.result import COMMON_ANALYSIS_AREAS
 
     class FakeBodyModel:
         def invoke(self, prompt_value):
-            return ReportBodyResult(report_sections=[
-                ReportBodySection(
-                    section_id=idx, section_name=f"섭션 {idx}",
-                    status="confirmed", title=f"{idx}. 섭션 {idx}",
-                    body_markdown=f"내용 {idx}",
-                )
-                for idx in range(1, 12)
-            ])
+            return ReportBodyResult(
+                report_sections=[
+                    ReportBodySection(
+                        section_id=idx,
+                        section_name=f"섭션 {idx}",
+                        status="confirmed",
+                        title=f"{idx}. 섭션 {idx}",
+                        body_markdown=f"내용 {idx}",
+                    )
+                    for idx in range(1, 12)
+                ]
+            )
 
     class FakeMermaidModel:
         def invoke(self, prompt_value):
@@ -1016,15 +1087,20 @@ def test_finalize_analysis_with_llm_mermaid_fail_after_retry(monkeypatch):
     monkeypatch.setattr(fa_module, "build_openai_finalize_model", lambda: FakeModel())
 
     import agenttrace.config
+
     original_get_settings = agenttrace.config.get_settings
+
     def mocked_get_settings():
         settings = original_get_settings()
         from dataclasses import replace
+
         return replace(settings, openai_api_key="fake-key")
+
     monkeypatch.setattr(agenttrace.config, "get_settings", mocked_get_settings)
     monkeypatch.setattr(fa_module, "get_settings", mocked_get_settings)
 
     from agenttrace.agents.analysis.nodes.finalize_analysis import finalize_analysis
+
     state = {
         "readme": "Project Readme",
         "synthesis": {"analysis_status": "completed", "agent_type": "Unknown"},
@@ -1053,13 +1129,12 @@ def test_finalize_analysis_with_llm_mermaid_fail_after_retry(monkeypatch):
     assert report_sections[3]["mermaid_diagram"] is None
 
 
-from agenttrace.agents.analysis.nodes.finalize_analysis import _generate_mermaid_for_section
-
 def test_generate_mermaid_for_section_returns_valid_diagram(monkeypatch):
     """첫 호출에서 valid diagram 반환."""
+    from unittest.mock import MagicMock
+
     import agenttrace.agents.analysis.nodes.finalize_analysis as fa_module
     from agenttrace.agents.analysis.nodes.finalize_analysis import MermaidResult
-    from unittest.mock import MagicMock
 
     mock_model = MagicMock()
     mock_model.with_structured_output.return_value = mock_model
@@ -1069,8 +1144,7 @@ def test_generate_mermaid_for_section_returns_valid_diagram(monkeypatch):
     monkeypatch.setattr(fa_module, "build_openai_finalize_model", lambda: mock_model)
 
     result = _generate_mermaid_for_section(
-        section_id=4, section_name="전체 동작 방식",
-        readme="# Test Repo", area_summary="흐름 요약"
+        section_id=4, section_name="전체 동작 방식", readme="# Test Repo", area_summary="흐름 요약"
     )
     assert result == "flowchart TD\n  A[Input] --> B[Output]"
     assert mock_model.invoke.call_count == 1  # retry 불필요
@@ -1078,8 +1152,9 @@ def test_generate_mermaid_for_section_returns_valid_diagram(monkeypatch):
 
 def test_generate_mermaid_for_section_returns_none_on_failure(monkeypatch):
     """예외 발생 시 None 반환 (graceful fallback)."""
-    import agenttrace.agents.analysis.nodes.finalize_analysis as fa_module
     from unittest.mock import MagicMock
+
+    import agenttrace.agents.analysis.nodes.finalize_analysis as fa_module
 
     mock_model = MagicMock()
     mock_model.with_structured_output.return_value = mock_model
@@ -1087,14 +1162,9 @@ def test_generate_mermaid_for_section_returns_none_on_failure(monkeypatch):
     monkeypatch.setattr(fa_module, "build_openai_finalize_model", lambda: mock_model)
 
     result = _generate_mermaid_for_section(
-        section_id=4, section_name="전체 동작 방식",
-        readme="# Test", area_summary=""
+        section_id=4, section_name="전체 동작 방식", readme="# Test", area_summary=""
     )
     assert result is None
-from agenttrace.agents.analysis.nodes.finalize_analysis import (
-    _compact_area_findings,
-    _compact_evidence_refs,
-)
 
 
 def test_compact_area_findings_reduces_size_and_preserves_unresolved():
@@ -1147,6 +1217,7 @@ def test_compact_evidence_refs_excludes_content_excerpt():
 def test_finalize_model_config_defaults():
     """build_openai_finalize_model이 timeout=90, max_tokens=8192 기본값을 가지는가."""
     from agenttrace.config import get_settings
+
     settings = get_settings()
     assert settings.finalize_model_timeout == 90
     assert settings.finalize_model_max_tokens == 8192

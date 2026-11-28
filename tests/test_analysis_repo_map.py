@@ -1,5 +1,5 @@
-from agenttrace.agents.analysis.repo_map import build_repo_map
 from agenttrace.agents.analysis.nodes.build_repo_map import build_repo_map_node
+from agenttrace.agents.analysis.repo_map import build_repo_map
 
 
 def test_build_repo_map_extracts_symbols_and_ranks_agent_file():
@@ -20,10 +20,9 @@ def test_build_repo_map_extracts_symbols_and_ranks_agent_file():
     theme_path = "packages/web/src/theme.ts"
     assert agent_path in repo_map["files"]
     assert "createContext7Agent" in repo_map["files"][agent_path]["definitions"]
-    assert (
-        repo_map["area_file_ranks"]["agent-and-llm"][agent_path]
-        > repo_map["area_file_ranks"]["agent-and-llm"].get(theme_path, 0)
-    )
+    assert repo_map["area_file_ranks"]["agent-and-llm"][agent_path] > repo_map["area_file_ranks"][
+        "agent-and-llm"
+    ].get(theme_path, 0)
 
 
 def test_build_repo_map_node_adds_repo_map_to_state():
@@ -84,6 +83,7 @@ def test_build_repo_map_adds_relative_import_edges():
 
 # ─── Phase 4: 간선 가중치, self-edge, 정의 단위 랭킹, Personalized PageRank ────
 
+
 def test_edge_weight_mentioned_ident_boost():
     """§8.1: 사용자 언급 심볼은 ×10 가중치."""
     source_files = [
@@ -117,7 +117,10 @@ def test_edge_weight_underscore_penalty():
 def test_edge_weight_sqrt_reference_count():
     """§8.6: 참조 4회 → ×2 (sqrt(4)=2)."""
     source_files = [
-        {"path": "src/api.py", "content": "def main():\n    helper()\n    helper()\n    helper()\n    helper()\n"},
+        {
+            "path": "src/api.py",
+            "content": "def main():\n    helper()\n    helper()\n    helper()\n    helper()\n",
+        },
         {"path": "src/helper.py", "content": "def helper():\n    pass\n"},
     ]
     repo_map = build_repo_map(source_files, file_tree=[])
@@ -153,7 +156,10 @@ def test_definition_ranks_distinguish_symbols_in_same_file():
     """§10: 같은 파일 내에서도 심볼별 점수가 존재함."""
     source_files = [
         {"path": "src/api.py", "content": "def main():\n    ImportantService()\n    helper()\n"},
-        {"path": "src/service.py", "content": "class ImportantService:\n    pass\n\ndef helper():\n    pass\n"},
+        {
+            "path": "src/service.py",
+            "content": "class ImportantService:\n    pass\n\ndef helper():\n    pass\n",
+        },
     ]
     repo_map = build_repo_map(source_files, file_tree=[])
     def_ranks = repo_map["definition_ranks"]
@@ -178,7 +184,9 @@ def test_personalized_pagerank_with_mentioned_fnames():
     )
 
     agent_rank_normal = repo_map_normal["area_file_ranks"]["agent-and-llm"].get("src/agent.py", 0)
-    agent_rank_mentioned = repo_map_mentioned["area_file_ranks"]["agent-and-llm"].get("src/agent.py", 0)
+    agent_rank_mentioned = repo_map_mentioned["area_file_ranks"]["agent-and-llm"].get(
+        "src/agent.py", 0
+    )
     # mentioned 시 agent.py 랭크가 더 높아야 함
     assert agent_rank_mentioned >= agent_rank_normal
 
@@ -190,9 +198,7 @@ def test_personalized_pagerank_with_chat_file_paths():
         {"path": "src/service.py", "content": "class Service:\n    pass\n"},
     ]
     repo_map_normal = build_repo_map(source_files, file_tree=[])
-    repo_map_chat = build_repo_map(
-        source_files, file_tree=[], chat_file_paths=["src/api.py"]
-    )
+    repo_map_chat = build_repo_map(source_files, file_tree=[], chat_file_paths=["src/api.py"])
 
     normal_weight = repo_map_normal["edges"]["src/api.py"]["src/service.py"]
     chat_weight = repo_map_chat["edges"]["src/api.py"]["src/service.py"]
