@@ -29,7 +29,10 @@ def extract_mentions(state: AnalysisState) -> AnalysisState:
     mentioned_fnames = set(PATH_RE.findall(user_message))
 
     # file_tree에 존재하는 파일명만 필터
-    tree_paths = {item.get("path", "") if isinstance(item, dict) else str(item) for item in state.get("file_tree", [])}
+    tree_paths = {
+        item.get("path", "") if isinstance(item, dict) else str(item)
+        for item in state.get("file_tree", [])
+    }
     mentioned_fnames &= tree_paths
 
     log.info(

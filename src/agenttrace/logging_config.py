@@ -15,6 +15,7 @@ run_id 등 컨텍스트를 한 번 바인딩하면 이후 모든 로그에 자�
     log.info("시작")
     log.info("완료", source_files=42, duration_ms=320)
 """
+
 from __future__ import annotations
 
 import logging
@@ -30,6 +31,7 @@ class StderrPrintLogger:
     pytest 등의 환경에서 sys.stderr 파일 객체가 테스트 간에 변경/교체되어도
     closed file 관련 ValueError가 발생하지 않도록 방지합니다.
     """
+
     _lock = Lock()
 
     def msg(self, message: str) -> None:

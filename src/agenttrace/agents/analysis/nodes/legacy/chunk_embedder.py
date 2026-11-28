@@ -7,13 +7,11 @@ from agenttrace.agents.analysis.state import AnalysisState
 
 
 class ChunkEmbeddingStore(Protocol):
-    def update_embeddings(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        ...
+    def update_embeddings(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]: ...
 
 
 class TextEmbeddingService(Protocol):
-    def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        ...
+    def embed_texts(self, texts: list[str]) -> list[list[float]]: ...
 
 
 def chunk_embedder(
@@ -23,7 +21,12 @@ def chunk_embedder(
     store: ChunkEmbeddingStore | None = None,
 ) -> AnalysisState:
     if embedding_service is None:
-        return {"chunk_embedding_result": {"status": "SKIPPED", "reason": "embedding service not configured"}}
+        return {
+            "chunk_embedding_result": {
+                "status": "SKIPPED",
+                "reason": "embedding service not configured",
+            }
+        }
 
     chunks = state.get("content_chunks", [])
     local_repo_dir_str = state.get("local_repo_dir")
@@ -57,7 +60,9 @@ def chunk_embedder(
     }
 
 
-def _chunk_content(chunk: dict[str, Any], local_repo_dir: Path | None, cache: dict[Path, bytes]) -> str:
+def _chunk_content(
+    chunk: dict[str, Any], local_repo_dir: Path | None, cache: dict[Path, bytes]
+) -> str:
     if chunk.get("content"):
         return chunk["content"]
     if local_repo_dir is None:

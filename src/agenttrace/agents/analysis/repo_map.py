@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 import posixpath
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from typing import Any
 
 from agenttrace.agents.analysis.symbol_extractor import extract_symbols_tree_sitter
@@ -23,9 +23,6 @@ IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
 IMPORT_RE = re.compile(
     r"(?:from\s+['\"]([^'\"]+)['\"]|import\s+['\"]([^'\"]+)['\"]|from\s+\S+\s+import\s+([A-Za-z_][A-Za-z0-9_\.]*))"
 )
-
-# Reference count tracking for edge weight calculation
-from collections import Counter
 
 
 def extract_symbols(path: str, content: str) -> dict[str, list[str]]:
@@ -102,9 +99,7 @@ def build_repo_map(
         "area_file_ranks": area_file_ranks,
         "definition_ranks": {
             f"{path}::{symbol}": score
-            for (path, symbol), score in sorted(
-                definition_ranks.items(), key=lambda x: -x[1]
-            )
+            for (path, symbol), score in sorted(definition_ranks.items(), key=lambda x: -x[1])
         },
     }
 
@@ -182,9 +177,7 @@ def _build_edges(
                     source_path=source_path,
                     definitions_by_symbol=definitions_by_symbol,
                 )
-                edges[source_path][target_path] = (
-                    edges[source_path].get(target_path, 0.0) + weight
-                )
+                edges[source_path][target_path] = edges[source_path].get(target_path, 0.0) + weight
         for import_target in data.get("imports", []):
             target_path = _resolve_import_path(source_path, import_target, available_paths)
             if target_path and target_path != source_path:
@@ -207,7 +200,9 @@ def _extract_imports(content: str) -> set[str]:
     return imports
 
 
-def _resolve_import_path(source_path: str, import_target: str, available_paths: set[str]) -> str | None:
+def _resolve_import_path(
+    source_path: str, import_target: str, available_paths: set[str]
+) -> str | None:
     if not import_target.startswith("."):
         return None
     source_dir = posixpath.dirname(source_path)
@@ -302,10 +297,9 @@ def _rank_files(
             if total <= 0:
                 continue
             for target_path, weight in targets.items():
-                next_ranks[target_path] = (
-                    next_ranks.get(target_path, 0.0)
-                    + 0.85 * ranks.get(source_path, 0.0) * (weight / total)
-                )
+                next_ranks[target_path] = next_ranks.get(target_path, 0.0) + 0.85 * ranks.get(
+                    source_path, 0.0
+                ) * (weight / total)
         ranks = _normalize(next_ranks)
     return ranks
 
@@ -346,12 +340,14 @@ def _average_file_ranks(area_file_ranks: dict[str, dict[str, float]]) -> dict[st
 
 
 def _seed_score(path: str, data: dict[str, Any], seeds: set[str]) -> float:
-    haystack = " ".join([
-        path,
-        data.get("category", ""),
-        *data.get("definitions", []),
-        *data.get("references", []),
-    ]).lower()
+    haystack = " ".join(
+        [
+            path,
+            data.get("category", ""),
+            *data.get("definitions", []),
+            *data.get("references", []),
+        ]
+    ).lower()
     return float(sum(1 for seed in seeds if seed in haystack))
 
 

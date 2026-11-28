@@ -39,13 +39,11 @@ def test_assembler_prefers_provided_source_files():
     assert assembled.source_files[0].path == "src/server.py"
 
 
-def test_assembler_records_limited_mode_when_gitingest_fails():
+def test_assembler_records_limited_mode_when_gitingest_fails(offline_github):
     req = _request(external_enabled=True)
     assembled = AnalysisInputAssembler(
         ProvidedInputProvider(),
-        GitingestInputProvider(
-            fetch_text=lambda _: (_ for _ in ()).throw(RuntimeError("boom"))
-        ),
+        GitingestInputProvider(fetch_text=lambda _: (_ for _ in ()).throw(RuntimeError("boom"))),
     ).assemble(req)
 
     assert assembled.analysis_mode == "limited"
@@ -125,5 +123,3 @@ def test_filter_blobs_tags_all_correctly():
     assert filtered[0].get("is_critical_config") is False
     assert filtered[1].get("is_critical_config") is False
     assert filtered[2].get("is_critical_config") is True
-
-

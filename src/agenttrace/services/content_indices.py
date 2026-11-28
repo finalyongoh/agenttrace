@@ -4,8 +4,7 @@ from typing import Any, Protocol
 
 
 class SqlConnection(Protocol):
-    def execute(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-        ...
+    def execute(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]: ...
 
 
 class PostgresContentIndexSql:
@@ -163,6 +162,7 @@ class PostgresContentIndexStore:
         if not chunks:
             return []
         import json
+
         params = {
             "snapshot_id": snapshot_id,
             "chunks": json.dumps(chunks),
@@ -357,24 +357,27 @@ class PostgresAnalysisPersistenceStore:
     def __init__(self, connection: SqlConnection) -> None:
         self._connection = connection
 
-    def persist_analysis(self, *, analysis: dict[str, Any], report: dict[str, Any]) -> dict[str, Any]:
+    def persist_analysis(
+        self, *, analysis: dict[str, Any], report: dict[str, Any]
+    ) -> dict[str, Any]:
         import json
+
         analysis_params = dict(analysis)
         if "result_json" in analysis_params and isinstance(analysis_params["result_json"], dict):
             analysis_params["result_json"] = json.dumps(analysis_params["result_json"])
-            
+
         analysis_rows = self._connection.execute(
             PostgresRepositoryAnalysisSql.upsert_analysis(),
             analysis_params,
         )
         analysis_id = (
-            analysis_rows[0].get("analysis_id")
-            if analysis_rows
-            else report.get("analysis_id")
+            analysis_rows[0].get("analysis_id") if analysis_rows else report.get("analysis_id")
         )
         report_params = dict(report)
         report_params["analysis_id"] = str(analysis_id)
-        report_rows = self._connection.execute(PostgresAnalysisReportSql.upsert_report(), report_params)
+        report_rows = self._connection.execute(
+            PostgresAnalysisReportSql.upsert_report(), report_params
+        )
         return {
             "analysis": analysis_rows[0] if analysis_rows else None,
             "report": report_rows[0] if report_rows else None,

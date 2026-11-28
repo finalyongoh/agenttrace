@@ -1,20 +1,23 @@
-from pathlib import Path
 import re
 import time
+from pathlib import Path
 from typing import Literal
 
+from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
+
 from agenttrace.agents.analysis.schemas.result import ClaimVerdict, EvidenceSignal
 from agenttrace.agents.analysis.state import AnalysisState
-from agenttrace.models import build_openai_analysis_model
 from agenttrace.config import get_settings
-from langchain_core.prompts import ChatPromptTemplate
 from agenttrace.logging_config import get_logger
+from agenttrace.models import build_openai_analysis_model
 
 logger = get_logger(__name__)
 
 
-def _get_chunk_content(chunk: dict, local_repo_dir: Path | None, file_bytes_cache: dict[Path, bytes] | None = None) -> str:
+def _get_chunk_content(
+    chunk: dict, local_repo_dir: Path | None, file_bytes_cache: dict[Path, bytes] | None = None
+) -> str:
     if chunk.get("content"):
         return chunk["content"]
     if not local_repo_dir:
@@ -51,15 +54,27 @@ class ClaimVerification(BaseModel):
     verdict: Literal["SUPPORTED", "PARTIALLY_SUPPORTED", "CONTRADICTED", "NOT_FOUND"] = Field(
         description="Whether the claim is fully supported, partially supported, contradicted, or not found in the code."
     )
-    reason: str = Field(description="Detailed explanation of why this verdict was chosen based on the code you examined.")
-    file_path: str | None = Field(default=None, description="The path of the file containing the code evidence, or null.")
-    line_start: int | None = Field(default=None, description="1-based starting line number of the code evidence, or null.")
-    line_end: int | None = Field(default=None, description="1-based ending line number of the code evidence, or null.")
-    content_excerpt: str | None = Field(default=None, description="A 2-3 line code snippet showing the evidence, or null.")
+    reason: str = Field(
+        description="Detailed explanation of why this verdict was chosen based on the code you examined."
+    )
+    file_path: str | None = Field(
+        default=None, description="The path of the file containing the code evidence, or null."
+    )
+    line_start: int | None = Field(
+        default=None, description="1-based starting line number of the code evidence, or null."
+    )
+    line_end: int | None = Field(
+        default=None, description="1-based ending line number of the code evidence, or null."
+    )
+    content_excerpt: str | None = Field(
+        default=None, description="A 2-3 line code snippet showing the evidence, or null."
+    )
 
 
 class BatchVerificationResult(BaseModel):
-    verdicts: list[ClaimVerification] = Field(description="List of verification verdicts for each claim.")
+    verdicts: list[ClaimVerification] = Field(
+        description="List of verification verdicts for each claim."
+    )
 
 
 def _current_task(state: AnalysisState) -> dict | None:
@@ -88,9 +103,14 @@ def _infer_signal_type(file_path: str) -> str:
     lower_path = file_path.lower()
     if lower_path.endswith((".md", ".mdx", ".txt")):
         return "DOCUMENTATION_CORROBORATION"
-    elif lower_path.endswith((".yml", ".yaml", ".json", ".toml", "dockerfile")) or "docker-compose" in lower_path:
+    elif (
+        lower_path.endswith((".yml", ".yaml", ".json", ".toml", "dockerfile"))
+        or "docker-compose" in lower_path
+    ):
         return "CONFIGURATION_EVIDENCE"
-    elif lower_path.endswith((".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".sh", ".rs", ".java", ".c", ".cpp", ".h")):
+    elif lower_path.endswith(
+        (".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".sh", ".rs", ".java", ".c", ".cpp", ".h")
+    ):
         return "IMPLEMENTATION_EVIDENCE"
     else:
         return "METADATA_SIGNAL"
@@ -156,13 +176,15 @@ def _fallback_evaluate(
             reason = "No source chunk was available for this claim."
             limitations = ["source content unavailable or no relevant chunk selected"]
 
-        verdicts.append(ClaimVerdict(
-            claim_id=claim["claim_id"],
-            verdict=verdict,
-            reason=reason,
-            evidence_signal_ids=signal_ids,
-            limitations=limitations,
-        ).model_dump())
+        verdicts.append(
+            ClaimVerdict(
+                claim_id=claim["claim_id"],
+                verdict=verdict,
+                reason=reason,
+                evidence_signal_ids=signal_ids,
+                limitations=limitations,
+            ).model_dump()
+        )
 
 
 def _react_evaluate(
@@ -182,8 +204,9 @@ def _react_evaluate(
     algorithm.md §22.5: Repository Map으로 후보를 찾은 후 원문 청크를 다시 수집한다.
     LangChain v1 create_agent 사용 (middleware 시스템 활용).
     """
-    from agenttrace.agents.analysis.react_tools import create_react_tools
     from langchain.agents import create_agent
+
+    from agenttrace.agents.analysis.react_tools import create_react_tools
 
     settings = get_settings()
     if not settings.openai_api_key:
@@ -216,9 +239,7 @@ def _react_evaluate(
             "- The content_excerpt must be from the actual source code you examined, not from README.\n"
         )
 
-        claims_json = "\n".join(
-            f"- {c['claim_id']}: {c['claim_text']}" for c in claims
-        )
+        claims_json = "\n".join(f"- {c['claim_id']}: {c['claim_text']}" for c in claims)
 
         user_prompt = (
             f"Claims to verify:\n{claims_json}\n\n"
@@ -310,13 +331,15 @@ def _react_evaluate(
                 verdict_status = "INSUFFICIENT_EVIDENCE"
                 limitations = ["ReAct agent could not find evidence after code exploration"]
 
-            verdicts.append(ClaimVerdict(
-                claim_id=v.claim_id,
-                verdict=verdict_status,
-                reason=v.reason,
-                evidence_signal_ids=signal_ids,
-                limitations=limitations,
-            ).model_dump())
+            verdicts.append(
+                ClaimVerdict(
+                    claim_id=v.claim_id,
+                    verdict=verdict_status,
+                    reason=v.reason,
+                    evidence_signal_ids=signal_ids,
+                    limitations=limitations,
+                ).model_dump()
+            )
 
         return True
 
@@ -337,7 +360,8 @@ def evidence_evaluator(state: AnalysisState) -> AnalysisState:
         return {"task_part_results": []}
 
     claims = [
-        claim for claim in state.get("claims", [])
+        claim
+        for claim in state.get("claims", [])
         if claim.get("claim_id") in set(task.get("claims", []))
     ]
 
@@ -387,14 +411,14 @@ def evidence_evaluator(state: AnalysisState) -> AnalysisState:
 
         task_parts = state.get("task_parts", [])
         # task_parts가 비어있거나 chunks가 비어있으면 all_chunks로 직접 구성
-        if not task_parts or all(
-            not part.get("chunks") for part in task_parts
-        ):
-            task_parts = [{
-                "part_id": f"{task['task_id']}-part-001",
-                "task_id": task["task_id"],
-                "chunks": [c["chunk_id"] for c in all_chunks]
-            }]
+        if not task_parts or all(not part.get("chunks") for part in task_parts):
+            task_parts = [
+                {
+                    "part_id": f"{task['task_id']}-part-001",
+                    "task_id": task["task_id"],
+                    "chunks": [c["chunk_id"] for c in all_chunks],
+                }
+            ]
 
         for part in task_parts:
             part_chunk_ids = part.get("chunks", [])
@@ -408,40 +432,56 @@ def evidence_evaluator(state: AnalysisState) -> AnalysisState:
             if settings.openai_api_key and chunks and claims:
                 try:
                     import json
+
                     model = build_openai_analysis_model()
                     structured_model = model.with_structured_output(BatchVerificationResult)
 
-                    claims_formatted = json.dumps([
-                        {"claim_id": c["claim_id"], "claim_text": c["claim_text"]}
-                        for c in claims
-                    ], ensure_ascii=False, indent=2)
+                    claims_formatted = json.dumps(
+                        [
+                            {"claim_id": c["claim_id"], "claim_text": c["claim_text"]}
+                            for c in claims
+                        ],
+                        ensure_ascii=False,
+                        indent=2,
+                    )
 
                     chunks_formatted = ""
                     for idx, chunk in enumerate(chunks):
                         chunk_text = _get_chunk_content(chunk, local_repo_dir, file_bytes_cache)
                         start_line = chunk.get("line_start", 1)
-                        formatted_chunk_text = _format_chunk_with_line_numbers(chunk_text, start_line)
-                        chunks_formatted += f"--- Chunk {idx + 1} (File: {chunk['file_path']}) ---\n"
+                        formatted_chunk_text = _format_chunk_with_line_numbers(
+                            chunk_text, start_line
+                        )
+                        chunks_formatted += (
+                            f"--- Chunk {idx + 1} (File: {chunk['file_path']}) ---\n"
+                        )
                         chunks_formatted += f"{formatted_chunk_text}\n---\n\n"
 
-                    prompt = ChatPromptTemplate.from_messages([
-                        ("system", (
-                            "You are an expert AI software analyst. Your task is to verify technical claims made in a project's README against the provided source code chunks.\n"
-                            "Each line of a source code chunk is prefixed with its absolute line number in the file (e.g. '123: class MyClass:'). "
-                            "When returning the verification result, you MUST extract and return the correct absolute line_start and line_end values matching the code evidence.\n"
-                            "For each claim, analyze if the chunks support, partially support, contradict, or do not contain information about the claim.\n"
-                            "CRITICAL VERDICT RULES:\n"
-                            "1. Do NOT mark a claim as fully `SUPPORTED` if the only evidence is a deployment/workflow file (like a GitHub workflow, CI/CD configuration, or Docker Compose), or a metadata setup. Such setup files only prove configuration, not actual logic implementation. Mark them as `PARTIALLY_SUPPORTED` at best.\n"
-                            "2. Do NOT mark a claim as fully `SUPPORTED` if the evidence only shows basic variables or environment settings (like checking for an API key environment variable, but not implementing the actual OAuth flow). Mark as `PARTIALLY_SUPPORTED` or `INSUFFICIENT_EVIDENCE`.\n"
-                            "3. Purely descriptive text inside documentation (like Markdown, MDX, or text files) should be evaluated, but avoid marking them as fully `SUPPORTED` if they only claim the feature exists without showing source code logic."
-                        )),
-                        ("human", "Claims to Verify:\n{claims_formatted}\n\nSource Code Chunks:\n{chunks_formatted}")
-                    ])
+                    prompt = ChatPromptTemplate.from_messages(
+                        [
+                            (
+                                "system",
+                                (
+                                    "You are an expert AI software analyst. Your task is to verify technical claims made in a project's README against the provided source code chunks.\n"
+                                    "Each line of a source code chunk is prefixed with its absolute line number in the file (e.g. '123: class MyClass:'). "
+                                    "When returning the verification result, you MUST extract and return the correct absolute line_start and line_end values matching the code evidence.\n"
+                                    "For each claim, analyze if the chunks support, partially support, contradict, or do not contain information about the claim.\n"
+                                    "CRITICAL VERDICT RULES:\n"
+                                    "1. Do NOT mark a claim as fully `SUPPORTED` if the only evidence is a deployment/workflow file (like a GitHub workflow, CI/CD configuration, or Docker Compose), or a metadata setup. Such setup files only prove configuration, not actual logic implementation. Mark them as `PARTIALLY_SUPPORTED` at best.\n"
+                                    "2. Do NOT mark a claim as fully `SUPPORTED` if the evidence only shows basic variables or environment settings (like checking for an API key environment variable, but not implementing the actual OAuth flow). Mark as `PARTIALLY_SUPPORTED` or `INSUFFICIENT_EVIDENCE`.\n"
+                                    "3. Purely descriptive text inside documentation (like Markdown, MDX, or text files) should be evaluated, but avoid marking them as fully `SUPPORTED` if they only claim the feature exists without showing source code logic."
+                                ),
+                            ),
+                            (
+                                "human",
+                                "Claims to Verify:\n{claims_formatted}\n\nSource Code Chunks:\n{chunks_formatted}",
+                            ),
+                        ]
+                    )
 
-                    prompt_value = prompt.invoke({
-                        "claims_formatted": claims_formatted,
-                        "chunks_formatted": chunks_formatted
-                    })
+                    prompt_value = prompt.invoke(
+                        {"claims_formatted": claims_formatted, "chunks_formatted": chunks_formatted}
+                    )
 
                     result = structured_model.invoke(prompt_value)
 
@@ -452,14 +492,21 @@ def evidence_evaluator(state: AnalysisState) -> AnalysisState:
 
                         if verdict_status in ["SUPPORTED", "PARTIALLY_SUPPORTED"] and v.file_path:
                             matching_chunk = next(
-                                (c for c in chunks if c["file_path"].lower() == v.file_path.lower()),
-                                chunks[0] if chunks else None
+                                (
+                                    c
+                                    for c in chunks
+                                    if c["file_path"].lower() == v.file_path.lower()
+                                ),
+                                chunks[0] if chunks else None,
                             )
 
                             if matching_chunk:
                                 sig_type = _infer_signal_type(v.file_path)
 
-                                if sig_type == "DOCUMENTATION_CORROBORATION" and verdict_status == "SUPPORTED":
+                                if (
+                                    sig_type == "DOCUMENTATION_CORROBORATION"
+                                    and verdict_status == "SUPPORTED"
+                                ):
                                     verdict_status = "DOCUMENTED"
 
                                 chunk_line_start = matching_chunk.get("line_start", 1)
@@ -468,9 +515,17 @@ def evidence_evaluator(state: AnalysisState) -> AnalysisState:
                                 line_start = v.line_start
                                 line_end = v.line_end
 
-                                if not line_start or line_start < chunk_line_start or line_start > chunk_line_end:
+                                if (
+                                    not line_start
+                                    or line_start < chunk_line_start
+                                    or line_start > chunk_line_end
+                                ):
                                     line_start = chunk_line_start
-                                if not line_end or line_end < line_start or line_end > chunk_line_end:
+                                if (
+                                    not line_end
+                                    or line_end < line_start
+                                    or line_end > chunk_line_end
+                                ):
                                     line_end = chunk_line_end
 
                                 signal = EvidenceSignal(
@@ -480,28 +535,37 @@ def evidence_evaluator(state: AnalysisState) -> AnalysisState:
                                     chunk_id=matching_chunk["chunk_id"],
                                     line_start=line_start,
                                     line_end=line_end,
-                                    content_excerpt=v.content_excerpt or _get_chunk_content(matching_chunk, local_repo_dir, file_bytes_cache)[:500],
+                                    content_excerpt=v.content_excerpt
+                                    or _get_chunk_content(
+                                        matching_chunk, local_repo_dir, file_bytes_cache
+                                    )[:500],
                                     content_hash=matching_chunk["content_hash"],
                                     summary="Source code verified by LLM semantic analysis.",
-                                    confidence=0.85 if verdict_status in ["SUPPORTED", "DOCUMENTED"] else 0.70,
+                                    confidence=0.85
+                                    if verdict_status in ["SUPPORTED", "DOCUMENTED"]
+                                    else 0.70,
                                 )
                                 part_signals.append(signal.model_dump())
                                 signal_ids.append(signal.signal_id)
                         else:
                             verdict_status = "INSUFFICIENT_EVIDENCE"
-                            limitations = ["LLM semantic analysis could not verify this claim from the code chunks"]
+                            limitations = [
+                                "LLM semantic analysis could not verify this claim from the code chunks"
+                            ]
 
-                        part_verdicts.append(ClaimVerdict(
-                            claim_id=v.claim_id,
-                            verdict=verdict_status,
-                            reason=v.reason,
-                            evidence_signal_ids=signal_ids,
-                            limitations=limitations,
-                        ).model_dump())
+                        part_verdicts.append(
+                            ClaimVerdict(
+                                claim_id=v.claim_id,
+                                verdict=verdict_status,
+                                reason=v.reason,
+                                evidence_signal_ids=signal_ids,
+                                limitations=limitations,
+                            ).model_dump()
+                        )
 
                     part_success = True
                 except Exception as exc:
-                    log.warning("LLM 검증 실패 (fallback)", part_id=part['part_id'], error=str(exc))
+                    log.warning("LLM 검증 실패 (fallback)", part_id=part["part_id"], error=str(exc))
 
             if not part_success:
                 _fallback_evaluate(
@@ -518,17 +582,22 @@ def evidence_evaluator(state: AnalysisState) -> AnalysisState:
             evidence_signals.extend(part_signals)
             verdicts.extend(part_verdicts)
 
-    task_part_results.append({
-        "part_id": f"{task['task_id']}-part-001",
-        "task_id": task["task_id"],
-        "evidence_signals": evidence_signals,
-        "claim_verdicts": verdicts,
-    })
+    task_part_results.append(
+        {
+            "part_id": f"{task['task_id']}-part-001",
+            "task_id": task["task_id"],
+            "evidence_signals": evidence_signals,
+            "claim_verdicts": verdicts,
+        }
+    )
 
     total_signals = sum(len(r.get("evidence_signals", [])) for r in task_part_results)
     total_verdicts = sum(len(r.get("claim_verdicts", [])) for r in task_part_results)
-    log.info("완료", task_parts=len(task_part_results), signals=total_signals, verdicts=total_verdicts,
-             duration_ms=int((time.perf_counter() - _t) * 1000))
-    return {
-        "task_part_results": task_part_results
-    }
+    log.info(
+        "완료",
+        task_parts=len(task_part_results),
+        signals=total_signals,
+        verdicts=total_verdicts,
+        duration_ms=int((time.perf_counter() - _t) * 1000),
+    )
+    return {"task_part_results": task_part_results}

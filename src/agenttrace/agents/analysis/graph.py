@@ -5,9 +5,9 @@ from typing import Literal
 from langgraph.graph import END, START, StateGraph
 
 from agenttrace.agents.analysis.nodes.analysis_precheck import analysis_precheck
+from agenttrace.agents.analysis.nodes.area_explorer import area_explorer
 from agenttrace.agents.analysis.nodes.build_file_catalog import build_file_catalog
 from agenttrace.agents.analysis.nodes.build_repo_map import build_repo_map_node
-from agenttrace.agents.analysis.nodes.area_explorer import area_explorer
 from agenttrace.agents.analysis.nodes.collect_inputs import collect_inputs
 from agenttrace.agents.analysis.nodes.critical_error_handler import critical_error_handler
 from agenttrace.agents.analysis.nodes.extract_mentions import extract_mentions
@@ -18,13 +18,17 @@ from agenttrace.agents.analysis.nodes.risk_and_followup import risk_and_followup
 from agenttrace.agents.analysis.state import AnalysisState
 
 
-def route_after_precheck(state: AnalysisState) -> Literal["area_explorer", "critical_error_handler"]:
+def route_after_precheck(
+    state: AnalysisState,
+) -> Literal["area_explorer", "critical_error_handler"]:
     if state.get("precheck_result", {}).get("can_analyze"):
         return "area_explorer"
     return "critical_error_handler"
 
 
-def route_after_quality(state: AnalysisState) -> Literal["critical_error_handler", "persist_analysis"]:
+def route_after_quality(
+    state: AnalysisState,
+) -> Literal["critical_error_handler", "persist_analysis"]:
     if state.get("quality_gate_result", {}).get("critical_errors"):
         return "critical_error_handler"
     return "persist_analysis"

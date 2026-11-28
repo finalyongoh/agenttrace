@@ -1,11 +1,13 @@
 import uuid
 
-from agenttrace.services.content_indices import PostgresContentIndexSql
-from agenttrace.services.content_indices import PostgresContentIndexStore
-from agenttrace.services.content_indices import PostgresAnalysisReportSql
-from agenttrace.services.content_indices import PostgresRepositoryAnalysisSql
-from agenttrace.services.content_indices import PostgresSourceChunkSql
-from agenttrace.services.content_indices import PostgresAnalysisPersistenceStore
+from agenttrace.services.content_indices import (
+    PostgresAnalysisPersistenceStore,
+    PostgresAnalysisReportSql,
+    PostgresContentIndexSql,
+    PostgresContentIndexStore,
+    PostgresRepositoryAnalysisSql,
+    PostgresSourceChunkSql,
+)
 
 
 def test_content_indices_table_contract_matches_spec_key_and_statuses():
@@ -20,7 +22,10 @@ def test_content_indices_table_contract_matches_spec_key_and_statuses():
     assert "BUILDING" in sql
     assert "COMPLETED" in sql
     assert "FAILED" in sql
-    assert "UNIQUE (snapshot_id, chunking_version, embedding_model, embedding_dimension, index_version)" in sql
+    assert (
+        "UNIQUE (snapshot_id, chunking_version, embedding_model, embedding_dimension, index_version)"
+        in sql
+    )
 
 
 def test_content_index_request_keeps_existing_completed_index_while_building_new_one():

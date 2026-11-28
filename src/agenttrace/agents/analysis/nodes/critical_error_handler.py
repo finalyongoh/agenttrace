@@ -11,6 +11,7 @@ def critical_error_handler(state: AnalysisState) -> AnalysisState:
 
     import shutil
     from pathlib import Path
+
     local_repo_dir_str = state.get("local_repo_dir")
     if local_repo_dir_str:
         local_repo_dir = Path(local_repo_dir_str)

@@ -2,12 +2,13 @@
 
 build_file_catalog 노드 및 관련 헬퍼 함수 테스트.
 """
-from __future__ import annotations
 
+from __future__ import annotations
 
 # ---------------------------------------------------------------------------
 # _classify_file 단위 테스트
 # ---------------------------------------------------------------------------
+
 
 def test_classify_source_files():
     from agenttrace.agents.analysis.nodes.build_file_catalog import _classify_file
@@ -56,6 +57,7 @@ def test_classify_other():
 # build_file_catalog 노드 단위 테스트
 # ---------------------------------------------------------------------------
 
+
 def _make_state(file_tree_paths: list[str]) -> dict:
     return {
         "run_id": "test-run",
@@ -78,12 +80,14 @@ def test_catalog_node_populates_file_catalog():
 def test_catalog_node_critical_config_paths():
     from agenttrace.agents.analysis.nodes.build_file_catalog import build_file_catalog
 
-    state = _make_state([
-        "src/main.py",
-        "pyproject.toml",
-        "Dockerfile",
-        ".github/workflows/ci.yml",
-    ])
+    state = _make_state(
+        [
+            "src/main.py",
+            "pyproject.toml",
+            "Dockerfile",
+            ".github/workflows/ci.yml",
+        ]
+    )
     result = build_file_catalog(state)
 
     critical = set(result["critical_config_paths"])
@@ -116,6 +120,7 @@ def test_catalog_node_empty_tree():
 # ---------------------------------------------------------------------------
 # analysis_planner — file_catalog 통합 테스트
 # ---------------------------------------------------------------------------
+
 
 def test_planner_uses_catalog_for_target_paths():
     """file_catalog가 있으면 source 카테고리 파일이 target_paths에 포함된다."""

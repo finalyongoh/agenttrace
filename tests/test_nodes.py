@@ -7,16 +7,17 @@
   - collect_snapshot (→ collect_inputs 가 흡수)
   - _legacy_evidence_scout / _legacy_quality_gate 폴백 경로
 """
+
 from __future__ import annotations
 
 from agenttrace.agents.analysis.nodes.legacy.evidence_scout import evidence_scout
 from agenttrace.agents.analysis.nodes.quality_gate import quality_gate
 from agenttrace.agents.analysis.nodes.risk_and_followup import risk_and_followup_planner
 
-
 # ---------------------------------------------------------------------------
 # evidence_scout — 태스크 루프 기반 (현재 파이프라인)
 # ---------------------------------------------------------------------------
+
 
 def _chunk_index(paths: list[str]) -> dict:
     """테스트용 최소 ChunkIndex 생성."""
@@ -112,6 +113,7 @@ def test_evidence_scout_returns_empty_chunks_when_no_chunk_index():
 # quality_gate — final_result 경로 (현재 파이프라인)
 # ---------------------------------------------------------------------------
 
+
 def _minimal_final_result(*, status: str = "completed") -> dict:
     return {
         "analysis_status": status,
@@ -137,6 +139,7 @@ def test_quality_gate_passes_valid_final_result():
 # ---------------------------------------------------------------------------
 # risk_and_followup_planner — 현재 파이프라인 기준
 # ---------------------------------------------------------------------------
+
 
 def test_risk_and_followup_planner_returns_followup_actions():
     state = {

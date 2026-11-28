@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from typing import Annotated, Literal, TypedDict
 import operator
+from typing import Annotated, Literal, TypedDict
 
 AnalysisStatus = Literal[
     "COLLECTED",
@@ -51,15 +51,15 @@ class AnalysisState(TypedDict, total=False):
     metadata: dict
     readme: str
     file_tree: list[dict]
-    file_catalog: list[dict]        # build_file_catalog 노드 출력
+    file_catalog: list[dict]  # build_file_catalog 노드 출력
     critical_config_paths: list[str]  # 항상 포함 보장 경로 목록
-    mentioned_fnames: list[str]     # algorithm.md §4.3 사용자 언급 파일
-    mentioned_idents: list[str]     # algorithm.md §4.4 사용자 언급 식별자
-    chat_file_paths: list[str]      # algorithm.md §4.1 현재 작업 파일
+    mentioned_fnames: list[str]  # algorithm.md §4.3 사용자 언급 파일
+    mentioned_idents: list[str]  # algorithm.md §4.4 사용자 언급 식별자
+    chat_file_paths: list[str]  # algorithm.md §4.1 현재 작업 파일
     repo_map: dict
-    definition_ranks: dict          # algorithm.md §10 (file::symbol) → score
-    symbol_tags: list[dict]         # algorithm.md §23 SymbolTag 목록
-    repo_map_render: str            # algorithm.md §13 토큰 예산 맞춘 렌더링
+    definition_ranks: dict  # algorithm.md §10 (file::symbol) → score
+    symbol_tags: list[dict]  # algorithm.md §23 SymbolTag 목록
+    repo_map_render: str  # algorithm.md §13 토큰 예산 맞춘 렌더링
     deferred_file_paths: list[str]  # 지연 fetch 대상 파일 경로 목록
     selected_files: list[dict]
     output_path: str
@@ -73,10 +73,10 @@ class AnalysisState(TypedDict, total=False):
     synthesis: dict
 
     # Area-based analysis output (area_explorer → finalize_analysis)
-    area_findings: list[dict]          # area_explorer가 생성한 8개 AreaFinding
-    evidence_refs: list[dict]          # area_explorer가 생성한 EvidenceRef 목록
-    evidence_signals: list[dict]        # area_explorer가 수집한 코드 근거 신호
-    agent_type: str                    # area_explorer가 판별한 agent_type
+    area_findings: list[dict]  # area_explorer가 생성한 8개 AreaFinding
+    evidence_refs: list[dict]  # area_explorer가 생성한 EvidenceRef 목록
+    evidence_signals: list[dict]  # area_explorer가 수집한 코드 근거 신호
+    agent_type: str  # area_explorer가 판별한 agent_type
 
     # Analysis result
     status: AnalysisStatus

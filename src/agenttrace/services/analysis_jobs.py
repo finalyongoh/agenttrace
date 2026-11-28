@@ -5,8 +5,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Callable, Literal, Protocol
 
-
-AnalysisJobStatus = Literal["queued", "running", "completed", "completed_with_limitations", "failed"]
+AnalysisJobStatus = Literal[
+    "queued", "running", "completed", "completed_with_limitations", "failed"
+]
 
 COMMON_ANALYSIS_AREAS: tuple[tuple[str, str], ...] = (
     ("project-purpose", "프로젝트 목적과 주요 기능"),
@@ -21,8 +22,7 @@ COMMON_ANALYSIS_AREAS: tuple[tuple[str, str], ...] = (
 
 
 class SqlConnection(Protocol):
-    def execute(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-        ...
+    def execute(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]: ...
 
 
 @dataclass(frozen=True)
@@ -107,7 +107,9 @@ class InMemoryAnalysisJobStore:
             "updatedAt": job["updatedAt"],
         }
 
-    def get_report(self, *, repository_id: str, analysis_id: str | None, lang: str) -> dict[str, Any] | None:
+    def get_report(
+        self, *, repository_id: str, analysis_id: str | None, lang: str
+    ) -> dict[str, Any] | None:
         del analysis_id
         for job in reversed(list(self._jobs.values())):
             if job["repositoryId"] == repository_id:
@@ -319,7 +321,9 @@ class PostgresAnalysisJobStore:
             "analysisId": str(job["analysis_id"]) if job["analysis_id"] else None,
             "status": job["status"].lower(),
             "errorMessage": job["error_message"],
-            "updatedAt": job["updated_at"].isoformat() if hasattr(job["updated_at"], "isoformat") else str(job["updated_at"]),
+            "updatedAt": job["updated_at"].isoformat()
+            if hasattr(job["updated_at"], "isoformat")
+            else str(job["updated_at"]),
         }
 
     def get_analysis(self, *, repository_id: str, analysis_id: str | None) -> dict[str, Any] | None:
@@ -343,18 +347,27 @@ class PostgresAnalysisJobStore:
             return None
         row = rows[0]
         result = dict(row["result_json"]) if row.get("result_json") else {}
-        result.update({
-            "analysisId": str(row["analysis_id"]),
-            "repositoryId": str(row["repository_id"]),
-            "snapshotId": str(row["snapshot_id"]),
-            "analysisVersion": row["analysis_version"],
-            "status": row["status"],
-            "agentType": row["agent_type"],
-            "analysisCompletedAt": row["analysis_completed_at"].isoformat() if hasattr(row["analysis_completed_at"], "isoformat") and row["analysis_completed_at"] else str(row["analysis_completed_at"]) if row["analysis_completed_at"] else None,
-        })
+        result.update(
+            {
+                "analysisId": str(row["analysis_id"]),
+                "repositoryId": str(row["repository_id"]),
+                "snapshotId": str(row["snapshot_id"]),
+                "analysisVersion": row["analysis_version"],
+                "status": row["status"],
+                "agentType": row["agent_type"],
+                "analysisCompletedAt": row["analysis_completed_at"].isoformat()
+                if hasattr(row["analysis_completed_at"], "isoformat")
+                and row["analysis_completed_at"]
+                else str(row["analysis_completed_at"])
+                if row["analysis_completed_at"]
+                else None,
+            }
+        )
         return result
 
-    def get_report(self, *, repository_id: str, analysis_id: str | None, lang: str) -> dict[str, Any] | None:
+    def get_report(
+        self, *, repository_id: str, analysis_id: str | None, lang: str
+    ) -> dict[str, Any] | None:
         if analysis_id:
             sql = """
                 SELECT r.*, a.analysis_id
@@ -386,7 +399,9 @@ class PostgresAnalysisJobStore:
             "lang": row["lang"],
             "title": row["title"],
             "bodyMarkdown": row["body_markdown"],
-            "generatedAt": row["updated_at"].isoformat() if hasattr(row["updated_at"], "isoformat") else str(row["updated_at"]),
+            "generatedAt": row["updated_at"].isoformat()
+            if hasattr(row["updated_at"], "isoformat")
+            else str(row["updated_at"]),
         }
 
     def claim_next_job(self) -> dict[str, Any] | None:
@@ -394,7 +409,9 @@ class PostgresAnalysisJobStore:
         return rows[0] if rows else None
 
     def refresh_heartbeat(self, job_id: str) -> dict[str, Any] | None:
-        rows = self._connection.execute(PostgresAnalysisJobSql.refresh_heartbeat(), {"job_id": job_id})
+        rows = self._connection.execute(
+            PostgresAnalysisJobSql.refresh_heartbeat(), {"job_id": job_id}
+        )
         return rows[0] if rows else None
 
     def complete_job(
@@ -419,7 +436,6 @@ class PostgresAnalysisJobStore:
 
     def fail_stale_running_jobs(self) -> list[dict[str, Any]]:
         return self._connection.execute(PostgresAnalysisJobSql.fail_stale_running_jobs())
-
 
 
 AnalysisJobRunner = Callable[[dict[str, Any]], dict[str, Any]]

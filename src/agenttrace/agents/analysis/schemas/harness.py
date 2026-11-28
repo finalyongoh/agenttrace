@@ -2,7 +2,6 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-
 HarnessCapabilityName = Literal[
     "agent_loop",
     "tool_system",

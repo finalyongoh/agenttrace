@@ -11,7 +11,7 @@ def test_parse_package_json():
 
 
 def test_parse_dockerfile():
-    content = "FROM node:18\nRUN npm install\nCMD [\"node\", \"index.js\"]\n"
+    content = 'FROM node:18\nRUN npm install\nCMD ["node", "index.js"]\n'
     result = parse_config_file("Dockerfile", content)
     assert result["type"] == "dockerfile"
     assert "node:18" in result["base_images"]

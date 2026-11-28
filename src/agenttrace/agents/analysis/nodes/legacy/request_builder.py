@@ -13,12 +13,14 @@ def request_builder(state: AnalysisState) -> AnalysisState:
     selected_chunks = state.get("selected_chunks", [])
     if not selected_chunks:
         return {
-            "task_parts": [{
-                "part_id": f"{task_id}-part-001",
-                "task_id": task_id,
-                "chunks": [],
-                "char_count": 0,
-            }]
+            "task_parts": [
+                {
+                    "part_id": f"{task_id}-part-001",
+                    "task_id": task_id,
+                    "chunks": [],
+                    "char_count": 0,
+                }
+            ]
         }
 
     # 기존 모드: 청크가 있으면 분할 (하위 호환성)
@@ -32,23 +34,27 @@ def request_builder(state: AnalysisState) -> AnalysisState:
             content_len = len(chunk.get("content", "") or "")
 
         if current_chunks and current_count + content_len > MAX_TASK_PART_CHARS:
-            parts.append({
-                "part_id": f"{task_id}-part-{len(parts) + 1:03d}",
-                "task_id": task_id,
-                "chunks": [item["chunk_id"] for item in current_chunks],
-                "char_count": current_count,
-            })
+            parts.append(
+                {
+                    "part_id": f"{task_id}-part-{len(parts) + 1:03d}",
+                    "task_id": task_id,
+                    "chunks": [item["chunk_id"] for item in current_chunks],
+                    "char_count": current_count,
+                }
+            )
             current_chunks = []
             current_count = 0
         current_chunks.append(chunk)
         current_count += content_len
 
     if current_chunks:
-        parts.append({
-            "part_id": f"{task_id}-part-{len(parts) + 1:03d}",
-            "task_id": task_id,
-            "chunks": [item["chunk_id"] for item in current_chunks],
-            "char_count": current_count,
-        })
+        parts.append(
+            {
+                "part_id": f"{task_id}-part-{len(parts) + 1:03d}",
+                "task_id": task_id,
+                "chunks": [item["chunk_id"] for item in current_chunks],
+                "char_count": current_count,
+            }
+        )
 
     return {"task_parts": parts}

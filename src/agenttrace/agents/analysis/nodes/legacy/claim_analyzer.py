@@ -10,12 +10,32 @@ from agenttrace.logging_config import get_logger
 logger = get_logger(__name__)
 
 
-
 CLAIM_MARKERS = [
-    "support", "supports", "provide", "provides", "include", "includes",
-    "implement", "implements", "server", "client", "tool", "resource",
-    "prompt", "eval", "benchmark", "skill", "plugin", "workflow",
-    "지원", "제공", "구현", "도구", "서버", "클라이언트", "평가",
+    "support",
+    "supports",
+    "provide",
+    "provides",
+    "include",
+    "includes",
+    "implement",
+    "implements",
+    "server",
+    "client",
+    "tool",
+    "resource",
+    "prompt",
+    "eval",
+    "benchmark",
+    "skill",
+    "plugin",
+    "workflow",
+    "지원",
+    "제공",
+    "구현",
+    "도구",
+    "서버",
+    "클라이언트",
+    "평가",
 ]
 
 
@@ -40,20 +60,30 @@ def claim_analyzer(state: AnalysisState) -> AnalysisState:
 
     sentences = re.split(r"(?<=[.!?。])\s+|\n+", readme.strip())
     claims: list[dict] = []
-    
+
     skipped_headings = {
-        "superpowers", "quickstart", "installation", "documentation", "license",
-        "badge", "badges", "install", "mit licensed", "website", "smithery", "npm"
+        "superpowers",
+        "quickstart",
+        "installation",
+        "documentation",
+        "license",
+        "badge",
+        "badges",
+        "install",
+        "mit licensed",
+        "website",
+        "smithery",
+        "npm",
     }
 
     for sentence in sentences:
         clean = _strip_markdown(sentence)
         lower = clean.lower()
-        
+
         # Skip if too short
         if len(clean) < 15:
             continue
-            
+
         # Skip if it is just a URL or contains raw links
         if lower.startswith(("http://", "https://")) or "http://" in lower or "https://" in lower:
             if re.search(r"https?://\S+", clean):
@@ -64,7 +94,17 @@ def claim_analyzer(state: AnalysisState) -> AnalysisState:
             continue
 
         # Skip typical badge keywords or license lines
-        if any(x in lower for x in ["badge", "npm install", "yarn add", "pip install", "mit license", "github action"]):
+        if any(
+            x in lower
+            for x in [
+                "badge",
+                "npm install",
+                "yarn add",
+                "pip install",
+                "mit license",
+                "github action",
+            ]
+        ):
             continue
 
         if any(marker in lower for marker in CLAIM_MARKERS):
@@ -80,4 +120,3 @@ def claim_analyzer(state: AnalysisState) -> AnalysisState:
 
     log.info("완료", claims=len(claims), duration_ms=int((time.perf_counter() - _t) * 1000))
     return {"claims": claims[:8]}
-

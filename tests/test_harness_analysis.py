@@ -1,10 +1,8 @@
 import json
 from pathlib import Path
 
-from agenttrace.agents.analysis.nodes.legacy.harness_analyzer import harness_analyzer
-from agenttrace.agents.analysis.nodes.quality_gate import quality_gate
 from agenttrace.agents.analysis.graph import build_graph
-
+from agenttrace.agents.analysis.nodes.legacy.harness_analyzer import harness_analyzer
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "data" / "fixtures"
 
@@ -55,7 +53,10 @@ def test_harness_analyzer_detects_high_relevance_from_static_structure():
 def test_harness_analyzer_keeps_readme_only_claim_low_confidence():
     state = {
         "readme": "This is a powerful AI agent platform for autonomous work.",
-        "file_tree": [{"path": "README.md", "type": "file"}, {"path": "docs/overview.md", "type": "file"}],
+        "file_tree": [
+            {"path": "README.md", "type": "file"},
+            {"path": "docs/overview.md", "type": "file"},
+        ],
         "selected_files": [],
         "evidence_signals": [],
     }
@@ -90,7 +91,7 @@ def test_harness_analyzer_detects_medium_skill_or_tool_surface():
     assert result["harness_capabilities"]["agent_loop"]["present"] is False
 
 
-def test_analysis_graph_persists_harness_fields():
+def test_analysis_graph_persists_harness_fields(offline_github):
     graph = build_graph()
     result = graph.invoke(
         {

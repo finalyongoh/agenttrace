@@ -36,8 +36,7 @@ FILE: empty.py
 
 def test_build_gitingest_url_uses_repository_path_form():
     assert (
-        build_gitingest_url("https://github.com/owner/repo/")
-        == "https://gitingest.com/owner/repo"
+        build_gitingest_url("https://github.com/owner/repo/") == "https://gitingest.com/owner/repo"
     )
     assert (
         build_gitingest_url(

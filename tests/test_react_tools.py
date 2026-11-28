@@ -1,6 +1,4 @@
 from agenttrace.agents.analysis.react_tools import create_react_tools
-from pathlib import Path
-import tempfile
 
 
 def test_read_file_tool_returns_content(tmp_path):
@@ -27,7 +25,11 @@ def test_search_code_tool_finds_matches(tmp_path):
 
     repo_map = {
         "files": {
-            "src/agent.ts": {"definitions": ["createAgent"], "references": ["call"], "category": "source"},
+            "src/agent.ts": {
+                "definitions": ["createAgent"],
+                "references": ["call"],
+                "category": "source",
+            },
             "src/utils.ts": {"definitions": ["helper"], "references": [], "category": "source"},
         }
     }
@@ -64,7 +66,9 @@ def test_search_code_tool_includes_evidence_shape(tmp_path):
         encoding="utf-8",
     )
 
-    repo_map = {"files": {"src/agent.ts": {"definitions": [], "references": [], "category": "source"}}}
+    repo_map = {
+        "files": {"src/agent.ts": {"definitions": [], "references": [], "category": "source"}}
+    }
     tools = create_react_tools(tmp_path, repo_map, [])
     search_code = tools[1]
 

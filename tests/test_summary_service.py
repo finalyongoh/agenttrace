@@ -9,15 +9,15 @@ import pytest
 
 from agenttrace.agents.summary import (
     AgentRelevanceLevel,
+    MissingSummaryModelError,
     RepositoryMetadata,
     RepositorySummary,
+    RepositorySummaryRequest,
     SummaryGenerationOptions,
     SummaryLimitations,
-    RepositorySummaryRequest,
     SummaryStatus,
     summarize_repository,
 )
-from agenttrace.agents.summary import MissingSummaryModelError
 from agenttrace.agents.summary.service import (
     SUMMARY_PROMPT_ID,
     SUMMARY_PROMPT_VERSION,
@@ -183,9 +183,7 @@ class FakeStructuredSummaryModel:
                 "questions": ["Does the example run with a real API key?"],
             },
             summary_limitations={
-                "notes": [
-                    "Implementation evidence was not validated in this summary step."
-                ]
+                "notes": ["Implementation evidence was not validated in this summary step."]
             },
             generated_at="2026-06-17T00:00:00Z",
             model_name="gpt-5-mini",
@@ -237,9 +235,7 @@ def test_summarize_repository_uses_llm_model_with_readme_and_metadata():
     result = summarize_repository(request, model=model)
 
     assert result.summary_status == SummaryStatus.COMPLETED
-    assert result.one_line_summary == (
-        "Weather Agent appears to provide weather automation tools."
-    )
+    assert result.one_line_summary == ("Weather Agent appears to provide weather automation tools.")
     assert result.snapshot_id == "snapshot-from-request"
     assert result.target_users == ["agent developers", "MCP users"]
     assert result.possible_agent_relevance.level == AgentRelevanceLevel.MEDIUM
@@ -317,13 +313,8 @@ def test_summarize_repository_reports_insufficient_context_without_readme_or_des
     assert result.followup_hints.directories == []
     assert result.followup_hints.questions == []
     assert "README content was not provided." in result.summary_limitations.missing_inputs
-    assert (
-        "Repository description was not provided."
-        in result.summary_limitations.missing_inputs
-    )
-    assert "README와 repository metadata 기준 요약입니다." in (
-        result.summary_limitations.notes
-    )
+    assert "Repository description was not provided." in result.summary_limitations.missing_inputs
+    assert "README와 repository metadata 기준 요약입니다." in (result.summary_limitations.notes)
     assert result.generated_at.endswith("Z")
     assert result.model_name == get_settings().summary_model
     assert result.prompt_version == SUMMARY_PROMPT_VERSION
@@ -409,9 +400,7 @@ def test_summarize_repository_always_includes_base_limitations():
 
     result = summarize_repository(request, model=FakeModelWithoutBaseLimitations())
 
-    assert "README와 repository metadata 기준 요약입니다." in (
-        result.summary_limitations.notes
-    )
+    assert "README와 repository metadata 기준 요약입니다." in (result.summary_limitations.notes)
     assert "구현 근거 검증은 1차 Summary 단계에서 수행하지 않았습니다." in (
         result.summary_limitations.notes
     )
@@ -570,12 +559,10 @@ def test_summary_prompt_enforces_korean_artifact_contract():
     assert "Do not infer target users without README/metadata support" in prompt
     assert "Do not invent files, directories, or follow-up questions" in prompt
     assert (
-        "possible_agent_relevance is a temporary hint, not a score or final "
-        "classification"
+        "possible_agent_relevance is a temporary hint, not a score or final classification"
     ) in prompt
     assert (
-        "summary_limitations is an object with missing_inputs, "
-        "truncated_inputs, and notes"
+        "summary_limitations is an object with missing_inputs, truncated_inputs, and notes"
     ) in prompt
     assert (
         "Do not claim code execution, benchmark, security, performance, or "
@@ -583,7 +570,7 @@ def test_summary_prompt_enforces_korean_artifact_contract():
     ) in prompt
 
 
-def test_get_settings_reads_env_file(tmp_path, monkeypatch):
+def test_get_settings_reads_env_file(tmp_path, monkeypatch, allow_test_dotenv):
     env_file = tmp_path / ".env"
     env_file.write_text(
         "\n".join(
@@ -623,7 +610,9 @@ def test_get_settings_reads_env_file(tmp_path, monkeypatch):
     assert settings.langsmith_endpoint == "https://api.smith.langchain.com"
 
 
-def test_configure_runtime_environment_exports_langsmith_env(tmp_path, monkeypatch):
+def test_configure_runtime_environment_exports_langsmith_env(
+    tmp_path, monkeypatch, allow_test_dotenv
+):
     from agenttrace.config import configure_runtime_environment
 
     env_file = tmp_path / ".env"
@@ -652,7 +641,7 @@ def test_configure_runtime_environment_exports_langsmith_env(tmp_path, monkeypat
     assert os.environ["LANGSMITH_ENDPOINT"] == "https://api.smith.langchain.com"
 
 
-def test_openai_summary_model_receives_env_file_api_key(tmp_path, monkeypatch):
+def test_openai_summary_model_receives_env_file_api_key(tmp_path, monkeypatch, allow_test_dotenv):
     captured = {}
 
     class FakeChatOpenAI:

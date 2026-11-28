@@ -28,9 +28,8 @@ class Settings:
     external_ingest_enabled: bool = False
     github_token: str | None = None
     # finalize_analysis 전용 — evidence_evaluator와 독립
-    finalize_model_timeout: int = 90          # 환경변수: AGENTTRACE_FINALIZE_MODEL_TIMEOUT
-    finalize_model_max_tokens: int = 16384     # 환경변수: AGENTTRACE_FINALIZE_MODEL_MAX_TOKENS
-
+    finalize_model_timeout: int = 90  # 환경변수: AGENTTRACE_FINALIZE_MODEL_TIMEOUT
+    finalize_model_max_tokens: int = 16384  # 환경변수: AGENTTRACE_FINALIZE_MODEL_MAX_TOKENS
 
 
 @lru_cache()
@@ -47,8 +46,7 @@ def get_settings() -> Settings:
         )
         or "https://gitingest.com",
         repo_ingest_timeout=int(
-            _get_env("AGENTTRACE_REPO_INGEST_TIMEOUT", env_values, "1200")
-            or "1200"
+            _get_env("AGENTTRACE_REPO_INGEST_TIMEOUT", env_values, "1200") or "1200"
         ),
         agents_callback_url=_get_env(
             "AGENTS_CALLBACK_URL",
@@ -78,8 +76,7 @@ def get_settings() -> Settings:
         )
         or "text-embedding-3-small",
         embedding_dimension=int(
-            _get_env("AGENTTRACE_EMBEDDING_DIMENSION", env_values, "1536")
-            or "1536"
+            _get_env("AGENTTRACE_EMBEDDING_DIMENSION", env_values, "1536") or "1536"
         ),
         openai_api_key=(
             _get_env("AGENTTRACE_OPENAI_API_KEY", env_values)
@@ -102,15 +99,12 @@ def get_settings() -> Settings:
         or "postgresql://agenthub_user:agenthub_password@localhost:5432/agenthub",
         github_token=_get_env("GITHUB_TOKEN", env_values),
         finalize_model_timeout=int(
-            _get_env("AGENTTRACE_FINALIZE_MODEL_TIMEOUT", env_values, "90")
-            or "90"
+            _get_env("AGENTTRACE_FINALIZE_MODEL_TIMEOUT", env_values, "90") or "90"
         ),
         finalize_model_max_tokens=int(
-            _get_env("AGENTTRACE_FINALIZE_MODEL_MAX_TOKENS", env_values, "8192")
-            or "8192"
+            _get_env("AGENTTRACE_FINALIZE_MODEL_MAX_TOKENS", env_values, "8192") or "8192"
         ),
     )
-
 
 
 def configure_runtime_environment(settings: Settings | None = None) -> Settings:

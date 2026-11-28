@@ -3,6 +3,7 @@
 Fetches source files directly from GitHub using the REST API,
 supporting specific commit SHA and extension filtering.
 """
+
 from __future__ import annotations
 
 import base64
@@ -18,11 +19,29 @@ logger = logging.getLogger(__name__)
 
 # 분석 대상 확장자 whitelist
 SOURCE_EXTENSIONS = {
-    ".py", ".ts", ".tsx", ".js", ".jsx",
-    ".go", ".java", ".kt", ".rs", ".rb",
-    ".cpp", ".c", ".h", ".cs", ".swift",
-    ".md", ".mdx", ".json", ".yaml", ".yml",
-    ".toml", ".env.example", ".dockerfile",
+    ".py",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".jsx",
+    ".go",
+    ".java",
+    ".kt",
+    ".rs",
+    ".rb",
+    ".cpp",
+    ".c",
+    ".h",
+    ".cs",
+    ".swift",
+    ".md",
+    ".mdx",
+    ".json",
+    ".yaml",
+    ".yml",
+    ".toml",
+    ".env.example",
+    ".dockerfile",
 }
 
 # 단일 파일 최대 크기 (bytes) — 500KB 초과 시 skip
@@ -51,23 +70,48 @@ def _is_source_file(path: str, size: int) -> bool:
 
 # 항상 포함을 보장할 중요 설정 파일 파터는 이름/경로 기준
 # 알고리듬 문서 §12 (중요 설정 파일 보호) 참조
-_CRITICAL_CONFIG_NAMES: frozenset[str] = frozenset({
-    # 패키지/빌드 매니페스트
-    "pyproject.toml", "requirements.txt", "setup.py", "setup.cfg",
-    "package.json", "package-lock.json", "yarn.lock", "pnpm-lock.yaml",
-    "go.mod", "go.sum", "cargo.toml", "cargo.lock",
-    "pom.xml", "build.gradle", "build.gradle.kts", "gemfile",
-    # 컨테이너/배포
-    "dockerfile", "docker-compose.yml", "docker-compose.yaml",
-    "serverless.yml", "serverless.yaml",
-    # API/DB 스키마
-    "openapi.yaml", "openapi.yml", "swagger.yaml", "swagger.yml",
-    "schema.sql",
-    # 프로젝트 설정
-    "tsconfig.json", "jest.config.js", "jest.config.ts",
-    "pytest.ini", "tox.ini", "mypy.ini", ".env.example",
-    "makefile",
-})
+_CRITICAL_CONFIG_NAMES: frozenset[str] = frozenset(
+    {
+        # 패키지/빌드 매니페스트
+        "pyproject.toml",
+        "requirements.txt",
+        "setup.py",
+        "setup.cfg",
+        "package.json",
+        "package-lock.json",
+        "yarn.lock",
+        "pnpm-lock.yaml",
+        "go.mod",
+        "go.sum",
+        "cargo.toml",
+        "cargo.lock",
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts",
+        "gemfile",
+        # 컨테이너/배포
+        "dockerfile",
+        "docker-compose.yml",
+        "docker-compose.yaml",
+        "serverless.yml",
+        "serverless.yaml",
+        # API/DB 스키마
+        "openapi.yaml",
+        "openapi.yml",
+        "swagger.yaml",
+        "swagger.yml",
+        "schema.sql",
+        # 프로젝트 설정
+        "tsconfig.json",
+        "jest.config.js",
+        "jest.config.ts",
+        "pytest.ini",
+        "tox.ini",
+        "mypy.ini",
+        ".env.example",
+        "makefile",
+    }
+)
 
 
 def _is_critical_config(path: str) -> bool:
@@ -154,15 +198,18 @@ class GitHubInputProvider:
             logger.warning("GitHub tree response truncated for %s/%s", owner, repo)
 
         all_blobs = [
-            item for item in data.get("tree", [])
-            if item["type"] == "blob"
-            and _is_source_file(item["path"], item.get("size", 0))
+            item
+            for item in data.get("tree", [])
+            if item["type"] == "blob" and _is_source_file(item["path"], item.get("size", 0))
         ]
         blobs = _filter_blobs(all_blobs)
 
         logger.info(
             "GitHub provider: %d source files in tree from %s/%s@%s",
-            len(blobs), owner, repo, commit_sha,
+            len(blobs),
+            owner,
+            repo,
+            commit_sha,
         )
         return blobs
 
@@ -182,9 +229,7 @@ class GitHubInputProvider:
 
         with ThreadPoolExecutor(max_workers=10) as executor:
             futures = {
-                executor.submit(
-                    self._fetch_file, owner, repo, path, commit_sha
-                ): path
+                executor.submit(self._fetch_file, owner, repo, path, commit_sha): path
                 for path in paths
             }
             for future in as_completed(futures):
@@ -199,9 +244,7 @@ class GitHubInputProvider:
         source_files.sort(key=lambda f: f.path)
         return source_files
 
-    def _fetch_file(
-        self, owner: str, repo: str, path: str, ref: str
-    ) -> SourceFile | None:
+    def _fetch_file(self, owner: str, repo: str, path: str, ref: str) -> SourceFile | None:
         url = f"{self.API_BASE}/repos/{owner}/{repo}/contents/{path}?ref={ref}"
         resp = self._client.get(url)
         if resp.status_code == 404:

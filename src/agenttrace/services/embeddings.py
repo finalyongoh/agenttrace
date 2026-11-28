@@ -15,13 +15,11 @@ class EmbeddingGenerationError(RuntimeError):
 
 
 class EmbeddingProvider(Protocol):
-    def embed(self, texts: list[str], *, model: str) -> list[list[float]]:
-        ...
+    def embed(self, texts: list[str], *, model: str) -> list[list[float]]: ...
 
 
 class SqlConnection(Protocol):
-    def execute(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-        ...
+    def execute(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]: ...
 
 
 class OpenAIEmbeddingProvider:
@@ -98,7 +96,9 @@ class ChunkEmbeddingService:
         ]
 
 
-def build_openai_embedding_service(settings: Settings, *, max_retries: int = 3) -> EmbeddingService | None:
+def build_openai_embedding_service(
+    settings: Settings, *, max_retries: int = 3
+) -> EmbeddingService | None:
     if not settings.openai_api_key:
         return None
     return EmbeddingService(
@@ -144,13 +144,17 @@ class PostgresChunkEmbeddingStore:
         if not rows:
             return []
         import json
-        return self._connection.execute(PostgresChunkEmbeddingSql.update_embeddings(), {"rows": json.dumps(rows)})
+
+        return self._connection.execute(
+            PostgresChunkEmbeddingSql.update_embeddings(), {"rows": json.dumps(rows)}
+        )
 
     def search_similar(
         self, query_embedding: list[float], snapshot_id: str, top_k: int = 50
     ) -> list[dict[str, Any]]:
         """cosine distance 기반 유사 청크 검색. algorithm.md §22.3."""
         import json
+
         return self._connection.execute(
             PostgresChunkEmbeddingSql.search_similar(),
             {"query": json.dumps(query_embedding), "snapshot_id": snapshot_id, "top_k": top_k},

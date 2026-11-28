@@ -83,9 +83,7 @@ def repo_digest_to_summary_request(
             stars=_int(_first_present(repo.get("stars"), repo.get("stargazers_count"))),
             forks=_int(_first_present(repo.get("forks"), repo.get("forks_count"))),
             pushed_at=_string(repo.get("pushed_at")),
-            github_updated_at=_string(
-                repo.get("github_updated_at") or repo.get("updated_at")
-            ),
+            github_updated_at=_string(repo.get("github_updated_at") or repo.get("updated_at")),
         ),
         readme_text=_truncate_readme(
             _string(payload.get("readme"))
@@ -182,37 +180,37 @@ def _file_tree(value: Any) -> list[str]:
 def _tree_lines(value: str) -> list[str]:
     paths: list[str] = []
     stack: list[str] = []
-    
+
     indent_chars = {"│", "├", "└", "─", " ", "┬"}
     for line in value.splitlines():
         if not line.strip() or line.strip() == "Directory structure:":
             continue
-            
+
         prefix_len = 0
         for char in line:
             if char in indent_chars:
                 prefix_len += 1
             else:
                 break
-                
+
         prefix = line[:prefix_len]
         name = line[prefix_len:].strip()
         if not name:
             continue
-            
+
         level = max(0, (len(prefix) // 4) - 1)
         is_dir = name.endswith("/")
         clean_name = name.rstrip("/")
-        
+
         stack = stack[:level]
         stack.append(clean_name)
-        
+
         full_path = "/".join(stack)
         if is_dir:
             paths.append(full_path + "/")
         else:
             paths.append(full_path)
-            
+
     return paths
 
 

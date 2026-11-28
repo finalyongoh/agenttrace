@@ -14,6 +14,7 @@ def main() -> None:
     setup_logging()
 
     from agenttrace.agents.analysis.graph import build_graph
+
     parser = argparse.ArgumentParser(description="Run AgentHub LangGraph analysis prototype.")
     parser.add_argument("snapshot", help="Path to repository snapshot JSON")
     parser.add_argument("--out", default="out/analysis.json", help="Output JSON path")
@@ -26,19 +27,22 @@ def main() -> None:
     run_id = str(uuid4())
     local_repo_dir = Path("tmp/agenttrace") / run_id
     try:
-        result = graph.invoke({
-            "run_id": run_id,
-            "trigger": "NEW_REPO",
-            "repository_snapshot": snapshot,
-            "output_path": args.out,
-            "evidence_signals": [],
-            "risk_signals": [],
-            "quality_warnings": [],
-            "quality_errors": [],
-            "retry_count": 0,
-        })
+        result = graph.invoke(
+            {
+                "run_id": run_id,
+                "trigger": "NEW_REPO",
+                "repository_snapshot": snapshot,
+                "output_path": args.out,
+                "evidence_signals": [],
+                "risk_signals": [],
+                "quality_warnings": [],
+                "quality_errors": [],
+                "retry_count": 0,
+            }
+        )
     finally:
         import shutil
+
         if local_repo_dir.exists():
             shutil.rmtree(local_repo_dir, ignore_errors=True)
 

@@ -1,4 +1,8 @@
-from agenttrace.agents.analysis.repo_map_renderer import render_repo_map, _count_tokens, _truncate_line
+from agenttrace.agents.analysis.repo_map_renderer import (
+    _count_tokens,
+    _truncate_line,
+    render_repo_map,
+)
 
 
 def test_render_empty_returns_empty():

@@ -1,18 +1,16 @@
 from __future__ import annotations
 
 import hashlib
-import os
-import pickle
 import re
 from pathlib import Path
 
 from agenttrace.agents.analysis.schemas.repo_map import SymbolTag
 
 try:
+    import tree_sitter_go as tsgo
+    import tree_sitter_javascript as tsjs
     import tree_sitter_python as tspython
     import tree_sitter_typescript as tsts
-    import tree_sitter_javascript as tsjs
-    import tree_sitter_go as tsgo
     from tree_sitter import Language, Parser, Query, QueryCursor
 
     LANGUAGE_MAP = {
@@ -116,26 +114,32 @@ def extract_symbols_tree_sitter(path: str, content: str) -> list[SymbolTag]:
             symbol_kind = capture_name.split(".")[-1]
             for node in nodes:
                 name = node.text.decode("utf-8", errors="replace")
-                tags.append(SymbolTag(
-                    file_path=path,
-                    symbol_name=name,
-                    symbol_kind=symbol_kind,
-                    line_start=node.start_point[0] + 1,
-                    line_end=node.end_point[0] + 1 if node.end_point[0] != node.start_point[0] else None,
-                    tag_kind=kind,
-                ))
+                tags.append(
+                    SymbolTag(
+                        file_path=path,
+                        symbol_name=name,
+                        symbol_kind=symbol_kind,
+                        line_start=node.start_point[0] + 1,
+                        line_end=node.end_point[0] + 1
+                        if node.end_point[0] != node.start_point[0]
+                        else None,
+                        tag_kind=kind,
+                    )
+                )
 
         if not any(t.tag_kind == "reference" for t in tags):
             pygments_refs = _pygments_fallback_references(path, content)
             for ref_name in pygments_refs:
                 if not any(t.symbol_name == ref_name and t.tag_kind == "reference" for t in tags):
-                    tags.append(SymbolTag(
-                        file_path=path,
-                        symbol_name=ref_name,
-                        symbol_kind="identifier",
-                        line_start=0,
-                        tag_kind="reference",
-                    ))
+                    tags.append(
+                        SymbolTag(
+                            file_path=path,
+                            symbol_name=ref_name,
+                            symbol_kind="identifier",
+                            line_start=0,
+                            tag_kind="reference",
+                        )
+                    )
 
         _save_cache(path, ch, tags)
         return tags
@@ -154,21 +158,25 @@ def _fallback_regex_extract(path: str, content: str) -> list[SymbolTag]:
 
     tags: list[SymbolTag] = []
     for name in sorted(definitions):
-        tags.append(SymbolTag(
-            file_path=path,
-            symbol_name=name,
-            symbol_kind="definition",
-            line_start=0,
-            tag_kind="definition",
-        ))
+        tags.append(
+            SymbolTag(
+                file_path=path,
+                symbol_name=name,
+                symbol_kind="definition",
+                line_start=0,
+                tag_kind="definition",
+            )
+        )
     for name in sorted(references):
-        tags.append(SymbolTag(
-            file_path=path,
-            symbol_name=name,
-            symbol_kind="identifier",
-            line_start=0,
-            tag_kind="reference",
-        ))
+        tags.append(
+            SymbolTag(
+                file_path=path,
+                symbol_name=name,
+                symbol_kind="identifier",
+                line_start=0,
+                tag_kind="reference",
+            )
+        )
     return tags
 
 

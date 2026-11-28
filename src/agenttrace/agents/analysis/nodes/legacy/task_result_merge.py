@@ -14,10 +14,15 @@ def task_result_merge(state: AnalysisState) -> AnalysisState:
         evidence_signals.extend(result.get("evidence_signals", []))
         claim_verdicts.extend(result.get("claim_verdicts", []))
 
-    status = "RESOLVED" if any(
-        verdict.get("verdict") in {"SUPPORTED", "PARTIALLY_SUPPORTED", "CONTRADICTED", "NOT_FOUND", "DOCUMENTED"}
-        for verdict in claim_verdicts
-    ) else "INSUFFICIENT_EVIDENCE"
+    status = (
+        "RESOLVED"
+        if any(
+            verdict.get("verdict")
+            in {"SUPPORTED", "PARTIALLY_SUPPORTED", "CONTRADICTED", "NOT_FOUND", "DOCUMENTED"}
+            for verdict in claim_verdicts
+        )
+        else "INSUFFICIENT_EVIDENCE"
+    )
     task_result = EvidenceTaskResult(
         task_id=task_id or "unknown-task",
         status=status,

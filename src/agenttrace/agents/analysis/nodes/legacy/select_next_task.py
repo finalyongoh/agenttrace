@@ -24,7 +24,12 @@ def select_next_task(state: AnalysisState) -> AnalysisState:
 
     duration_ms = int((time.perf_counter() - _t) * 1000)
     if next_task_id:
-        log.info("완료", next_task_id=next_task_id, completed_count=len(completed), duration_ms=duration_ms)
+        log.info(
+            "완료",
+            next_task_id=next_task_id,
+            completed_count=len(completed),
+            duration_ms=duration_ms,
+        )
         return {
             "current_task_id": next_task_id,
             "next_task_id": next_task_id,

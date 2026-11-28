@@ -3,7 +3,6 @@ from __future__ import annotations
 import re
 import time
 
-from agenttrace.agents.analysis.bm25 import ChunkBM25Index
 from agenttrace.agents.analysis.state import AnalysisState
 from agenttrace.logging_config import get_logger
 
@@ -51,7 +50,9 @@ def _query_tokens(state: AnalysisState, task: dict) -> set[str]:
     return query_tokens
 
 
-def _repo_map_score_inputs(state: AnalysisState, task: dict) -> tuple[dict[str, float], dict[str, dict]]:
+def _repo_map_score_inputs(
+    state: AnalysisState, task: dict
+) -> tuple[dict[str, float], dict[str, dict]]:
     repo_map = state.get("repo_map", {}) or {}
     area_id = task.get("area_id") or ""
     area_ranks = repo_map.get("area_file_ranks", {}).get(area_id, {}) or {}
@@ -83,17 +84,21 @@ def _chunk_score(
 
     repo_file = repo_files.get(lower_path, {})
     symbol_tokens = _tokens(
-        " ".join([
-            *repo_file.get("definitions", []),
-            *repo_file.get("references", []),
-        ])
+        " ".join(
+            [
+                *repo_file.get("definitions", []),
+                *repo_file.get("references", []),
+            ]
+        )
     )
     chunk_tokens = _tokens(
-        " ".join([
-            path,
-            str(chunk.get("content", "")),
-            str(chunk.get("content_hash", "")),
-        ])
+        " ".join(
+            [
+                path,
+                str(chunk.get("content", "")),
+                str(chunk.get("content_hash", "")),
+            ]
+        )
     )
 
     score = 0.0
@@ -125,8 +130,7 @@ def evidence_scout(state: AnalysisState) -> AnalysisState:
     task = _current_task(state)
 
     if not task:
-        log.warning("현재 태스크 없음",
-                    duration_ms=int((time.perf_counter() - _t) * 1000))
+        log.warning("현재 태스크 없음", duration_ms=int((time.perf_counter() - _t) * 1000))
         return {"selected_chunks": [], "search_attempt": {}}
 
     repo_map = state.get("repo_map", {}) or {}
@@ -160,8 +164,9 @@ def evidence_scout(state: AnalysisState) -> AnalysisState:
 
     # 구조 지도에 파일이 없으면 빈 search_attempt 반환 (fallback 경로 유도)
     if not file_symbols:
-        log.info("완료", mode="react", files_in_map=0,
-                 duration_ms=int((time.perf_counter() - _t) * 1000))
+        log.info(
+            "완료", mode="react", files_in_map=0, duration_ms=int((time.perf_counter() - _t) * 1000)
+        )
         return {
             "selected_chunks": [],
             "search_attempt": {},
@@ -175,6 +180,7 @@ def evidence_scout(state: AnalysisState) -> AnalysisState:
         f"Claims to verify: {', '.join(task.get('claims', []))}",
         "",
     ]
+
     def _sort_key(p: str) -> tuple[float, str]:
         syms = file_symbols.get(p, [])
         return (-sum(s for _, s in syms) if syms else 0, p)
@@ -212,10 +218,13 @@ def evidence_scout(state: AnalysisState) -> AnalysisState:
         "exclusion_reasons": {},
     }
 
-    log.info("완료", mode="react", files_in_map=len(file_symbols),
-             duration_ms=int((time.perf_counter() - _t) * 1000))
+    log.info(
+        "완료",
+        mode="react",
+        files_in_map=len(file_symbols),
+        duration_ms=int((time.perf_counter() - _t) * 1000),
+    )
     return {
         "selected_chunks": [],
         "search_attempt": attempt,
     }
-

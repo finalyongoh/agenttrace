@@ -1,8 +1,8 @@
 import pytest
 from pydantic import ValidationError
 
-from agenttrace.agents.analysis.schemas.input import AnalysisInputRequest, SourceFile
 from agenttrace.agents.analysis.schemas.content import ContentChunk
+from agenttrace.agents.analysis.schemas.input import AnalysisInputRequest, SourceFile
 from agenttrace.agents.analysis.schemas.result import AnalysisResult, ClaimVerdict
 
 
@@ -116,7 +116,11 @@ def test_analysis_input_accepts_backend_payload_without_source_files():
                 "github_url": "https://github.com/owner/repo",
                 "description": "Agent repo",
             },
-            "snapshot": {"snapshot_id": "snap-1", "commit_sha": "abc", "captured_at": "2026-06-20T00:00:00Z"},
+            "snapshot": {
+                "snapshot_id": "snap-1",
+                "commit_sha": "abc",
+                "captured_at": "2026-06-20T00:00:00Z",
+            },
             "readme_text": "# Repo\nProvides an MCP server.",
             "file_tree": ["README.md", "src/server.py"],
             "summary_result": {"summary_status": "completed"},
@@ -202,7 +206,10 @@ def test_analysis_result_requires_evidence_task_results():
             "evidence_task_results": [],
             "risk_signals": [],
             "follow_up_guide": {"ko": "README와 src를 확인하세요.", "en": "Check README and src."},
-            "analysis_limitations": {"missing_inputs": ["source_files"], "notes": ["limited analysis"]},
+            "analysis_limitations": {
+                "missing_inputs": ["source_files"],
+                "notes": ["limited analysis"],
+            },
         }
     )
     assert result.analysis_status == "insufficient_evidence"

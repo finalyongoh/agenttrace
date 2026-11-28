@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import logging
 from typing import Any
+
 import psycopg
 from psycopg.rows import dict_row
 
 logger = logging.getLogger(__name__)
+
 
 class PsycopgSqlConnection:
     def __init__(self, database_url: str) -> None:
@@ -21,6 +23,7 @@ class PsycopgSqlConnection:
                 except psycopg.ProgrammingError:
                     pass
                 return []
+
 
 def init_database(database_url: str) -> None:
     """Initialize database schemas and tables."""
@@ -79,8 +82,8 @@ def init_database(database_url: str) -> None:
 
     # 3. Import actual contract SQLs
     from agenttrace.services.content_indices import (
-        PostgresContentIndexSql,
         PostgresAnalysisReportSql,
+        PostgresContentIndexSql,
         PostgresRepositoryAnalysisSql,
         PostgresSourceChunkSql,
     )
@@ -88,7 +91,9 @@ def init_database(database_url: str) -> None:
     # Define all contract DDLs with fallback for analysis_jobs
     contract_tables = [
         ("agenttrace_repository_analyses", PostgresRepositoryAnalysisSql.table_contract()),
-        ("analysis_jobs", """
+        (
+            "analysis_jobs",
+            """
             CREATE TABLE IF NOT EXISTS analysis_jobs (
                 job_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
                 analysis_id uuid,
@@ -102,7 +107,8 @@ def init_database(database_url: str) -> None:
                 started_at timestamptz,
                 heartbeat_at timestamptz
             )
-        """),
+        """,
+        ),
         ("content_indices", PostgresContentIndexSql.table_contract()),
         ("analysis_reports", PostgresAnalysisReportSql.table_contract()),
         ("source_chunks", PostgresSourceChunkSql.table_contract()),

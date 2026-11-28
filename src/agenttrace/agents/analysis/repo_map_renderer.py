@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import re
-
 MAX_LINE_LENGTH = 100
 MAX_TOKENS_DEFAULT = 1024
 

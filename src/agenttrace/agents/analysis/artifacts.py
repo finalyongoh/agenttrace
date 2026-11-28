@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import json
 import argparse
+import json
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -80,7 +80,8 @@ def run_snapshot_to_artifacts(
     trace = payload.get("trace", {})
     input_manifest = trace.get("input_manifest", {})
     manifest = {
-        "repository_full_name": snapshot.get("full_name") or input_manifest.get("repository_full_name"),
+        "repository_full_name": snapshot.get("full_name")
+        or input_manifest.get("repository_full_name"),
         "github_url": snapshot.get("github_url"),
         "commit_sha": snapshot.get("commit_sha") or "HEAD",
         "source_file_count": input_manifest.get("source_file_count", 0),

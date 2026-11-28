@@ -4,19 +4,14 @@ import concurrent.futures
 import json
 import os
 import re
-import time
 import shutil
+import time
 from pathlib import Path
 
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
-from agenttrace.agents.analysis.schemas.result import (
-    AnalysisResult,
-    COMMON_ANALYSIS_AREAS,
-    ReportSection,
-    MERMAID_STARTERS,
-)
+from agenttrace.agents.analysis.schemas.result import COMMON_ANALYSIS_AREAS, AnalysisResult
 from agenttrace.agents.analysis.state import AnalysisState
 from agenttrace.config import get_settings
 from agenttrace.logging_config import get_logger
@@ -45,6 +40,7 @@ def _invoke_with_retry(fn, *args, max_retries=3, **kwargs):
 
 class ReportBodySection(BaseModel):
     """Mermaid 없이 body_markdown만 생성하는 synthesis용 스키마."""
+
     section_id: int
     section_name: str
     status: str
@@ -70,24 +66,32 @@ def _generate_mermaid_for_section(
     try:
         model = build_openai_finalize_model()
         structured_model = model.with_structured_output(MermaidResult)
-        prompt = ChatPromptTemplate.from_messages([
-            ("system",
-             "You are a technical diagram expert. Generate a valid Mermaid diagram. "
-             "Output ONLY raw mermaid syntax (no markdown code blocks). "
-             "Use: flowchart TD/LR, graph TD/LR, sequenceDiagram, or classDiagram. "
-             "Keep it concise (5-15 nodes). Double-quote labels with special characters. "
-             "All node labels and diagram text MUST be written in English, even when the report body is Korean."),
-            ("human",
-             "Section {section_id}: {section_name}\n\nContext:\n{context}\n\n"
-             "Generate a Mermaid diagram for this section."),
-        ])
+        prompt = ChatPromptTemplate.from_messages(
+            [
+                (
+                    "system",
+                    "You are a technical diagram expert. Generate a valid Mermaid diagram. "
+                    "Output ONLY raw mermaid syntax (no markdown code blocks). "
+                    "Use: flowchart TD/LR, graph TD/LR, sequenceDiagram, or classDiagram. "
+                    "Keep it concise (5-15 nodes). Double-quote labels with special characters. "
+                    "All node labels and diagram text MUST be written in English, even when the report body is Korean.",
+                ),
+                (
+                    "human",
+                    "Section {section_id}: {section_name}\n\nContext:\n{context}\n\n"
+                    "Generate a Mermaid diagram for this section.",
+                ),
+            ]
+        )
         result = _invoke_with_retry(
             structured_model.invoke,
-            prompt.invoke({
-                "section_id": section_id,
-                "section_name": section_name,
-                "context": f"README:\n{readme[:5000]}\n\nArea summary:\n{area_summary[:2000]}",
-            }),
+            prompt.invoke(
+                {
+                    "section_id": section_id,
+                    "section_name": section_name,
+                    "context": f"README:\n{readme[:5000]}\n\nArea summary:\n{area_summary[:2000]}",
+                }
+            ),
         )
         code = result.mermaid_code
         if "```" in code:
@@ -95,14 +99,17 @@ def _generate_mermaid_for_section(
         if not validate_mermaid_syntax(code):
             retry_result = _invoke_with_retry(
                 structured_model.invoke,
-                prompt.invoke({
-                "section_id": section_id,
-                "section_name": section_name,
-                "context": (
-                    f"README:\n{readme[:5000]}\n\nArea summary:\n{area_summary[:2000]}\n\n"
-                    f"Previous attempt was invalid. Fix syntax issues and regenerate."
+                prompt.invoke(
+                    {
+                        "section_id": section_id,
+                        "section_name": section_name,
+                        "context": (
+                            f"README:\n{readme[:5000]}\n\nArea summary:\n{area_summary[:2000]}\n\n"
+                            f"Previous attempt was invalid. Fix syntax issues and regenerate."
+                        ),
+                    }
                 ),
-            }))
+            )
             code = retry_result.mermaid_code
             if "```" in code:
                 code = re.sub(r"```(mermaid)?", "", code).strip()
@@ -128,7 +135,7 @@ def validate_mermaid_syntax(mermaid_code: str) -> bool:
         r"^sequenceDiagram$",
         r"^classDiagram$",
         r"^stateDiagram-v2$",
-        r"^erDiagram$"
+        r"^erDiagram$",
     ]
     if not any(re.match(h, header, re.IGNORECASE) for h in valid_headers):
         return False
@@ -181,36 +188,49 @@ def finalize_analysis(state: AnalysisState) -> AnalysisState:
         synthesis_ms = int((time.perf_counter() - _synthesis_start) * 1000) - mermaid_ms
 
     _AGENT_TYPE_MAP = {
-        "mcp": "MCP", "skill": "Skill", "eval": "Eval",
-        "tooluse": "ToolUse", "tool_use": "ToolUse",
-        "framework": "Framework", "other": "Other", "unknown": "Unknown",
+        "mcp": "MCP",
+        "skill": "Skill",
+        "eval": "Eval",
+        "tooluse": "ToolUse",
+        "tool_use": "ToolUse",
+        "framework": "Framework",
+        "other": "Other",
+        "unknown": "Unknown",
     }
 
     def _normalize_agent_type(val: str | None) -> str:
         if not val:
             return "Unknown"
         cleaned = val.strip().rstrip(".").strip()
-        return _AGENT_TYPE_MAP.get(cleaned.lower(), cleaned if cleaned in _AGENT_TYPE_MAP.values() else "Unknown")
+        return _AGENT_TYPE_MAP.get(
+            cleaned.lower(), cleaned if cleaned in _AGENT_TYPE_MAP.values() else "Unknown"
+        )
 
-    result = AnalysisResult.model_validate({
-        "analysis_status": synthesis.get("analysis_status", "completed_with_limitations"),
-        "agent_type": _normalize_agent_type(state.get("agent_type") or synthesis.get("agent_type", "Unknown")),
-        "tech_stack_summary": synthesis.get("tech_stack_summary"),
-        "area_findings": area_findings,
-        "evidence_refs": evidence_refs,
-        "report_sections": report_sections,
-        "evidence_signals": evidence_signals,
-        "risk_signals": state.get("risk_signals", []),
-        "follow_up_guide": state.get("follow_up_guide") or {
-            "ko": "README와 근거 경로를 순서대로 확인하세요.",
-            "en": "Review the README and evidence paths in order.",
-        },
-        "analysis_limitations": state.get("analysis_limitations") or {
-            "missing_inputs": [],
-            "truncated_inputs": [],
-            "notes": [],
-        },
-    })
+    result = AnalysisResult.model_validate(
+        {
+            "analysis_status": synthesis.get("analysis_status", "completed_with_limitations"),
+            "agent_type": _normalize_agent_type(
+                state.get("agent_type") or synthesis.get("agent_type", "Unknown")
+            ),
+            "tech_stack_summary": synthesis.get("tech_stack_summary"),
+            "area_findings": area_findings,
+            "evidence_refs": evidence_refs,
+            "report_sections": report_sections,
+            "evidence_signals": evidence_signals,
+            "risk_signals": state.get("risk_signals", []),
+            "follow_up_guide": state.get("follow_up_guide")
+            or {
+                "ko": "README와 근거 경로를 순서대로 확인하세요.",
+                "en": "Review the README and evidence paths in order.",
+            },
+            "analysis_limitations": state.get("analysis_limitations")
+            or {
+                "missing_inputs": [],
+                "truncated_inputs": [],
+                "notes": [],
+            },
+        }
+    )
 
     local_repo_dir_str = state.get("local_repo_dir")
     if local_repo_dir_str and not state.get("preserve_local_repo_dir"):
@@ -264,7 +284,9 @@ def _build_mock_report_sections(
     sections = []
     for idx, section_name in enumerate(REPORT_SECTION_NAMES, start=1):
         section_area_ids = _section_area_ids(idx)
-        section_areas = [areas_by_id[area_id] for area_id in section_area_ids if area_id in areas_by_id]
+        section_areas = [
+            areas_by_id[area_id] for area_id in section_area_ids if area_id in areas_by_id
+        ]
         if not section_areas:
             section_areas = area_findings[:2]
 
@@ -288,7 +310,9 @@ def _build_mock_report_sections(
             {
                 "section_id": idx,
                 "section_name": section_name,
-                "status": statuses.get("execution-flow", default_status) if idx == 4 else default_status,
+                "status": statuses.get("execution-flow", default_status)
+                if idx == 4
+                else default_status,
                 "title": f"{idx}. {section_name}",
                 "body_markdown": body,
                 "mermaid_diagram": _default_mermaid() if idx == 4 else None,
@@ -365,7 +389,9 @@ def _format_evidence_lines(evidence_refs: list[dict]) -> list[str]:
     return lines
 
 
-def _build_report_sections(state: AnalysisState, area_findings: list[dict], evidence_refs: list[dict]) -> tuple[list[dict], int]:
+def _build_report_sections(
+    state: AnalysisState, area_findings: list[dict], evidence_refs: list[dict]
+) -> tuple[list[dict], int]:
     try:
         settings = get_settings()
         if os.getenv("AGENTTRACE_SKIP_FINALIZE_AGENT") in {"1", "true", "TRUE", "yes"}:
@@ -426,21 +452,29 @@ def _build_report_sections(state: AnalysisState, area_findings: list[dict], evid
             "{evidence_refs}\n"
         )
 
-        prompt = ChatPromptTemplate.from_messages([
-            ("system", system_prompt),
-            ("human", human_prompt),
-        ])
+        prompt = ChatPromptTemplate.from_messages(
+            [
+                ("system", system_prompt),
+                ("human", human_prompt),
+            ]
+        )
 
-        prompt_value = prompt.invoke({
-            "readme": readme[:40000],
-            "area_findings": area_findings_str,
-            "evidence_refs": evidence_refs_str,
-        })
+        prompt_value = prompt.invoke(
+            {
+                "readme": readme[:40000],
+                "area_findings": area_findings_str,
+                "evidence_refs": evidence_refs_str,
+            }
+        )
 
         res = _invoke_with_retry(structured_model.invoke, prompt_value)
-        sections = [s.model_dump() if hasattr(s, "model_dump") else dict(s) for s in res.report_sections]
+        sections = [
+            s.model_dump() if hasattr(s, "model_dump") else dict(s) for s in res.report_sections
+        ]
 
-        sections_by_id = {s.get("section_id"): s for s in sections if s.get("section_id") is not None}
+        sections_by_id = {
+            s.get("section_id"): s for s in sections if s.get("section_id") is not None
+        }
         final_sections = []
         for sid in range(1, 12):
             sec_name = REPORT_SECTION_NAMES[sid - 1]
@@ -450,21 +484,30 @@ def _build_report_sections(state: AnalysisState, area_findings: list[dict], evid
                 sec["section_id"] = sid
                 if "title" not in sec or not sec["title"]:
                     sec["title"] = f"{sid}. {sec_name}"
-                if "status" not in sec or sec["status"] not in ["confirmed", "partially_confirmed", "unconfirmed", "not_applicable"]:
+                if "status" not in sec or sec["status"] not in [
+                    "confirmed",
+                    "partially_confirmed",
+                    "unconfirmed",
+                    "not_applicable",
+                ]:
                     sec["status"] = "unconfirmed"
                 if "body_markdown" not in sec or not sec["body_markdown"]:
-                    sec["body_markdown"] = f"[확인 불가] {sec_name} 섹션에 대한 분석 정보가 수집되지 않았습니다."
+                    sec["body_markdown"] = (
+                        f"[확인 불가] {sec_name} 섹션에 대한 분석 정보가 수집되지 않았습니다."
+                    )
                 sec["mermaid_diagram"] = None
                 final_sections.append(sec)
             else:
-                final_sections.append({
-                    "section_id": sid,
-                    "section_name": sec_name,
-                    "status": "unconfirmed",
-                    "title": f"{sid}. {sec_name}",
-                    "body_markdown": f"[확인 불가] {sec_name} 섹션에 대한 분석 정보가 수집되지 않았습니다.",
-                    "mermaid_diagram": None,
-                })
+                final_sections.append(
+                    {
+                        "section_id": sid,
+                        "section_name": sec_name,
+                        "status": "unconfirmed",
+                        "title": f"{sid}. {sec_name}",
+                        "body_markdown": f"[확인 불가] {sec_name} 섹션에 대한 분석 정보가 수집되지 않았습니다.",
+                        "mermaid_diagram": None,
+                    }
+                )
 
         area_summary_map = {af.get("area_id"): af.get("summary", "") for af in area_findings}
 
@@ -472,11 +515,17 @@ def _build_report_sections(state: AnalysisState, area_findings: list[dict], evid
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
             fut4 = executor.submit(
                 _generate_mermaid_for_section,
-                4, "전체 동작 방식", readme, area_summary_map.get("execution-flow", "")
+                4,
+                "전체 동작 방식",
+                readme,
+                area_summary_map.get("execution-flow", ""),
             )
             fut5 = executor.submit(
                 _generate_mermaid_for_section,
-                5, "아키텍처와 주요 컴포넌트", readme, area_summary_map.get("architecture-and-modules", "")
+                5,
+                "아키텍처와 주요 컴포넌트",
+                readme,
+                area_summary_map.get("architecture-and-modules", ""),
             )
             mermaid_results = {4: fut4.result(), 5: fut5.result()}
         mermaid_ms = int((time.perf_counter() - _mermaid_t) * 1000)
@@ -488,7 +537,9 @@ def _build_report_sections(state: AnalysisState, area_findings: list[dict], evid
         return final_sections, mermaid_ms
 
     except Exception as exc:
-        logger.warning(f"LLM synthesis for report sections failed: {exc}. Falling back to mock sections.")
+        logger.warning(
+            f"LLM synthesis for report sections failed: {exc}. Falling back to mock sections."
+        )
         return _build_mock_report_sections(area_findings, evidence_refs)
 
 
@@ -507,18 +558,24 @@ def _compact_area_findings(area_findings: list[dict]) -> str:
     """Report synthesis용 compact payload."""
     compact = []
     for af in area_findings:
-        compact.append({
-            "area_id": af.get("area_id"),
-            "area_name": af.get("area_name"),
-            "status": af.get("status"),
-            "summary": af.get("summary"),
-            "findings": [
-                {"content": f.get("content"), "type": f.get("type"), "evidence_refs": f.get("evidence_refs", [])}
-                for f in af.get("findings", [])[:5]
-            ],
-            "limitations": af.get("limitations", [])[:3],
-            "unresolved_questions": af.get("unresolved_questions", [])[:3],
-        })
+        compact.append(
+            {
+                "area_id": af.get("area_id"),
+                "area_name": af.get("area_name"),
+                "status": af.get("status"),
+                "summary": af.get("summary"),
+                "findings": [
+                    {
+                        "content": f.get("content"),
+                        "type": f.get("type"),
+                        "evidence_refs": f.get("evidence_refs", []),
+                    }
+                    for f in af.get("findings", [])[:5]
+                ],
+                "limitations": af.get("limitations", [])[:3],
+                "unresolved_questions": af.get("unresolved_questions", [])[:3],
+            }
+        )
     return json.dumps(compact, indent=2, ensure_ascii=False)
 
 

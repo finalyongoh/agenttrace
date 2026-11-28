@@ -16,7 +16,4 @@ def test_langgraph_json_registers_analysis_graph():
     config = json.loads(config_path.read_text())
 
     assert config["dependencies"] == ["."]
-    assert (
-        config["graphs"]["analysis"]
-        == "./src/agenttrace/agents/analysis/graph.py:graph"
-    )
+    assert config["graphs"]["analysis"] == "./src/agenttrace/agents/analysis/graph.py:graph"
