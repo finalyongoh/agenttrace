@@ -8,13 +8,14 @@
 
 본 프로젝트는 패키지 관리에 `uv`를 독점적으로 사용합니다. `pip install`을 직접적으로 실행하지 마십시오.
 
-* **파이썬 버전**: `>=3.12, <3.13`
+* **파이썬 버전**: `3.12.11` (`.python-version`, Docker 공통)
+* **uv 버전**: `0.13.9`
 * **락 파일**: `uv.lock` (버전 관리 대상)
 
 ### 가상환경 설정 및 초기화
 ```bash
 # 최초 환경 설정 및 lock 파일 업데이트 후 동기화
-uv sync --extra dev
+uv sync --locked --extra dev
 ```
 
 ### 종속성 패키지 관리
@@ -50,7 +51,7 @@ Python 확장과 Ruff를 설치하고 `.venv`를 인터프리터로 선택한 �
 Ruff를 사용합니다. 저장 시 `editor.formatOnSave`와
 `source.organizeImports.ruff: explicit`을 사용하면 같은 규칙이 적용됩니다.
 
-기존 코드의 타입 진단 311건은 `.basedpyright/baseline.json`에 기록되어 있습니다.
+기존 코드의 타입 진단은 `.basedpyright/baseline.json`에 기록되어 있습니다.
 타입 검사는 이 목록에 없는 새 오류를 거부합니다. `--writebaseline`은 일반 작업에
 사용하지 않습니다. 기존 오류를 해결했다면 `uv run --locked basedpyright`로 제거된
 진단만 갱신하고 변경을 검토합니다. CI와 공통 검사 명령은 baseline을 잠가 검사합니다.
@@ -58,8 +59,10 @@ Ruff를 사용합니다. 저장 시 `editor.formatOnSave`와
 테스트는 실행 중인 DB나 API 키 없이 동작합니다. `pytest-socket`으로 외부 네트워크를
 차단하고, PostgreSQL 연결은 테스트에서 명시적으로 대체해야 합니다. 실제 `.env`는
 읽지 않으며, dotenv 설정 테스트만 `allow_test_dotenv` fixture로 임시 파일을 읽습니다.
-참조 문서는 `finalyongoh/docs`를 `docs/reference`에 checkout한 뒤 현재 하위 디렉터리
-구조 그대로 참조합니다. 로컬 호환용 링크나 문서 복사는 필요하지 않습니다.
+참조 문서는 `finalyongoh/docs`를 `docs/reference`에 checkout하고
+`.reference-docs-revision`의 commit으로 고정합니다. `git pull`로 기준을 이동하지 않습니다.
+`git -C docs/reference checkout --detach "$(cat .reference-docs-revision)"` 후 현재 디렉터리
+구조 그대로 참조합니다.
 
 ---
 
@@ -80,8 +83,9 @@ cp .env.example .env
 | `OPENAI_API_BASE` | API 엔드포인트 커스텀 주소 | OpenAI 공식 주소 |
 | `AGENTTRACE_ANALYSIS_MODEL` | 분석 수행용 LLM 모델 | `gpt-4o-mini` |
 | `AGENTTRACE_SUMMARY_MODEL` | 요약 수행용 LLM 모델 | `gpt-4o-mini` |
-| `DATABASE_URL` | PostgreSQL 연결 문자열 | `postgresql://agenthub_user:agenthub_password@localhost:5432/agenthub` |
-| `LANGSMITH_TRACING` | LangSmith 트레이싱 활성화 여부 | `true` |
+| `DATABASE_URL` | PostgreSQL 연결 문자열 (로컬 개발 kit가 생성) | `.env`에 명시 |
+| `AGENTS_CALLBACK_URL` | Spring callback URL | `http://localhost:8080/api/v1/internal/analysis/callback` |
+| `LANGSMITH_TRACING` | LangSmith 트레이싱 활성화 여부 | `false` (명시적으로 활성화) |
 | `LANGSMITH_API_KEY` | LangSmith API 키 | - |
 
 ---
@@ -142,3 +146,31 @@ rtk .venv/bin/pytest tests/test_summary_service.py -x -q     # summary 서비스
 # 테스트 커버리지 확인 (pytest-cov 필요)
 rtk .venv/bin/pytest --cov=src/agenttrace --cov-report=term-missing
 ```
+
+
+## 5. Isolated PostgreSQL integration tests
+
+```bash
+rtk uv sync --locked --extra dev --extra integration
+rtk uv run --locked python scripts/quality.py integration
+```
+
+Docker가 필요하며 `pgvector/pgvector:0.8.1-pg16`을 Testcontainers 4.15.0으로 실행합니다.
+외부에서 전달한 `DATABASE_URL`과 `.env`를 읽지 않습니다. 매 실행의 임시 DB에서만
+기존 초기화 코드를 사용해 job claim, content index/chunk/vector, analysis/report 저장을 검증합니다.
+LLM이나 Spring API는 호출하지 않습니다. 기본 `pytest`의 socket/DB 차단은 그대로 유지됩니다.
+직접 호출은 `rtk uv run --locked pytest -o addopts= integration_tests`입니다.
+
+## 6. Local Docker and debugging
+
+기본 개발은 root development kit의 DB/Redis와 native API/worker를 사용합니다.
+VS Code의 `AgentTrace API (integrated port 8000)`을 시작하기 전에 managed API를 중지해
+같은 포트를 사용하도록 합니다. `.vscode/launch.json`에 worker 디버그도 제공됩니다.
+`.env.example`에는 키가 없으며 LangSmith tracing은 꺼져 있습니다. 실제 키는 `.env`에만 둡니다.
+
+선택적으로 API와 worker를 Docker에서 실행하려면 root kit의 `agenthub-local` 네트워크와
+DB를 먼저 시작하고 `AGENTTRACE_DOCKER_DATABASE_URL`에 `agenthub-postgres:5432`로
+접속하는 URL을 설정한 후 `rtk proxy docker compose up --build`를 실행합니다.
+이 값은 native 환경의 `DATABASE_URL` (`localhost`)과 구분합니다. Spring callback은
+`host.docker.internal:8080`이며 Linux용 host-gateway가 Compose에 설정되어 있습니다.
+Docker runtime은 Python 3.12.11/uv 0.13.9와 lockfile을 사용하며 시작 시 패키지를 갱신하지 않습니다.

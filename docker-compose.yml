@@ -8,28 +8,33 @@ services:
     env_file:
       - .env
     environment:
-      - DATABASE_URL=postgresql://agenthub_user:agenthub_password@agenthub-postgres:5432/agenthub
+      - DATABASE_URL=${AGENTTRACE_DOCKER_DATABASE_URL:?Set AGENTTRACE_DOCKER_DATABASE_URL for the agenthub-local database}
       - AGENTS_CALLBACK_URL=http://host.docker.internal:8080/api/v1/internal/analysis/callback
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
-      - agenthub-backend_default
+      - agenthub-local
     restart: unless-stopped
 
   worker:
     build: .
     image: agenttrace:latest
     container_name: agenttrace-worker
-    command: ["uv", "run", "agenttrace-worker"]
+    command: ["uv", "run", "--locked", "--no-sync", "agenttrace-worker"]
     env_file:
       - .env
     environment:
-      - DATABASE_URL=postgresql://agenthub_user:agenthub_password@agenthub-postgres:5432/agenthub
+      - DATABASE_URL=${AGENTTRACE_DOCKER_DATABASE_URL:?Set AGENTTRACE_DOCKER_DATABASE_URL for the agenthub-local database}
       - AGENTS_CALLBACK_URL=http://host.docker.internal:8080/api/v1/internal/analysis/callback
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
-      - agenthub-backend_default
+      - agenthub-local
     restart: unless-stopped
     depends_on:
       - api
 
 networks:
-  agenthub-backend_default:
+  agenthub-local:
+    name: agenthub-local
     external: true

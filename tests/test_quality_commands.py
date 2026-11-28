@@ -47,3 +47,17 @@ def test_quality_fix_runs_only_explicit_source_fixes(monkeypatch):
     assert calls[0][2:5] == ["ruff", "check", "--fix"]
     assert calls[1][2:4] == ["ruff", "format"]
     assert "--check" not in calls[1]
+
+
+def test_integration_command_uses_separate_suite_without_offline_socket_options(monkeypatch):
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    main = runpy.run_path("scripts/quality.py")["main"]
+
+    assert main(["integration"]) == 0
+    assert calls[0][2:] == ["pytest", "-o", "addopts=", "integration_tests"]

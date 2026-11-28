@@ -37,6 +37,9 @@ dev = [
   "pytest-socket>=0.8.1",
   "ruff>=0.17.6",
 ]
+integration = [
+    "testcontainers[postgres]>=4.14.0,<5",
+]
 
 [project.scripts]
 agenthub-analyze = "agenttrace.agents.analysis.cli:main"
@@ -70,7 +73,7 @@ select = ["E4", "E7", "E9", "F", "I"]
 unfixable = ["F401"]
 
 [tool.basedpyright]
-include = ["src", "tests", "scripts"]
+include = ["src", "tests", "scripts", "integration_tests"]
 exclude = [".venv", "docs/reference", "tmp", "out", ".superpowers"]
 extraPaths = ["src"]
 pythonVersion = "3.12"
