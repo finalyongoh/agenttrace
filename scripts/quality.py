@@ -10,14 +10,23 @@ from collections.abc import Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PYTHON_DIRS = ["src", "tests", "scripts"]
+PYTHON_DIRS = ["src", "tests", "scripts", "integration_tests"]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "action",
-        choices=["check", "fix", "lint", "format-check", "typecheck", "test", "hooks"],
+        choices=[
+            "check",
+            "fix",
+            "lint",
+            "format-check",
+            "typecheck",
+            "test",
+            "integration",
+            "hooks",
+        ],
         default="check",
         nargs="?",
     )
@@ -27,6 +36,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "format-check": [["ruff", "format", "--check", *PYTHON_DIRS]],
         "typecheck": [["basedpyright"]],
         "test": [["pytest"]],
+        "integration": [["pytest", "-o", "addopts=", "integration_tests"]],
         "fix": [["ruff", "check", "--fix", *PYTHON_DIRS], ["ruff", "format", *PYTHON_DIRS]],
         "hooks": [["pre_commit", "install"]],
     }

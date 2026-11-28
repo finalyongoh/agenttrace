@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from agenttrace.agents.analysis.state import AnalysisState
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState as AnalysisState
 
 
 def finalize_task(state: AnalysisState) -> AnalysisState:

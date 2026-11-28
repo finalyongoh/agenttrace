@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 from agenttrace.agents.analysis.nodes.legacy.evidence_scout import evidence_scout
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState
 from agenttrace.agents.analysis.nodes.quality_gate import quality_gate
 from agenttrace.agents.analysis.nodes.risk_and_followup import risk_and_followup_planner
 
@@ -34,7 +35,7 @@ def _chunk_index(paths: list[str]) -> dict:
 
 def test_evidence_scout_selects_chunks_for_target_paths():
     """ReAct 모드에서는 target_paths를 구조 지도에 포함하고 청크는 선선택하지 않는다."""
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "test",
         "current_task_id": "task-001",
         "analysis_plan": {
@@ -56,14 +57,16 @@ def test_evidence_scout_selects_chunks_for_target_paths():
         },
     }
     result = evidence_scout(state)
+    assert "selected_chunks" in result
     assert result["selected_chunks"] == []
+    assert "search_attempt" in result
     assert "src/server.py" in result["search_attempt"]["structure_map"]
     assert result["search_attempt"]["mode"] == "react"
 
 
 def test_evidence_scout_falls_back_to_token_match_when_no_path_match():
     """target_paths 매칭 실패 시 query 토큰으로 폴백한다."""
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "test",
         "current_task_id": "task-001",
         "analysis_plan": {
@@ -88,7 +91,7 @@ def test_evidence_scout_falls_back_to_token_match_when_no_path_match():
 
 def test_evidence_scout_returns_empty_chunks_when_no_chunk_index():
     """chunk_index 자체가 없으면 selected_chunks는 빈 리스트."""
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "test",
         "current_task_id": "task-001",
         "analysis_plan": {
@@ -106,6 +109,7 @@ def test_evidence_scout_returns_empty_chunks_when_no_chunk_index():
         "chunk_index": {},
     }
     result = evidence_scout(state)
+    assert "selected_chunks" in result
     assert result["selected_chunks"] == []
 
 
@@ -128,11 +132,12 @@ def _minimal_final_result(*, status: str = "completed") -> dict:
 
 
 def test_quality_gate_passes_valid_final_result():
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "test",
         "final_result": _minimal_final_result(),
     }
     result = quality_gate(state)
+    assert "quality_gate_result" in result
     assert result["quality_gate_result"]["critical_errors"] == []
 
 
@@ -142,7 +147,7 @@ def test_quality_gate_passes_valid_final_result():
 
 
 def test_risk_and_followup_planner_returns_followup_actions():
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "test",
         "agent_type": "MCP",
         "area_findings": [

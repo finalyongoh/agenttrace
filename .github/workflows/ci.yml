@@ -10,22 +10,32 @@ permissions:
 
 jobs:
   check:
+    name: Python quality
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Read reference revision
+        id: reference
+        shell: bash
+        run: |
+          sha=$(cat .reference-docs-revision)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Checkout reference documents
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: finalyongoh/docs
+          ref: ${{ steps.reference.outputs.sha }}
           path: docs/reference
           persist-credentials: false
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
-          version: "0.13.9"
+          version: '0.13.9'
           enable-cache: true
-      - name: Install locked development tools
-        run: uv sync --locked --extra dev
-      - name: Lint, format, type and offline test checks
-        run: uv run --locked python scripts/quality.py check
+      - run: uv sync --locked --extra dev --extra integration
+      - run: uv run --locked python scripts/quality.py check
+      - run: uv run --locked python scripts/quality.py integration
+      - name: Dependency advisories
+        run: uvx --from pip-audit==2.10.1 pip-audit --path .venv/lib/python3.12/site-packages --skip-editable

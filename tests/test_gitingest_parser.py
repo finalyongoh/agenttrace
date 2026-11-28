@@ -12,6 +12,7 @@ def test_parse_gitingest_output_extracts_source_files():
 
     assert [f.path for f in files] == ["README.md", "pyproject.toml", "src/server.py"]
     assert "register_tool" in files[2].content
+    assert files[2].content_hash is not None
     assert files[2].content_hash.startswith("sha256:")
 
 
@@ -31,6 +32,7 @@ FILE: empty.py
     assert len(files) == 1
     assert files[0].path == "empty.py"
     assert files[0].content == ""
+    assert files[0].content_hash is not None
     assert files[0].content_hash.startswith("sha256:")
 
 

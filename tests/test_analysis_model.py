@@ -71,5 +71,7 @@ def test_summary_service_exception_to_http_analysis_error():
 
     assert isinstance(http_exc, HTTPException)
     assert http_exc.status_code == 500
-    assert http_exc.detail["error"] == "analysis_model_not_configured"
-    assert http_exc.detail["message"] == "test analysis error"
+    assert http_exc.detail == {
+        "error": "analysis_model_not_configured",
+        "message": "test analysis error",
+    }

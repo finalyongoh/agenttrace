@@ -5,7 +5,7 @@ from agenttrace.agents.analysis.criteria.harness_capabilities import (
     HARNESS_CAPABILITY_CRITERIA,
     HARNESS_CAPABILITY_NAMES,
 )
-from agenttrace.agents.analysis.state import AnalysisState
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState as AnalysisState
 from agenttrace.logging_config import get_logger
 
 logger = get_logger(__name__)

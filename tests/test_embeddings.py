@@ -86,7 +86,7 @@ def test_openai_embedding_provider_uses_configured_model_and_key(monkeypatch):
     provider = OpenAIEmbeddingProvider(api_key="agenttrace-key", base_url="https://example.test/v1")
     result = provider.embed(["hello"], model="text-embedding-3-small")
 
-    assert captured["api_key"] == "agenttrace-key"
+    assert captured["api_key"].get_secret_value() == "agenttrace-key"
     assert captured["base_url"] == "https://example.test/v1"
     assert captured["model"] == "text-embedding-3-small"
     assert len(result[0]) == 1536
@@ -108,6 +108,7 @@ def test_build_openai_embedding_service_uses_agenttrace_settings(monkeypatch):
     assert service is not None
     assert service.model == "text-embedding-3-small"
     assert service.dimension == 1536
+    assert isinstance(service.provider, OpenAIEmbeddingProvider)
     assert service.provider.api_key == "agenttrace-key"
     assert service.provider.base_url == "https://api.openai.com/v1"
 
@@ -185,3 +186,17 @@ def test_postgres_chunk_embedding_store_updates_rows():
 
     rows_data = json.loads(conn.calls[0][1]["rows"])
     assert rows_data[0]["chunk_id"] == "chunk-a"
+
+
+def test_openai_embedding_constructor_does_not_expose_key_in_options_repr(monkeypatch):
+    class FakeEmbeddings:
+        def __init__(self, **kwargs):
+            assert "private-test-key" not in repr(kwargs)
+
+        def embed_documents(self, texts):
+            return [[0.1] for _ in texts]
+
+    monkeypatch.setattr("agenttrace.services.embeddings.OpenAIEmbeddings", FakeEmbeddings)
+    assert OpenAIEmbeddingProvider(api_key="private-test-key").embed(["hello"], model="test") == [
+        [0.1]
+    ]

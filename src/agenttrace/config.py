@@ -4,6 +4,7 @@ import os
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from typing import overload
 
 
 @dataclass(frozen=True)
@@ -119,6 +120,14 @@ def configure_runtime_environment(settings: Settings | None = None) -> Settings:
 def _set_env_if_present(key: str, value: str | None) -> None:
     if value:
         os.environ.setdefault(key, value)
+
+
+@overload
+def _get_env(key: str, env_values: dict[str, str], default: str) -> str: ...
+
+
+@overload
+def _get_env(key: str, env_values: dict[str, str], default: None = None) -> str | None: ...
 
 
 def _get_env(

@@ -1,4 +1,5 @@
 from agenttrace.agents.analysis.nodes.build_repo_map import build_repo_map_node
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState
 from agenttrace.agents.analysis.repo_map import build_repo_map
 
 
@@ -26,7 +27,7 @@ def test_build_repo_map_extracts_symbols_and_ranks_agent_file():
 
 
 def test_build_repo_map_node_adds_repo_map_to_state():
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "run-1",
         "source_files": [
             {"path": "src/agent.ts", "content": "export function createAgent() { return tool(); }"},
@@ -48,7 +49,7 @@ def test_build_repo_map_node_reads_local_files_when_state_content_is_stripped(tm
         "export function createAgent() { return true; }\n",
         encoding="utf-8",
     )
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "run-1",
         "local_repo_dir": str(repo_dir),
         "source_files": [
@@ -60,6 +61,7 @@ def test_build_repo_map_node_reads_local_files_when_state_content_is_stripped(tm
 
     result = build_repo_map_node(state)
 
+    assert "repo_map" in result
     assert result["repo_map"]["files"]["src/agent.ts"]["definitions"] == ["createAgent"]
     assert result["repo_map"]["edges"]["src/index.ts"]["src/agent.ts"] > 0
 

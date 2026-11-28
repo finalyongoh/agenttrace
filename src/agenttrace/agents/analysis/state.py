@@ -96,4 +96,4 @@ class AnalysisState(TypedDict, total=False):
     final_result: dict
     callback_payload: dict
     retry_count: int
-    error_message: str
+    error_message: str | None

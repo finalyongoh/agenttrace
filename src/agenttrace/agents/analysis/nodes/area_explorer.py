@@ -10,6 +10,7 @@ import hashlib
 import os
 import time
 from pathlib import Path
+from typing import TypedDict
 
 from agenttrace.agents.analysis.react_tools import create_react_tools
 from agenttrace.agents.analysis.schemas.result import COMMON_ANALYSIS_AREAS, AreaExplorationResult
@@ -206,7 +207,17 @@ def _build_user_prompt(state: AnalysisState) -> str:
     )
 
 
-def _build_mock_result(state: AnalysisState) -> dict:
+class AreaExplorerUpdate(TypedDict):
+    # Describe actual node output without adding channels to the active graph.
+    area_findings: list[dict]
+    evidence_refs: list[dict]
+    agent_type: str
+    tech_stack_summary: dict | None
+    synthesis: dict
+    evidence_signals: list[dict]
+
+
+def _build_mock_result(state: AnalysisState) -> AreaExplorerUpdate:
     evidence_refs = _build_fallback_evidence_refs(state)
     agent_type = _infer_fallback_agent_type(state, evidence_refs)
     evidence_ids_by_area = _fallback_evidence_ids_by_area(evidence_refs)
@@ -262,7 +273,7 @@ def _build_fallback_evidence_refs(state: AnalysisState) -> list[dict]:
     candidate_paths = list(files.keys())
     if not candidate_paths:
         candidate_paths = [
-            item.get("path")
+            item["path"]
             for item in state.get("selected_files", []) or state.get("source_files", [])
             if isinstance(item, dict) and item.get("path")
         ]
@@ -330,7 +341,8 @@ def _build_fallback_evidence_refs(state: AnalysisState) -> list[dict]:
         return (-val, path)
 
     refs: list[dict] = []
-    local_repo_dir = Path(state["local_repo_dir"]) if state.get("local_repo_dir") else None
+    local_repo_dir_str = state.get("local_repo_dir")
+    local_repo_dir = Path(local_repo_dir_str) if local_repo_dir_str else None
     for idx, path in enumerate(sorted(candidate_paths, key=score)[:12], start=1):
         data = files.get(path, {}) or {}
         category = catalog.get(path, {}).get("category") or data.get("category") or ""
@@ -563,7 +575,7 @@ def _invoke_structured_with_retry(fn, prompt_value, *, log, max_retries=3):
     raise RuntimeError("Max retries exceeded")
 
 
-def area_explorer(state: AnalysisState) -> AnalysisState:
+def area_explorer(state: AnalysisState) -> AreaExplorerUpdate:
     _t = time.perf_counter()
     run_id = state.get("run_id", "-")
     log = logger.bind(node="area_explorer", run_id=run_id)

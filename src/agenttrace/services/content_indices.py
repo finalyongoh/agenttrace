@@ -1,15 +1,17 @@
 from __future__ import annotations
 
-from typing import Any, Protocol
+from typing import Any, LiteralString, Protocol
 
 
 class SqlConnection(Protocol):
-    def execute(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]: ...
+    def execute(
+        self, sql: LiteralString, params: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]: ...
 
 
 class PostgresContentIndexSql:
     @staticmethod
-    def table_contract() -> str:
+    def table_contract() -> LiteralString:
         return """
             CREATE TABLE content_indices (
                 index_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -28,7 +30,7 @@ class PostgresContentIndexSql:
         """.strip()
 
     @staticmethod
-    def request_index() -> dict[str, str]:
+    def request_index() -> dict[str, LiteralString]:
         version_filter = """
             snapshot_id = %(snapshot_id)s
             AND chunking_version = %(chunking_version)s
@@ -81,7 +83,7 @@ class PostgresContentIndexSql:
         }
 
     @staticmethod
-    def claim_next_build() -> str:
+    def claim_next_build() -> LiteralString:
         return """
             WITH next_index AS (
                 SELECT index_id
@@ -100,7 +102,7 @@ class PostgresContentIndexSql:
         """.strip()
 
     @staticmethod
-    def mark_completed() -> str:
+    def mark_completed() -> LiteralString:
         return """
             UPDATE content_indices
             SET status = 'COMPLETED',
@@ -112,7 +114,7 @@ class PostgresContentIndexSql:
         """.strip()
 
     @staticmethod
-    def mark_failed() -> str:
+    def mark_failed() -> LiteralString:
         return """
             UPDATE content_indices
             SET status = 'FAILED',
@@ -172,7 +174,7 @@ class PostgresContentIndexStore:
 
 class PostgresAnalysisReportSql:
     @staticmethod
-    def table_contract() -> str:
+    def table_contract() -> LiteralString:
         return """
             CREATE TABLE analysis_reports (
                 report_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -187,7 +189,7 @@ class PostgresAnalysisReportSql:
         """.strip()
 
     @staticmethod
-    def upsert_report() -> str:
+    def upsert_report() -> LiteralString:
         return """
             INSERT INTO analysis_reports (
                 analysis_id,
@@ -216,7 +218,7 @@ class PostgresAnalysisReportSql:
 
 class PostgresRepositoryAnalysisSql:
     @staticmethod
-    def table_contract() -> str:
+    def table_contract() -> LiteralString:
         return """
             CREATE TABLE agenttrace_repository_analyses (
                 analysis_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -240,7 +242,7 @@ class PostgresRepositoryAnalysisSql:
         """.strip()
 
     @staticmethod
-    def upsert_analysis() -> str:
+    def upsert_analysis() -> LiteralString:
         return """
             INSERT INTO agenttrace_repository_analyses (
                 analysis_id,
@@ -285,7 +287,7 @@ class PostgresRepositoryAnalysisSql:
 
 class PostgresSourceChunkSql:
     @staticmethod
-    def table_contract() -> str:
+    def table_contract() -> LiteralString:
         return """
             CREATE TABLE source_chunks (
                 chunk_id varchar(64) PRIMARY KEY,
@@ -304,7 +306,7 @@ class PostgresSourceChunkSql:
         """.strip()
 
     @staticmethod
-    def upsert_chunks() -> str:
+    def upsert_chunks() -> LiteralString:
         return """
             INSERT INTO source_chunks (
                 chunk_id,

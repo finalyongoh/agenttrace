@@ -1,8 +1,8 @@
 from pathlib import Path
 
 from agenttrace.agents.analysis.chunking import build_chunk_index, chunk_source_files
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState as AnalysisState
 from agenttrace.agents.analysis.schemas.input import SourceFile
-from agenttrace.agents.analysis.state import AnalysisState
 from agenttrace.config import get_settings
 
 CHUNKING_VERSION = "semantic-v1"

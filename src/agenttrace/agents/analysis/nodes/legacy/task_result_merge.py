@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from agenttrace.agents.analysis.schemas.result import EvidenceTaskResult
-from agenttrace.agents.analysis.state import AnalysisState
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState as AnalysisState
+from agenttrace.agents.analysis.schemas.result import ClaimVerdict, EvidenceTaskResult
 
 
 def task_result_merge(state: AnalysisState) -> AnalysisState:
@@ -26,7 +26,7 @@ def task_result_merge(state: AnalysisState) -> AnalysisState:
     task_result = EvidenceTaskResult(
         task_id=task_id or "unknown-task",
         status=status,
-        claim_verdicts=claim_verdicts,
+        claim_verdicts=[ClaimVerdict.model_validate(verdict) for verdict in claim_verdicts],
         evidence_signal_ids=[signal["signal_id"] for signal in evidence_signals],
         search_limit_reached=False,
         limitations=[] if status == "RESOLVED" else ["insufficient evidence"],

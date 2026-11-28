@@ -1,12 +1,17 @@
 from __future__ import annotations
 
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
-from agenttrace.agents.analysis.state import AnalysisState
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState as AnalysisState
 
 
 class ContentIndexStore(Protocol):
     def request_index(self, **kwargs) -> dict | None: ...
+
+
+@runtime_checkable
+class ChunkUpsertStore(Protocol):
+    def upsert_chunks(self, snapshot_id: str, chunks: list[dict]) -> list[dict]: ...
 
 
 def content_indexer(
@@ -31,7 +36,7 @@ def content_indexer(
     snapshot_id = request.get("snapshot_id")
     chunks = state.get("content_chunks", [])
 
-    if hasattr(store, "upsert_chunks") and snapshot_id and chunks:
+    if isinstance(store, ChunkUpsertStore) and snapshot_id and chunks:
         from pathlib import Path
 
         formatted_chunks = []
@@ -44,9 +49,10 @@ def content_indexer(
                 chunk_type = "config"
 
             content = chunk.get("content") or ""
-            if not content and state.get("local_repo_dir") and chunk.get("file_path"):
+            local_repo_dir = state.get("local_repo_dir")
+            if not content and local_repo_dir and chunk.get("file_path"):
                 try:
-                    local_dir = Path(state["local_repo_dir"])
+                    local_dir = Path(local_repo_dir)
                     from agenttrace.agents.analysis.nodes.legacy.chunk_embedder import (
                         _chunk_content,
                     )

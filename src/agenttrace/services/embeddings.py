@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from typing import Any, Protocol
+from typing import Any, LiteralString, NotRequired, Protocol, TypedDict
+
+from pydantic import SecretStr
 
 from agenttrace.config import Settings
 
@@ -19,7 +21,15 @@ class EmbeddingProvider(Protocol):
 
 
 class SqlConnection(Protocol):
-    def execute(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]: ...
+    def execute(
+        self, sql: LiteralString, params: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]: ...
+
+
+class _OpenAIEmbeddingOptions(TypedDict):
+    model: str
+    api_key: SecretStr
+    base_url: NotRequired[str]
 
 
 class OpenAIEmbeddingProvider:
@@ -30,7 +40,7 @@ class OpenAIEmbeddingProvider:
     def embed(self, texts: list[str], *, model: str) -> list[list[float]]:
         if OpenAIEmbeddings is None:
             raise EmbeddingGenerationError("langchain-openai is required for OpenAI embeddings.")
-        kwargs = {"model": model, "api_key": self.api_key}
+        kwargs: _OpenAIEmbeddingOptions = {"model": model, "api_key": SecretStr(self.api_key)}
         if self.base_url:
             kwargs["base_url"] = self.base_url
         embeddings = OpenAIEmbeddings(**kwargs)
@@ -114,7 +124,7 @@ def build_openai_embedding_service(
 
 class PostgresChunkEmbeddingSql:
     @staticmethod
-    def update_embeddings() -> str:
+    def update_embeddings() -> LiteralString:
         return """
             UPDATE source_chunks
             SET embedding = data.embedding::vector
@@ -125,7 +135,7 @@ class PostgresChunkEmbeddingSql:
         """.strip()
 
     @staticmethod
-    def search_similar() -> str:
+    def search_similar() -> LiteralString:
         return """
             SELECT chunk_id, 1 - (embedding <=> %(query)s::vector) AS similarity
             FROM source_chunks

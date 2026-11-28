@@ -23,6 +23,13 @@ def isolated_sql_connection(monkeypatch, offline_github):
             return []
 
     monkeypatch.setattr("agenttrace.services.database.PsycopgSqlConnection", SqlConnectionDouble)
+    # Keep optional source ingestion at its external boundary while running the real graph.
+    monkeypatch.setattr(
+        "agenttrace.agents.analysis.input_providers.GitingestInputProvider.load",
+        lambda self, request: [],
+    )
+    # Schema validation has dedicated unit and PostgreSQL integration coverage.
+    monkeypatch.setattr("agenttrace.services.database.init_database", lambda database_url: None)
 
 
 def mock_fetch_repo_digest(full_name):
@@ -398,6 +405,7 @@ def test_trigger_analysis_callback(
     settings = replace(
         get_settings(),
         openai_api_key=None,
+        external_ingest_enabled=True,
         agents_callback_url="http://localhost:8080/api/v1/internal/analysis/callback",
     )
     for module in (
@@ -469,6 +477,8 @@ def test_trigger_analysis_callback(
 
 def test_trigger_analysis_callback_failure(monkeypatch) -> None:
     active_analyses.clear()
+    monkeypatch.setenv("AGENTTRACE_EXTERNAL_INGEST_ENABLED", "true")
+    get_settings.cache_clear()
 
     # Simulate fetch_repo_digest raising an error
     def mock_fetch_repo_digest_fail(full_name):

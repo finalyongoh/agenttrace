@@ -3,6 +3,7 @@ import os
 import time
 
 from agenttrace.agents.analysis.nodes.finalize_analysis import finalize_analysis
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState
 from agenttrace.logging_config import setup_logging
 
 
@@ -19,7 +20,7 @@ def main():
 
     # Build a minimal valid state for finalize_analysis
     # We include some dummy content chunks so that it has something to synthesize if needed
-    state = {
+    state: LegacyAnalysisState = {
         "readme": snapshot.get("readme", ""),
         "file_tree": snapshot.get("file_tree", []),
         "content_chunks": [],

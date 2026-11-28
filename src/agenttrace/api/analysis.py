@@ -3,15 +3,16 @@ from __future__ import annotations
 import asyncio
 import logging
 from typing import Any
+from uuid import UUID
 
 import httpx
 from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from pydantic import UUID4, BaseModel, ConfigDict, Field
 
 from agenttrace.agents.analysis.graph import build_graph
-from agenttrace.agents.analysis.schemas.input import AnalysisInputRequest
+from agenttrace.agents.analysis.schemas.input import AnalysisInputRequest, ExternalIngestConfig
 from agenttrace.config import get_settings
-from agenttrace.services.analysis_jobs import InMemoryAnalysisJobStore
+from agenttrace.services.analysis_jobs import InMemoryAnalysisJobStore, PostgresAnalysisJobStore
 from agenttrace.services.repo_ingest import (
     _github_full_name,
     fetch_repo_digest,
@@ -23,7 +24,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/analysis", tags=["analysis"])
 repository_router = APIRouter(prefix="/api/v1/repositories", tags=["analysis"])
 active_analyses = set()
-analysis_job_store = InMemoryAnalysisJobStore()
+analysis_job_store: InMemoryAnalysisJobStore | PostgresAnalysisJobStore = InMemoryAnalysisJobStore()
 
 
 def init_api_stores(database_url: str) -> None:
@@ -57,41 +58,63 @@ class AnalysisRequest(BaseModel):
     github_url: str | None = None
 
     async def to_input_request(self) -> AnalysisInputRequest:
+        settings = get_settings()
+        ingest = ExternalIngestConfig.model_validate(self.external_ingest)
+        ingest.enabled = settings.external_ingest_enabled and ingest.enabled
         if self.repository:
-            return AnalysisInputRequest.model_validate(
-                self.model_dump(mode="json", exclude_none=True)
-            )
+            values = self.model_dump(mode="json", exclude_none=True)
+            values["external_ingest"] = ingest.model_dump()
+            return AnalysisInputRequest.model_validate(values)
 
         if not self.github_url:
             raise ValueError("github_url is required for legacy analysis requests")
 
         full_name = _github_full_name(self.github_url)
-        digest = await asyncio.to_thread(fetch_repo_digest, full_name)
-        summary_req = repo_digest_to_summary_request(digest, fallback_full_name=full_name)
-        file_tree = [path.rstrip("/") for path in summary_req.shallow_file_tree if path.rstrip("/")]
-        return AnalysisInputRequest.model_validate(
-            {
-                "analysis_id": str(self.analysis_id),
-                "repository": {
-                    "repository_id": str(self.repository_id) if self.repository_id else None,
-                    "full_name": summary_req.repository.full_name,
-                    "github_url": summary_req.repository.github_url or self.github_url,
+        repository: dict[str, Any] = {
+            "repository_id": str(self.repository_id) if self.repository_id else None,
+            "full_name": full_name,
+            "github_url": self.github_url,
+        }
+        readme = self.readme_text
+        if readme is None:
+            readme = next(
+                (
+                    file.get("content")
+                    for file in self.source_files
+                    if str(file.get("path", "")).lower() == "readme.md"
+                ),
+                None,
+            )
+        file_tree = self.file_tree or [
+            str(file["path"]) for file in self.source_files if file.get("path")
+        ]
+        if ingest.enabled and not self.source_files and readme is None:
+            digest = await asyncio.to_thread(fetch_repo_digest, full_name)
+            summary_req = repo_digest_to_summary_request(digest, fallback_full_name=full_name)
+            repository.update(
+                {
                     "description": summary_req.repository.description,
                     "primary_language": summary_req.repository.primary_language,
                     "topics": summary_req.repository.topics,
-                },
+                }
+            )
+            readme = summary_req.readme_text
+            file_tree = [
+                path.rstrip("/") for path in summary_req.shallow_file_tree if path.rstrip("/")
+            ]
+        return AnalysisInputRequest.model_validate(
+            {
+                "analysis_id": str(self.analysis_id),
+                "repository": repository,
                 "snapshot": {
                     "snapshot_id": str(self.snapshot_id) if self.snapshot_id else None,
                     "commit_sha": self.commit_sha,
                 },
-                "readme_text": summary_req.readme_text,
+                "readme_text": readme,
                 "file_tree": file_tree,
-                "summary_result": {},
-                "source_files": [],
-                "external_ingest": {
-                    "enabled": get_settings().external_ingest_enabled,
-                    "provider": "gitingest",
-                },
+                "summary_result": self.summary_result,
+                "source_files": self.source_files,
+                "external_ingest": ingest.model_dump(),
             }
         )
 
@@ -376,7 +399,7 @@ async def run_pipeline_async(req: AnalysisRequest) -> None:
                 "snapshot_id": str(req.snapshot_id)
                 if req.snapshot_id
                 else str(input_req.snapshot.snapshot_id)
-                if input_req.snapshot.snapshot_id
+                if input_req.snapshot and input_req.snapshot.snapshot_id
                 else None,
                 "analysis_version": "analysis-v2",
                 "status": payload.get("status", "COMPLETED").lower(),
@@ -438,13 +461,16 @@ async def run_pipeline_async(req: AnalysisRequest) -> None:
 
 
 async def run_repository_pipeline_async(job_id: str, req: AnalysisRequest) -> None:
+    store = analysis_job_store
+    if not isinstance(store, InMemoryAnalysisJobStore):
+        return  # Durable PostgreSQL jobs are claimed and completed by the worker.
     try:
         await run_pipeline_async(req)
     except Exception as exc:
-        analysis_job_store.mark_failed(job_id, error_message=str(exc))
+        store.mark_failed(job_id, error_message=str(exc))
         raise
     else:
-        analysis_job_store.mark_completed(job_id, status="completed")
+        store.mark_completed(job_id, status="completed")
 
 
 @router.post("", status_code=status.HTTP_202_ACCEPTED)
@@ -474,18 +500,23 @@ async def trigger_repository_analysis(
         repository_id=str(repository_id),
         snapshot_id=str(request.snapshot_id),
         analysis_version=request.analysis_version,
+        request_payload={
+            "github_url": request.github_url,
+            "commit_sha": request.commit_sha,
+            "source_files": request.source_files,
+        },
     )
     if requested.is_cached or requested.job_id is None:
         return AnalysisTriggerResponse(
-            job_id=requested.job_id,
-            analysis_id=requested.analysis_id,
+            jobId=requested.job_id,
+            analysisId=requested.analysis_id,
             status=requested.status,
-            is_cached=requested.is_cached,
-            requested_at=requested.requested_at,
+            isCached=requested.is_cached,
+            requestedAt=requested.requested_at,
         ).model_dump(by_alias=True)
 
     analysis_request = AnalysisRequest(
-        analysis_id=requested.job_id,
+        analysis_id=UUID(requested.job_id),
         repository_id=repository_id,
         snapshot_id=request.snapshot_id,
         commit_sha=request.commit_sha,
@@ -496,15 +527,15 @@ async def trigger_repository_analysis(
             "provider": "gitingest",
         },
     )
-    if requested.should_start:
+    if requested.should_start and isinstance(analysis_job_store, InMemoryAnalysisJobStore):
         active_analyses.add(requested.job_id)
         background_tasks.add_task(run_repository_pipeline_async, requested.job_id, analysis_request)
     return AnalysisTriggerResponse(
-        job_id=requested.job_id,
-        analysis_id=requested.analysis_id,
+        jobId=requested.job_id,
+        analysisId=requested.analysis_id,
         status=requested.status,
-        is_cached=requested.is_cached,
-        requested_at=requested.requested_at,
+        isCached=requested.is_cached,
+        requestedAt=requested.requested_at,
     ).model_dump(by_alias=True)
 
 
@@ -530,11 +561,11 @@ async def get_repository_analysis_status(repository_id: UUID4, jobId: UUID4) -> 
     if not job:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Analysis job not found.")
     return AnalysisStatusResponse(
-        job_id=job["jobId"],
-        analysis_id=job["analysisId"],
+        jobId=job["jobId"],
+        analysisId=job["analysisId"],
         status=job["status"],
-        error_message=job["errorMessage"],
-        updated_at=job["updatedAt"],
+        errorMessage=job["errorMessage"],
+        updatedAt=job["updatedAt"],
     ).model_dump(by_alias=True)
 
 

@@ -1,20 +1,30 @@
-name: Deploy AgentHub
+name: Request verified AgentHub deployment
 
 on:
-  push:
+  workflow_run:
+    workflows: [Python quality]
+    types: [completed]
     branches: [main]
-  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  dispatch-agenthub-deploy:
-    if: github.repository == 'finalyongoh/agenttrace'
+  dispatch:
+    if: >-
+      vars.AGENTHUB_DEPLOY_ENABLED == 'true' &&
+      github.repository == 'finalyongoh/agenttrace' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Dispatch AgentHub backend deployment
+      - name: Request release of this verified revision
         env:
           GH_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           gh api repos/finalyongoh/agenthub-backend/dispatches \
-            -f event_type=agenttrace-updated \
-            -f "client_payload[agenttrace_sha]=${{ github.sha }}" \
-            -f "client_payload[agenttrace_ref]=${{ github.ref_name }}"
+            -f event_type=verified-source-updated \
+            -f 'client_payload[source_repo]=finalyongoh/agenttrace' \
+            -f "client_payload[source_sha]=$SOURCE_SHA"

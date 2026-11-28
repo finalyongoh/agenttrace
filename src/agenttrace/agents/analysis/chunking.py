@@ -112,6 +112,7 @@ def chunk_source_files(
         if not content:
             continue
 
+        assert source.content_hash is not None  # SourceFile validation computes a missing hash.
         byte_offsets = _byte_offsets(content)
         start = 0
         while start < len(content):

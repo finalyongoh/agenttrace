@@ -19,6 +19,7 @@ from agenttrace.agents.analysis.nodes.legacy.evidence_scout import evidence_scou
 from agenttrace.agents.analysis.nodes.legacy.finalize_task import finalize_task
 from agenttrace.agents.analysis.nodes.legacy.repository_synthesizer import repository_synthesizer
 from agenttrace.agents.analysis.nodes.legacy.request_builder import request_builder
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState
 from agenttrace.agents.analysis.nodes.legacy.task_result_merge import task_result_merge
 from agenttrace.agents.analysis.nodes.persist_analysis import persist_analysis
 from agenttrace.agents.analysis.nodes.quality_gate import quality_gate
@@ -45,14 +46,16 @@ def disable_openai_api_key(monkeypatch):
 
 
 def test_content_preprocessor_builds_chunks_from_source_files():
-    state = {
+    state: LegacyAnalysisState = {
         "source_files": [{"path": "src/server.py", "content": "def register_tool(): pass"}],
         "missing_inputs": [],
     }
 
     result = content_preprocessor(state)
 
+    assert "content_chunks" in result
     assert result["content_chunks"]
+    assert "chunk_index" in result
     assert result["chunk_index"]["entries"][0]["file_path"] == "src/server.py"
 
 
@@ -60,7 +63,7 @@ def test_collect_inputs_derives_file_tree_from_source_files_when_request_tree_em
     tmp_path, monkeypatch
 ):
     monkeypatch.chdir(tmp_path)
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "00000000-0000-0000-0000-000000000101",
         "analysis_request": {
             "analysis_id": "00000000-0000-0000-0000-000000000101",
@@ -82,6 +85,7 @@ def test_collect_inputs_derives_file_tree_from_source_files_when_request_tree_em
 
     result = collect_inputs(state)
 
+    assert "file_tree" in result
     assert [item["path"] for item in result["file_tree"]] == [
         "README.md",
         "src/server.ts",
@@ -90,7 +94,7 @@ def test_collect_inputs_derives_file_tree_from_source_files_when_request_tree_em
 
 
 def test_content_preprocessor_prepares_index_and_embedding_metadata():
-    state = {
+    state: LegacyAnalysisState = {
         "repository_snapshot": {"snapshot_id": "00000000-0000-0000-0000-000000000001"},
         "source_files": [{"path": "src/server.py", "content": "def register_tool(): pass"}],
         "missing_inputs": [],
@@ -98,6 +102,7 @@ def test_content_preprocessor_prepares_index_and_embedding_metadata():
 
     result = content_preprocessor(state)
 
+    assert "content_index_request" in result
     assert result["content_index_request"] == {
         "snapshot_id": "00000000-0000-0000-0000-000000000001",
         "chunking_version": "semantic-v1",
@@ -105,6 +110,8 @@ def test_content_preprocessor_prepares_index_and_embedding_metadata():
         "embedding_dimension": 1536,
         "index_version": "pgvector-hnsw-v1",
     }
+    assert "embedding_candidates" in result
+    assert "content_chunks" in result
     assert result["embedding_candidates"][0]["chunk_id"] == result["content_chunks"][0]["chunk_id"]
     assert (
         result["embedding_candidates"][0]["content_hash"]
@@ -124,7 +131,7 @@ class FakeContentIndexStore:
 
 def test_content_indexer_requests_index_from_preprocessor_metadata():
     store = FakeContentIndexStore()
-    state = {
+    state: LegacyAnalysisState = {
         "content_index_request": {
             "snapshot_id": "snap-1",
             "chunking_version": "semantic-v1",
@@ -137,6 +144,7 @@ def test_content_indexer_requests_index_from_preprocessor_metadata():
     result = content_indexer(state, store=store)
 
     assert store.requests == [state["content_index_request"]]
+    assert "content_index_result" in result
     assert result["content_index_result"] == {"index_id": "idx-1", "status": "PENDING"}
 
 
@@ -165,7 +173,7 @@ def test_chunk_embedder_reads_local_chunk_content_and_updates_store(tmp_path):
     (repo_dir / "src/server.py").write_text("def register_tool(): pass", encoding="utf-8")
     embedding_service = FakeEmbeddingService()
     store = FakeEmbeddingStore()
-    state = {
+    state: LegacyAnalysisState = {
         "local_repo_dir": str(repo_dir),
         "content_chunks": [
             {
@@ -186,11 +194,12 @@ def test_chunk_embedder_reads_local_chunk_content_and_updates_store(tmp_path):
 
     assert embedding_service.texts == ["def register_tool(): pass"]
     assert store.rows[0]["chunk_id"] == "chunk-a"
+    assert "chunk_embedding_result" in result
     assert result["chunk_embedding_result"]["updated_count"] == 1
 
 
 def test_analysis_precheck_allows_limited_readme_file_tree_analysis():
-    state = {
+    state: LegacyAnalysisState = {
         "readme": "# Repo\nProvides MCP tools.",
         "file_tree": [{"path": "src/server.py"}],
         "missing_inputs": ["source_files"],
@@ -199,13 +208,16 @@ def test_analysis_precheck_allows_limited_readme_file_tree_analysis():
 
     result = analysis_precheck(state)
 
+    assert "precheck_result" in result
     assert result["precheck_result"]["can_analyze"] is True
+    assert "analysis_mode" in result
     assert result["analysis_mode"] == "limited"
+    assert "analysis_limitations" in result
     assert "source_files" in result["analysis_limitations"]["missing_inputs"]
 
 
 def test_analysis_precheck_allows_repo_map_only_analysis():
-    state = {
+    state: LegacyAnalysisState = {
         "repo_map": {
             "files": {
                 "src/server.ts": {
@@ -219,8 +231,10 @@ def test_analysis_precheck_allows_repo_map_only_analysis():
 
     result = analysis_precheck(state)
 
+    assert "precheck_result" in result
     assert result["precheck_result"]["can_analyze"] is True
     assert result["precheck_result"]["has_repo_map"] is True
+    assert "status" in result
     assert result["status"] == "COLLECTED"
 
 
@@ -229,6 +243,7 @@ def test_claim_analyzer_extracts_readme_claims_without_summary_regeneration():
         {"readme": "# Repo\nProvides an MCP server.\nSupports tool registration."}
     )
 
+    assert "claims" in result
     assert [claim["claim_id"] for claim in result["claims"]] == ["claim-1", "claim-2"]
     assert "MCP server" in result["claims"][0]["claim_text"]
 
@@ -253,13 +268,14 @@ def test_analysis_planner_groups_claims_into_required_tasks():
         }
     )
 
+    assert "analysis_plan" in result
     task = result["analysis_plan"]["tasks"][0]
     assert task["required"] is True
     assert task["status"] == "PENDING"
     assert "claim-1" in task["claims"]
 
 
-def _state_with_task_and_chunk():
+def _state_with_task_and_chunk() -> LegacyAnalysisState:
     return {
         "current_task_id": "task-1",
         "analysis_plan": {
@@ -309,6 +325,7 @@ def test_evidence_task_loop_resolves_supported_claim():
     state.update(task_result_merge(state))
     result = finalize_task(state)
 
+    assert "task_results" in result
     task_result = result["task_results"][0]
     assert task_result["status"] == "RESOLVED"
     assert task_result["claim_verdicts"][0]["verdict"] in {"SUPPORTED", "PARTIALLY_SUPPORTED"}
@@ -316,7 +333,7 @@ def test_evidence_task_loop_resolves_supported_claim():
 
 def test_evidence_scout_generates_structure_map_for_react_mode():
     """ReAct 모드: evidence_scout가 구조 지도를 생성하고 selected_chunks는 빈 리스트."""
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "run-1",
         "current_task_id": "task-1",
         "analysis_plan": {
@@ -348,15 +365,17 @@ def test_evidence_scout_generates_structure_map_for_react_mode():
     result = evidence_scout(state)
 
     # ReAct 모드: selected_chunks는 빈 리스트 (LLM이 도구로 탐색)
+    assert "selected_chunks" in result
     assert result["selected_chunks"] == []
     # 구조 지도가 search_attempt에 포함됨
+    assert "search_attempt" in result
     assert "structure_map" in result["search_attempt"]
     assert "src/core.ts" in result["search_attempt"]["structure_map"]
     assert result["search_attempt"]["mode"] == "react"
 
 
 def test_repository_synthesizer_marks_required_task_insufficient():
-    state = {
+    state: LegacyAnalysisState = {
         "analysis_plan": {"tasks": [{"task_id": "task-1", "required": True}]},
         "task_results": [
             {
@@ -376,11 +395,12 @@ def test_repository_synthesizer_marks_required_task_insufficient():
 
     result = repository_synthesizer(state)
 
+    assert "synthesis" in result
     assert result["synthesis"]["analysis_status"] == "insufficient_evidence"
 
 
 def test_finalize_analysis_builds_schema_valid_result():
-    state = {
+    state: LegacyAnalysisState = {
         "synthesis": {
             "analysis_status": "insufficient_evidence",
             "agent_type": "Unknown",
@@ -399,12 +419,16 @@ def test_finalize_analysis_builds_schema_valid_result():
     }
     result = finalize_analysis(state)
 
+    assert "final_result" in result
     assert result["final_result"]["analysis_status"] == "insufficient_evidence"
-    assert quality_gate({**state, **result})["quality_gate_result"]["critical_errors"] == []
+    merged: LegacyAnalysisState = {**state, **result}
+    gate = quality_gate(merged)
+    assert "quality_gate_result" in gate
+    assert gate["quality_gate_result"]["critical_errors"] == []
 
 
 def test_finalize_analysis_uses_area_explorer_agent_type_when_synthesis_lacks_it():
-    state = {
+    state: LegacyAnalysisState = {
         "synthesis": {"analysis_status": "completed"},
         "agent_type": "ToolUse",
         "area_findings": [
@@ -436,11 +460,12 @@ def test_finalize_analysis_uses_area_explorer_agent_type_when_synthesis_lacks_it
 
     result = finalize_analysis(state)
 
+    assert "final_result" in result
     assert result["final_result"]["agent_type"] == "ToolUse"
 
 
 def test_finalize_analysis_builds_document_contract_result():
-    state = {
+    state: LegacyAnalysisState = {
         "synthesis": {
             "analysis_status": "completed_with_limitations",
             "agent_type": "Unknown",
@@ -492,17 +517,21 @@ def test_finalize_analysis_builds_document_contract_result():
     }
 
     result = finalize_analysis(state)
+    assert "final_result" in result
     final_result = result["final_result"]
 
     assert final_result["analysis_status"] == "completed_with_limitations"
     assert len(final_result["area_findings"]) == 8
     assert len(final_result["report_sections"]) == 11
     assert final_result["evidence_refs"][0]["chunk_id"] == "chunk-0001"
-    assert quality_gate({**state, **result})["quality_gate_result"]["critical_errors"] == []
+    merged: LegacyAnalysisState = {**state, **result}
+    gate = quality_gate(merged)
+    assert "quality_gate_result" in gate
+    assert gate["quality_gate_result"]["critical_errors"] == []
 
 
 def test_finalize_analysis_fallback_report_mentions_evidence_paths():
-    state = {
+    state: LegacyAnalysisState = {
         "area_findings": [
             {
                 "area_id": aid,
@@ -537,6 +566,7 @@ def test_finalize_analysis_fallback_report_mentions_evidence_paths():
     }
 
     result = finalize_analysis(state)
+    assert "final_result" in result
     first_body = result["final_result"]["report_sections"][0]["body_markdown"]
 
     assert "src/server.py:1-1" in first_body
@@ -545,7 +575,7 @@ def test_finalize_analysis_fallback_report_mentions_evidence_paths():
 
 def test_finalize_analysis_skip_finalize_agent_env_uses_evidence_fallback(monkeypatch):
     monkeypatch.setenv("AGENTTRACE_SKIP_FINALIZE_AGENT", "1")
-    state = {
+    state: LegacyAnalysisState = {
         "area_findings": [
             {
                 "area_id": aid,
@@ -575,6 +605,7 @@ def test_finalize_analysis_skip_finalize_agent_env_uses_evidence_fallback(monkey
 
     result = finalize_analysis(state)
 
+    assert "final_result" in result
     assert "src/server.py:1-1" in result["final_result"]["report_sections"][0]["body_markdown"]
 
 
@@ -600,7 +631,7 @@ def test_finalize_analysis_fallback_report_uses_section_specific_content(monkeyp
                 "unresolved_questions": [],
             }
         )
-    state = {
+    state: LegacyAnalysisState = {
         "area_findings": area_findings,
         "evidence_refs": [
             {
@@ -628,6 +659,7 @@ def test_finalize_analysis_fallback_report_uses_section_specific_content(monkeyp
     }
 
     result = finalize_analysis(state)
+    assert "final_result" in result
     bodies = [section["body_markdown"] for section in result["final_result"]["report_sections"]]
     execution_body = result["final_result"]["report_sections"][3]["body_markdown"]
 
@@ -638,7 +670,7 @@ def test_finalize_analysis_fallback_report_uses_section_specific_content(monkeyp
 
 
 def test_quality_gate_rejects_document_contract_reference_break():
-    state = {
+    state: LegacyAnalysisState = {
         "analysis_limitations": {"missing_inputs": [], "truncated_inputs": [], "notes": []},
         "content_chunks": [
             {
@@ -652,16 +684,20 @@ def test_quality_gate_rejects_document_contract_reference_break():
         ],
     }
     result = finalize_analysis(state)
+    assert "final_result" in result
     result["final_result"]["area_findings"][0]["findings"][0]["evidence_refs"] = ["missing-ref"]
 
-    gate = quality_gate({**state, **result})
+    merged: LegacyAnalysisState = {**state, **result}
+    gate = quality_gate(merged)
 
+    assert "quality_gate_result" in gate
     assert gate["quality_gate_result"]["critical_errors"]
+    assert "quality_errors" in gate
     assert "AnalysisResult schema invalid" in gate["quality_errors"]
 
 
 def test_quality_gate_rejects_confirmed_finding_without_hydrated_evidence():
-    state = {
+    state: LegacyAnalysisState = {
         "final_result": {
             "analysis_status": "completed",
             "agent_type": "ToolUse",
@@ -701,6 +737,7 @@ def test_quality_gate_rejects_confirmed_finding_without_hydrated_evidence():
 
     gate = quality_gate(state)
 
+    assert "quality_gate_result" in gate
     assert not gate["quality_gate_result"]["critical_errors"]
     assert (
         "confirmed evidence ref missing content_excerpt" in gate["quality_gate_result"]["warnings"]
@@ -711,7 +748,7 @@ def test_quality_gate_rejects_excerpt_mismatch_when_source_available(tmp_path):
     repo = tmp_path / "repo"
     (repo / "src").mkdir(parents=True)
     (repo / "src" / "app.py").write_text("alpha\nbeta\n", encoding="utf-8")
-    state = {
+    state: LegacyAnalysisState = {
         "local_repo_dir": str(repo),
         "final_result": {
             "analysis_status": "completed",
@@ -756,12 +793,13 @@ def test_quality_gate_rejects_excerpt_mismatch_when_source_available(tmp_path):
 
     gate = quality_gate(state)
 
+    assert "quality_gate_result" in gate
     assert not gate["quality_gate_result"]["critical_errors"]
     assert any("excerpt mismatch" in warning for warning in gate["quality_gate_result"]["warnings"])
 
 
 def test_persist_analysis_renders_report_markdown_from_sections():
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "run-1",
         "final_result": {
             "report_sections": [
@@ -778,6 +816,7 @@ def test_persist_analysis_renders_report_markdown_from_sections():
     }
 
     result = persist_analysis(state)
+    assert "callback_payload" in result
     payload = result["callback_payload"]
 
     assert payload["analysis_report"]["body_markdown"].startswith("# 1. 핵심 요약")
@@ -785,7 +824,7 @@ def test_persist_analysis_renders_report_markdown_from_sections():
 
 
 def test_persist_analysis_trace_contains_evaluation_artifacts():
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "run-1",
         "input_manifest": {"source_file_count": 1},
         "precheck_result": {"status": "ok"},
@@ -807,6 +846,7 @@ def test_persist_analysis_trace_contains_evaluation_artifacts():
 
     result = persist_analysis(state)
 
+    assert "callback_payload" in result
     trace = result["callback_payload"]["trace"]
     assert trace["input_manifest"] == state["input_manifest"]
     assert trace["precheck_result"] == state["precheck_result"]
@@ -917,7 +957,7 @@ def test_finalize_analysis_with_llm_success(monkeypatch):
 
     from agenttrace.agents.analysis.nodes.finalize_analysis import finalize_analysis
 
-    state = {
+    state: LegacyAnalysisState = {
         "readme": "Project Readme",
         "synthesis": {"analysis_status": "completed", "agent_type": "Unknown"},
         "area_findings": [
@@ -939,6 +979,7 @@ def test_finalize_analysis_with_llm_success(monkeypatch):
     }
 
     result = finalize_analysis(state)
+    assert "final_result" in result
     report_sections = result["final_result"]["report_sections"]
     assert len(report_sections) == 11
     # 섭션 4·5에 Mermaid 생성됨
@@ -1013,7 +1054,7 @@ def test_finalize_analysis_with_llm_mermaid_retry(monkeypatch):
 
     from agenttrace.agents.analysis.nodes.finalize_analysis import finalize_analysis
 
-    state = {
+    state: LegacyAnalysisState = {
         "readme": "Project Readme",
         "synthesis": {"analysis_status": "completed", "agent_type": "Unknown"},
         "area_findings": [
@@ -1035,6 +1076,7 @@ def test_finalize_analysis_with_llm_mermaid_retry(monkeypatch):
     }
 
     result = finalize_analysis(state)
+    assert "final_result" in result
     report_sections = result["final_result"]["report_sections"]
     assert len(report_sections) == 11
     # 섭션 4: retry 후 valid Mermaid 반환
@@ -1101,7 +1143,7 @@ def test_finalize_analysis_with_llm_mermaid_fail_after_retry(monkeypatch):
 
     from agenttrace.agents.analysis.nodes.finalize_analysis import finalize_analysis
 
-    state = {
+    state: LegacyAnalysisState = {
         "readme": "Project Readme",
         "synthesis": {"analysis_status": "completed", "agent_type": "Unknown"},
         "area_findings": [
@@ -1123,6 +1165,7 @@ def test_finalize_analysis_with_llm_mermaid_fail_after_retry(monkeypatch):
     }
 
     result = finalize_analysis(state)
+    assert "final_result" in result
     report_sections = result["final_result"]["report_sections"]
     assert len(report_sections) == 11
     # Mermaid 2회 실패 → None

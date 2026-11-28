@@ -95,7 +95,7 @@ def extract_symbols_tree_sitter(path: str, content: str) -> list[SymbolTag]:
     ext = Path(path).suffix
     language = LANGUAGE_MAP.get(ext)
 
-    if language is None or Parser is None:
+    if language is None or Parser is None or Query is None or QueryCursor is None:
         result = _fallback_regex_extract(path, content)
         _save_cache(path, ch, result)
         return result
@@ -113,7 +113,9 @@ def extract_symbols_tree_sitter(path: str, content: str) -> list[SymbolTag]:
             kind = "definition" if "definition" in capture_name else "reference"
             symbol_kind = capture_name.split(".")[-1]
             for node in nodes:
-                name = node.text.decode("utf-8", errors="replace")
+                node_text = node.text
+                assert node_text is not None  # Tree was parsed from retained source bytes.
+                name = node_text.decode("utf-8", errors="replace")
                 tags.append(
                     SymbolTag(
                         file_path=path,

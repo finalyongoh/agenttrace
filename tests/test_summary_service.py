@@ -79,33 +79,35 @@ def test_repository_summary_request_uses_artifact_aligned_shape():
 
 
 def test_repository_summary_response_uses_artifact_fields_only():
-    summary = RepositorySummary(
-        repository_id="repo-1",
-        snapshot_id="snapshot-1",
-        full_name="acme/weather-agent",
-        github_url="https://github.com/acme/weather-agent",
-        summary_status=SummaryStatus.COMPLETED,
-        one_line_summary="Weather Agent provides weather automation helpers.",
-        readme_summary="README describes forecast lookup and weather alerts.",
-        project_purpose="Help agents retrieve weather information.",
-        target_users=["agent developers"],
-        possible_agent_relevance={
-            "level": AgentRelevanceLevel.MEDIUM,
-            "reason": "README describes agent-oriented examples.",
-        },
-        followup_hints={
-            "files": ["examples/client.py"],
-            "directories": ["src/weather_agent"],
-            "questions": ["Does the example run with a real API key?"],
-        },
-        summary_limitations=SummaryLimitations(
-            missing_inputs=["No test results were provided."],
-            truncated_inputs=["README was truncated."],
-            notes=["Based only on provided metadata."],
-        ),
-        generated_at="2026-06-17T00:00:00Z",
-        model_name="gpt-5-mini",
-        prompt_version="summary-contract-v1",
+    summary = RepositorySummary.model_validate(
+        {
+            "repository_id": "repo-1",
+            "snapshot_id": "snapshot-1",
+            "full_name": "acme/weather-agent",
+            "github_url": "https://github.com/acme/weather-agent",
+            "summary_status": SummaryStatus.COMPLETED,
+            "one_line_summary": "Weather Agent provides weather automation helpers.",
+            "readme_summary": "README describes forecast lookup and weather alerts.",
+            "project_purpose": "Help agents retrieve weather information.",
+            "target_users": ["agent developers"],
+            "possible_agent_relevance": {
+                "level": AgentRelevanceLevel.MEDIUM,
+                "reason": "README describes agent-oriented examples.",
+            },
+            "followup_hints": {
+                "files": ["examples/client.py"],
+                "directories": ["src/weather_agent"],
+                "questions": ["Does the example run with a real API key?"],
+            },
+            "summary_limitations": SummaryLimitations(
+                missing_inputs=["No test results were provided."],
+                truncated_inputs=["README was truncated."],
+                notes=["Based only on provided metadata."],
+            ),
+            "generated_at": "2026-06-17T00:00:00Z",
+            "model_name": "gpt-5-mini",
+            "prompt_version": "summary-contract-v1",
+        }
     )
 
     dumped = summary.model_dump()
@@ -241,10 +243,13 @@ def test_summarize_repository_uses_llm_model_with_readme_and_metadata():
     assert result.possible_agent_relevance.level == AgentRelevanceLevel.MEDIUM
     assert result.project_purpose
     assert "examples/client.py" in result.followup_hints.files
+    assert result.generated_at is not None
     assert result.generated_at.endswith("Z")
+    assert result.generated_at is not None
     assert result.generated_at != "2026-06-17T00:00:00Z"
     assert result.model_name == "gpt-5-nano"
     assert result.prompt_version == "repository-summary@test"
+    assert model.last_payload is not None
     prompt_text = "\n".join(message.content for message in model.last_payload.to_messages())
     assert "acme/weather-agent" in prompt_text
     assert "Weather Agent is an MCP server" in prompt_text
@@ -271,7 +276,9 @@ def test_summarize_repository_populates_service_metadata_when_model_omits_it():
         model=FakeStructuredSummaryDictWithoutServiceMetadata(),
     )
 
+    assert result.generated_at is not None
     assert result.generated_at
+    assert result.generated_at is not None
     assert result.generated_at.endswith("Z")
     assert result.model_name == "gpt-5-nano"
     assert result.prompt_version == "repository-summary@test"
@@ -315,6 +322,7 @@ def test_summarize_repository_reports_insufficient_context_without_readme_or_des
     assert "README content was not provided." in result.summary_limitations.missing_inputs
     assert "Repository description was not provided." in result.summary_limitations.missing_inputs
     assert "README와 repository metadata 기준 요약입니다." in (result.summary_limitations.notes)
+    assert result.generated_at is not None
     assert result.generated_at.endswith("Z")
     assert result.model_name == get_settings().summary_model
     assert result.prompt_version == SUMMARY_PROMPT_VERSION
@@ -508,6 +516,7 @@ def test_build_failed_summary_returns_persistable_failure():
         "README와 repository metadata 기준 요약입니다.",
         "구현 근거 검증은 1차 Summary 단계에서 수행하지 않았습니다.",
     ]
+    assert result.generated_at is not None
     assert result.generated_at.endswith("Z")
     assert result.model_name == "gpt-5-mini"
     assert result.prompt_version == "repository-summary@test"
@@ -716,4 +725,5 @@ def test_summarize_repository_truncates_readme():
     result = summarize_repository(request, model=model)
 
     assert result.summary_limitations.truncated_inputs == ["README"]
+    assert request.readme_text is not None
     assert "[Truncated by AgentTrace before summary generation.]" in request.readme_text

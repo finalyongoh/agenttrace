@@ -6,7 +6,7 @@
 
 ## 1. 중앙 로깅 아키텍처
 
-로깅 초기화는 `setup_logging()` ([logging_config.py](file:///Users/wolyong/workspace/AgentHub/agenttrace/src/agenttrace/logging_config.py))을 통해 애플리케이션 시작 시 단 **1회만** 초기화되어야 합니다.
+로깅 초기화는 `setup_logging()` ([logging_config.py](../src/agenttrace/logging_config.py))을 통해 애플리케이션 시작 시 단 **1회만** 초기화되어야 합니다.
 
 * **API 서버**: `lifespan()` 진입 시 호출
 * **Worker 데몬**: `main()` 진입 시 호출
@@ -17,7 +17,8 @@
 
 ## 2. 로그 출력 포맷 (JSON)
 
-모든 애플리케이션 로그는 표준 출력(stdout)으로 JSON 구조화된 스트림 형태로 덤프됩니다.
+구조화된 애플리케이션 로그는 표준 오류(stderr)에 JSON 스트림으로 기록됩니다. 개발 kit는
+stdout/stderr를 서비스별 로그에 함께 수집하며 Docker도 두 스트림을 `logs`로 제공합니다.
 
 ### 실제 덤프 예시
 ```json
@@ -30,22 +31,46 @@
 
 ## 3. 로그 추적 명령어 모음
 
-로컬 또는 Docker Compose 환경에서 로깅 파이프라인의 흐름과 오류를 분석하는 데 요긴한 유틸리티 명령어 필터 예시입니다.
+명령은 `agenttrace/`에서 실행합니다. native 개발 스택의 로그는 sibling backend 개발 kit로
+조회합니다. `logs api`와 `logs worker`를 사용하며, 기본 모드와 systemd 모드의 조회 방법은
+kit가 선택합니다. JSON 외의 시작 메시지는 `fromjson?` 필터가 건너뜁니다.
 
-### 특정 분석 작업(run_id)의 전체 파이프라인 흐름만 추적
+### 특정 분석 작업(run_id) 조회
+
 ```bash
-docker compose logs api | grep '"run_id":"<UUID>"'
+python3 ../agenthub-backend/dev/manage.py logs worker | jq -Rrc 'fromjson? | select(.run_id == "RUN_ID")'
 ```
 
-### 파이프라인 진행 과정 중 에러 로그만 필터
+### API 에러 조회
+
 ```bash
-docker compose logs api | grep '"level":"error"'
+python3 ../agenthub-backend/dev/manage.py logs api | jq -Rrc 'fromjson? | select(.level == "error")'
 ```
 
-### 각 파이프라인 노드별 완료 소요 시간(duration_ms) 통계 확인
+### Worker 노드별 완료 소요 시간
+
 ```bash
-docker compose logs api | grep '"event":"완료"' | jq '{node,run_id,duration_ms}'
+python3 ../agenthub-backend/dev/manage.py logs worker | jq -Rrc 'fromjson? | select(.event == "완료") | {node,run_id,duration_ms}'
 ```
+
+### 모든 앱이 컨테이너인 운영 스택
+
+운영 설정은 sibling `agenthub-backend/deploy/docker-compose.prod.yml`입니다. native 개발용
+`.env` 대신 [배포 가이드](../../agenthub-backend/deploy/README.md)의 서버 비공개 env 파일을
+명시적으로 전달합니다. 서비스 이름은 `agenttrace`, `agenttrace-worker`입니다.
+
+```bash
+# agenttrace/에서 sibling checkout의 공통 부모 AgentHub/로 이동
+cd ..
+# env 파일은 서버의 실제 비공개 절대 경로로 지정
+docker compose --project-name agenthub --project-directory "$PWD" \
+  --env-file /absolute/private/path/agenthub.env \
+  -f agenthub-backend/deploy/docker-compose.prod.yml \
+  logs --no-log-prefix agenttrace agenttrace-worker
+```
+
+자동 배포된 서버에서는 release 루트의 `docker-compose.prod.yml`과 release 밖의 비공개
+`.env` 경로를 사용합니다. `--project-directory`도 해당 release 루트로 지정합니다.
 
 ---
 
