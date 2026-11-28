@@ -42,6 +42,18 @@ disable dotenv loading, and do not run an application/LLM pipeline. The default
 `tests/` suite retains its credential, network and PostgreSQL guards. The explicit
 integration command overrides default socket addopts only for `integration_tests/`.
 
-The current startup schema initializer remains legacy behavior pending the shared
-backend migration ownership change. These tests currently initialize only the disposable
-test container, never an existing developer or production database.
+Backend Flyway owns the shared schema. `init_database` now validates it using only
+catalog SELECT queries: required runtime columns, vector extension and 1536 dimensions,
+JSONB analysis results, content-hash capacity, and the unique keys used by upserts.
+Missing migrations stop API/worker/pipeline startup with a diagnostic. No startup path
+creates tables, installs extensions or changes column widths. The legacy initializer is
+retained only in `integration_tests/legacy_schema.py` for the disposable container.
+A real integration test also validates the schema with a role whose transactions are read-only.
+
+The type baseline decreased from 311 to 291 without adding suppressions: precise
+configuration overloads, typed embedding options using Pydantic `SecretStr`, and a typed
+psycopg dictionary connection resolve 20 existing diagnostics. The remaining debt is
+primarily partial TypedDict states in tests, optional state access, and broad SQL/model
+protocols. Runtime state/interface redesign is outside this environment change.
+The embedding constructor follows the installed LangChain API's SecretStr key type:
+[OpenAIEmbeddings reference](https://reference.langchain.com/python/langchain-openai/OpenAIEmbeddings).

@@ -157,7 +157,7 @@ rtk uv run --locked python scripts/quality.py integration
 
 Docker가 필요하며 `pgvector/pgvector:0.8.1-pg16`을 Testcontainers 4.15.0으로 실행합니다.
 외부에서 전달한 `DATABASE_URL`과 `.env`를 읽지 않습니다. 매 실행의 임시 DB에서만
-기존 초기화 코드를 사용해 job claim, content index/chunk/vector, analysis/report 저장을 검증합니다.
+테스트 전용 legacy 초기화 코드를 사용해 job claim, content index/chunk/vector, analysis/report 저장을 검증합니다.
 LLM이나 Spring API는 호출하지 않습니다. 기본 `pytest`의 socket/DB 차단은 그대로 유지됩니다.
 직접 호출은 `rtk uv run --locked pytest -o addopts= integration_tests`입니다.
 
@@ -174,3 +174,13 @@ DB를 먼저 시작하고 `AGENTTRACE_DOCKER_DATABASE_URL`에 `agenthub-postgres
 이 값은 native 환경의 `DATABASE_URL` (`localhost`)과 구분합니다. Spring callback은
 `host.docker.internal:8080`이며 Linux용 host-gateway가 Compose에 설정되어 있습니다.
 Docker runtime은 Python 3.12.11/uv 0.13.9와 lockfile을 사용하며 시작 시 패키지를 갱신하지 않습니다.
+
+
+## 7. Shared schema ownership
+
+공유 DB의 schema 변경은 backend Flyway migration이 소유합니다. Python API, worker,
+분석 pipeline의 `init_database`는 catalog를 읽어 필요한 extension/column/type/unique key만
+검증하며 DDL을 실행하지 않습니다. 비어 있거나 구버전인 DB는 시작 시 오류가 발생하므로
+먼저 backend Flyway migration을 실행해야 합니다. 기존 DB를 자동 baseline하거나
+`ddl-auto=update`로 변경하지 않습니다. Legacy DDL은 `integration_tests/legacy_schema.py`의
+임시 Testcontainers DB에서만 사용됩니다.

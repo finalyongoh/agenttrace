@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from typing import Any, Protocol
+from typing import Any, NotRequired, Protocol, TypedDict
+
+from pydantic import SecretStr
 
 from agenttrace.config import Settings
 
@@ -22,6 +24,12 @@ class SqlConnection(Protocol):
     def execute(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]: ...
 
 
+class _OpenAIEmbeddingOptions(TypedDict):
+    model: str
+    api_key: SecretStr
+    base_url: NotRequired[str]
+
+
 class OpenAIEmbeddingProvider:
     def __init__(self, *, api_key: str, base_url: str | None = None) -> None:
         self.api_key = api_key
@@ -30,7 +38,7 @@ class OpenAIEmbeddingProvider:
     def embed(self, texts: list[str], *, model: str) -> list[list[float]]:
         if OpenAIEmbeddings is None:
             raise EmbeddingGenerationError("langchain-openai is required for OpenAI embeddings.")
-        kwargs = {"model": model, "api_key": self.api_key}
+        kwargs: _OpenAIEmbeddingOptions = {"model": model, "api_key": SecretStr(self.api_key)}
         if self.base_url:
             kwargs["base_url"] = self.base_url
         embeddings = OpenAIEmbeddings(**kwargs)

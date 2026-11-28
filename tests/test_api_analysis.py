@@ -23,6 +23,8 @@ def isolated_sql_connection(monkeypatch, offline_github):
             return []
 
     monkeypatch.setattr("agenttrace.services.database.PsycopgSqlConnection", SqlConnectionDouble)
+    # Schema validation has dedicated unit and PostgreSQL integration coverage.
+    monkeypatch.setattr("agenttrace.services.database.init_database", lambda database_url: None)
 
 
 def mock_fetch_repo_digest(full_name):

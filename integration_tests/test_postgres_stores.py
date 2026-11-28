@@ -5,12 +5,14 @@ from __future__ import annotations
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
+from psycopg.conninfo import make_conninfo
+
 from agenttrace.services.analysis_jobs import PostgresAnalysisJobStore
 from agenttrace.services.content_indices import (
     PostgresAnalysisPersistenceStore,
     PostgresContentIndexStore,
 )
-from agenttrace.services.database import PsycopgSqlConnection
+from agenttrace.services.database import PsycopgSqlConnection, init_database
 
 
 def seed_snapshot(database: PsycopgSqlConnection) -> tuple[str, str]:
@@ -121,3 +123,16 @@ def test_analysis_report_persists_and_reuses_completed_analysis(
     assert cached.is_cached and cached.analysis_id == analysis_id
     stored = store.get_report(repository_id=repository_id, analysis_id=analysis_id, lang="ko")
     assert stored is not None and stored["bodyMarkdown"] == "# Updated"
+
+
+def test_schema_validation_succeeds_for_read_only_role(
+    database: PsycopgSqlConnection, postgres_url: str
+) -> None:
+    database.execute("CREATE ROLE integration_reader LOGIN PASSWORD 'integration_reader'")
+    database.execute("ALTER ROLE integration_reader SET default_transaction_read_only = on")
+    try:
+        init_database(
+            make_conninfo(postgres_url, user="integration_reader", password="integration_reader")
+        )
+    finally:
+        database.execute("DROP ROLE integration_reader")

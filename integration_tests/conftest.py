@@ -10,6 +10,7 @@ from testcontainers.community.postgres import PostgresContainer
 
 from agenttrace import config as app_config
 from agenttrace.services.database import PsycopgSqlConnection, init_database
+from integration_tests.legacy_schema import initialize_legacy_test_schema
 
 _PATCH = pytest.StashKey[pytest.MonkeyPatch]()
 
@@ -47,6 +48,7 @@ def postgres_url() -> Iterator[str]:
         driver=None,
     ) as postgres:
         url = postgres.get_connection_url()
+        initialize_legacy_test_schema(url)
         init_database(url)
         yield url
 
