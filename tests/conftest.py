@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import os
 from collections.abc import Iterator
+from typing import Protocol, cast
 
 import psycopg
 import pytest
+from langsmith.utils import get_env_var
 
 from agenttrace import config as app_config
 from agenttrace.config import get_settings
@@ -13,11 +15,19 @@ _RUNTIME_PATCH = pytest.StashKey[pytest.MonkeyPatch]()
 _LOAD_DOTENV = app_config._load_dotenv
 
 
+class _ClearableCache(Protocol):
+    def cache_clear(self) -> None: ...
+
+
+def clear_langsmith_environment_cache() -> None:
+    cast(_ClearableCache, get_env_var).cache_clear()
+
+
 def pytest_configure(config: pytest.Config) -> None:
     patch = pytest.MonkeyPatch()
     config.stash[_RUNTIME_PATCH] = patch
     for name in tuple(os.environ):
-        if name.startswith(("AGENTTRACE_", "OPENAI_", "LANGSMITH_")) or name in {
+        if name.startswith(("AGENTTRACE_", "OPENAI_", "LANGSMITH_", "LANGCHAIN_")) or name in {
             "DATABASE_URL",
             "GITHUB_TOKEN",
             "AGENTS_CALLBACK_URL",
@@ -26,6 +36,7 @@ def pytest_configure(config: pytest.Config) -> None:
     patch.setenv("DATABASE_URL", "postgresql://unit_test@127.0.0.1:1/unit_test")
     patch.setenv("LANGSMITH_TRACING", "false")
     patch.setattr(app_config, "_load_dotenv", lambda path: {})
+    clear_langsmith_environment_cache()
     get_settings.cache_clear()
 
 
@@ -33,6 +44,7 @@ def pytest_unconfigure(config: pytest.Config) -> None:
     patch = config.stash.get(_RUNTIME_PATCH, None)
     if patch is not None:
         patch.undo()
+    clear_langsmith_environment_cache()
     get_settings.cache_clear()
 
 
@@ -70,7 +82,7 @@ def offline_github(monkeypatch):
 @pytest.fixture(autouse=True)
 def clear_settings_cache(monkeypatch) -> Iterator[None]:
     for name in tuple(os.environ):
-        if name.startswith(("AGENTTRACE_", "OPENAI_", "LANGSMITH_")) or name in {
+        if name.startswith(("AGENTTRACE_", "OPENAI_", "LANGSMITH_", "LANGCHAIN_")) or name in {
             "DATABASE_URL",
             "GITHUB_TOKEN",
             "AGENTS_CALLBACK_URL",
@@ -85,6 +97,8 @@ def clear_settings_cache(monkeypatch) -> Iterator[None]:
         monkeypatch.setenv(name, "")
     monkeypatch.setenv("DATABASE_URL", "postgresql://unit_test@127.0.0.1:1/unit_test")
     monkeypatch.setenv("LANGSMITH_TRACING", "false")
+    clear_langsmith_environment_cache()
     get_settings.cache_clear()
     yield
+    clear_langsmith_environment_cache()
     get_settings.cache_clear()
