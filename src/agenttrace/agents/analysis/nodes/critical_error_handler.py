@@ -5,8 +5,9 @@ from agenttrace.agents.analysis.state import AnalysisState
 
 def critical_error_handler(state: AnalysisState) -> AnalysisState:
     errors = state.get("quality_gate_result", {}).get("critical_errors") or []
-    if not errors and state.get("error_message"):
-        errors = [state["error_message"]]
+    error_message = state.get("error_message")
+    if not errors and error_message:
+        errors = [error_message]
     message = "; ".join(errors) if errors else "Analysis failed."
 
     import shutil

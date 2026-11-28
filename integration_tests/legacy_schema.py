@@ -1,6 +1,7 @@
 """Legacy DDL retained exclusively for the disposable Testcontainers fixture."""
 
 import logging
+from typing import LiteralString
 
 from agenttrace.services.database import PsycopgSqlConnection
 
@@ -71,7 +72,7 @@ def initialize_legacy_test_schema(database_url: str) -> None:
     )
 
     # Define all contract DDLs with fallback for analysis_jobs
-    contract_tables = [
+    contract_tables: list[tuple[str, LiteralString]] = [
         ("agenttrace_repository_analyses", PostgresRepositoryAnalysisSql.table_contract()),
         (
             "analysis_jobs",

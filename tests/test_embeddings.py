@@ -108,6 +108,7 @@ def test_build_openai_embedding_service_uses_agenttrace_settings(monkeypatch):
     assert service is not None
     assert service.model == "text-embedding-3-small"
     assert service.dimension == 1536
+    assert isinstance(service.provider, OpenAIEmbeddingProvider)
     assert service.provider.api_key == "agenttrace-key"
     assert service.provider.base_url == "https://api.openai.com/v1"
 

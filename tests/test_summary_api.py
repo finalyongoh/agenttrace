@@ -118,13 +118,15 @@ def test_repository_summary_from_github_url_ingests_repo_before_summarizing(monk
     def fake_summarize(summary_input, **kwargs):
         captured["summary_input"] = summary_input
         captured["model"] = kwargs["model"]
-        return RepositorySummary(
-            repository_id=summary_input.repository.repository_id,
-            full_name=summary_input.repository.full_name,
-            github_url=summary_input.repository.github_url,
-            one_line_summary="Weather Agent appears to provide weather automation tools.",
-            readme_summary="Weather Agent is presented as an MCP-style weather automation project.",
-            summary_status="completed",
+        return RepositorySummary.model_validate(
+            {
+                "repository_id": summary_input.repository.repository_id,
+                "full_name": summary_input.repository.full_name,
+                "github_url": summary_input.repository.github_url,
+                "one_line_summary": "Weather Agent appears to provide weather automation tools.",
+                "readme_summary": "Weather Agent is presented as an MCP-style weather automation project.",
+                "summary_status": "completed",
+            }
         )
 
     monkeypatch.setattr(
@@ -145,17 +147,19 @@ def test_repository_summary_from_github_url_ingests_repo_before_summarizing(monk
     assert response.status_code == 200
     assert captured["full_name"] == "acme/weather-agent"
     assert captured["model"] is not None
-    assert captured["summary_input"] == RepositorySummaryRequest(
-        repository={
-            "repository_id": "repo-1",
-            "full_name": "acme/weather-agent",
-            "github_url": "https://github.com/acme/weather-agent",
-            "description": "Weather automation helpers",
-            "topics": ["agent"],
-            "primary_language": "Python",
-        },
-        readme_text="# Weather Agent",
-        shallow_file_tree=["README.md", "examples/client.py"],
+    assert captured["summary_input"] == RepositorySummaryRequest.model_validate(
+        {
+            "repository": {
+                "repository_id": "repo-1",
+                "full_name": "acme/weather-agent",
+                "github_url": "https://github.com/acme/weather-agent",
+                "description": "Weather automation helpers",
+                "topics": ["agent"],
+                "primary_language": "Python",
+            },
+            "readme_text": "# Weather Agent",
+            "shallow_file_tree": ["README.md", "examples/client.py"],
+        }
     )
 
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -57,7 +58,7 @@ class SourceInventory:
         return cls(records)
 
     @classmethod
-    def from_state(cls, state: dict[str, Any]) -> "SourceInventory":
+    def from_state(cls, state: Mapping[str, Any]) -> "SourceInventory":
         inventory = cls.from_source_files(state.get("source_files") or [])
         if inventory.records:
             return inventory

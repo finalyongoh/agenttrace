@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from typing import Any
+from uuid import UUID
 
 import httpx
 from fastapi import APIRouter, BackgroundTasks, HTTPException, status
@@ -11,7 +12,7 @@ from pydantic import UUID4, BaseModel, ConfigDict, Field
 from agenttrace.agents.analysis.graph import build_graph
 from agenttrace.agents.analysis.schemas.input import AnalysisInputRequest
 from agenttrace.config import get_settings
-from agenttrace.services.analysis_jobs import InMemoryAnalysisJobStore
+from agenttrace.services.analysis_jobs import InMemoryAnalysisJobStore, PostgresAnalysisJobStore
 from agenttrace.services.repo_ingest import (
     _github_full_name,
     fetch_repo_digest,
@@ -23,7 +24,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/analysis", tags=["analysis"])
 repository_router = APIRouter(prefix="/api/v1/repositories", tags=["analysis"])
 active_analyses = set()
-analysis_job_store = InMemoryAnalysisJobStore()
+analysis_job_store: InMemoryAnalysisJobStore | PostgresAnalysisJobStore = InMemoryAnalysisJobStore()
 
 
 def init_api_stores(database_url: str) -> None:
@@ -376,7 +377,7 @@ async def run_pipeline_async(req: AnalysisRequest) -> None:
                 "snapshot_id": str(req.snapshot_id)
                 if req.snapshot_id
                 else str(input_req.snapshot.snapshot_id)
-                if input_req.snapshot.snapshot_id
+                if input_req.snapshot and input_req.snapshot.snapshot_id
                 else None,
                 "analysis_version": "analysis-v2",
                 "status": payload.get("status", "COMPLETED").lower(),
@@ -438,13 +439,16 @@ async def run_pipeline_async(req: AnalysisRequest) -> None:
 
 
 async def run_repository_pipeline_async(job_id: str, req: AnalysisRequest) -> None:
+    store = analysis_job_store
+    if not isinstance(store, InMemoryAnalysisJobStore):
+        return  # Durable PostgreSQL jobs are claimed and completed by the worker.
     try:
         await run_pipeline_async(req)
     except Exception as exc:
-        analysis_job_store.mark_failed(job_id, error_message=str(exc))
+        store.mark_failed(job_id, error_message=str(exc))
         raise
     else:
-        analysis_job_store.mark_completed(job_id, status="completed")
+        store.mark_completed(job_id, status="completed")
 
 
 @router.post("", status_code=status.HTTP_202_ACCEPTED)
@@ -477,15 +481,15 @@ async def trigger_repository_analysis(
     )
     if requested.is_cached or requested.job_id is None:
         return AnalysisTriggerResponse(
-            job_id=requested.job_id,
-            analysis_id=requested.analysis_id,
+            jobId=requested.job_id,
+            analysisId=requested.analysis_id,
             status=requested.status,
-            is_cached=requested.is_cached,
-            requested_at=requested.requested_at,
+            isCached=requested.is_cached,
+            requestedAt=requested.requested_at,
         ).model_dump(by_alias=True)
 
     analysis_request = AnalysisRequest(
-        analysis_id=requested.job_id,
+        analysis_id=UUID(requested.job_id),
         repository_id=repository_id,
         snapshot_id=request.snapshot_id,
         commit_sha=request.commit_sha,
@@ -496,15 +500,15 @@ async def trigger_repository_analysis(
             "provider": "gitingest",
         },
     )
-    if requested.should_start:
+    if requested.should_start and isinstance(analysis_job_store, InMemoryAnalysisJobStore):
         active_analyses.add(requested.job_id)
         background_tasks.add_task(run_repository_pipeline_async, requested.job_id, analysis_request)
     return AnalysisTriggerResponse(
-        job_id=requested.job_id,
-        analysis_id=requested.analysis_id,
+        jobId=requested.job_id,
+        analysisId=requested.analysis_id,
         status=requested.status,
-        is_cached=requested.is_cached,
-        requested_at=requested.requested_at,
+        isCached=requested.is_cached,
+        requestedAt=requested.requested_at,
     ).model_dump(by_alias=True)
 
 
@@ -530,11 +534,11 @@ async def get_repository_analysis_status(repository_id: UUID4, jobId: UUID4) -> 
     if not job:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Analysis job not found.")
     return AnalysisStatusResponse(
-        job_id=job["jobId"],
-        analysis_id=job["analysisId"],
+        jobId=job["jobId"],
+        analysisId=job["analysisId"],
         status=job["status"],
-        error_message=job["errorMessage"],
-        updated_at=job["updatedAt"],
+        errorMessage=job["errorMessage"],
+        updatedAt=job["updatedAt"],
     ).model_dump(by_alias=True)
 
 

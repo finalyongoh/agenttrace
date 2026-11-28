@@ -12,12 +12,13 @@ from agenttrace.agents.analysis.nodes.finalize_analysis import finalize_analysis
 from agenttrace.agents.analysis.nodes.legacy.content_preprocessor import content_preprocessor
 from agenttrace.agents.analysis.nodes.legacy.evidence_evaluator import evidence_evaluator
 from agenttrace.agents.analysis.nodes.legacy.harness_analyzer import harness_analyzer
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState
 from agenttrace.config import get_settings
 
 
 def test_collect_inputs_saves_to_disk_and_strips_content():
     run_id = f"test-run-{uuid4()}"
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": run_id,
         "analysis_request": {
             "analysis_id": "00000000-0000-0000-0000-000000000001",
@@ -37,7 +38,9 @@ def test_collect_inputs_saves_to_disk_and_strips_content():
         res = collect_inputs(state)
 
         # Verify run_id and local_repo_dir
+        assert "run_id" in res
         assert res["run_id"] == run_id
+        assert "local_repo_dir" in res
         local_repo_dir = Path(res["local_repo_dir"])
         assert local_repo_dir.exists()
 
@@ -46,8 +49,10 @@ def test_collect_inputs_saves_to_disk_and_strips_content():
         assert (local_repo_dir / "config.json").read_text(encoding="utf-8") == '{"debug": true}'
 
         # Verify state content is stripped
+        assert "source_files" in res
         for sf in res["source_files"]:
             assert sf["content"] == ""
+        assert "selected_files" in res
         for sf in res["selected_files"]:
             assert sf["content"] == ""
 
@@ -67,7 +72,7 @@ def test_content_preprocessor_reads_from_disk_and_strips_chunks():
     import hashlib
 
     expected_hash = "sha256:" + hashlib.sha256(file_content.encode("utf-8")).hexdigest()
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": run_id,
         "local_repo_dir": str(local_repo_dir),
         "source_files": [{"path": "src/test.py", "content": "", "content_hash": expected_hash}],
@@ -77,11 +82,13 @@ def test_content_preprocessor_reads_from_disk_and_strips_chunks():
         res = content_preprocessor(state)
 
         # Verify chunks are created
+        assert "content_chunks" in res
         assert len(res["content_chunks"]) > 0
         for chunk in res["content_chunks"]:
             assert chunk["content"] == ""
 
         # Verify chunk_index content is also stripped
+        assert "chunk_index" in res
         idx = res["chunk_index"]
         for c in idx["chunks_by_id"].values():
             assert c["content"] == ""
@@ -105,7 +112,7 @@ def test_evidence_evaluator_reads_and_slices_utf8_correctly(tmp_path, monkeypatc
     (local_repo_dir / "src/lang.py").parent.mkdir(parents=True, exist_ok=True)
     (local_repo_dir / "src/lang.py").write_text(content_str, encoding="utf-8")
 
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": run_id,
         "local_repo_dir": str(local_repo_dir),
         "current_task_id": "task-1",
@@ -151,6 +158,7 @@ def test_evidence_evaluator_reads_and_slices_utf8_correctly(tmp_path, monkeypatc
         res = evidence_evaluator(state)
 
         # Verify evidence signals contain the correct text excerpt
+        assert "task_part_results" in res
         signals = res["task_part_results"][0]["evidence_signals"]
         assert len(signals) > 0
         # The sliced content must contain exactly "한글" (the UTF-8 byte slice)
@@ -167,7 +175,7 @@ def test_path_traversal_prevention():
     try:
         # Writing should raise ValueError or handle traversal safely (ignoring or raising)
         # Let's test with collect_inputs
-        state_collect = {
+        state_collect: LegacyAnalysisState = {
             "run_id": run_id,
             "analysis_request": {
                 "analysis_id": "00000000-0000-0000-0000-000000000001",
@@ -197,7 +205,7 @@ def test_harness_analyzer_reads_from_disk():
         "class AgentExecutor:\n    def run_step(self): pass", encoding="utf-8"
     )
 
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": run_id,
         "local_repo_dir": str(local_repo_dir),
         "file_tree": [{"path": "src/loop.py"}],
@@ -208,6 +216,7 @@ def test_harness_analyzer_reads_from_disk():
     try:
         res = harness_analyzer(state)
         # If it correctly read from disk, it should identify the capability
+        assert "harness_capabilities" in res
         assert res["harness_capabilities"]["agent_loop"]["present"] is True
     finally:
         shutil.rmtree(local_repo_dir, ignore_errors=True)
@@ -218,7 +227,7 @@ def test_cleanup_in_finalize_and_critical_handler():
     local_repo_dir = Path("tmp/agenttrace") / run_id
     local_repo_dir.mkdir(parents=True, exist_ok=True)
 
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": run_id,
         "local_repo_dir": str(local_repo_dir),
         "synthesis": {"analysis_status": "completed"},

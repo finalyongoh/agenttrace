@@ -6,8 +6,8 @@ from typing import Literal
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState as AnalysisState
 from agenttrace.agents.analysis.schemas.result import ClaimVerdict, EvidenceSignal
-from agenttrace.agents.analysis.state import AnalysisState
 from agenttrace.config import get_settings
 from agenttrace.logging_config import get_logger
 from agenttrace.models import build_openai_analysis_model

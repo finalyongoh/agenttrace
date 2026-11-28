@@ -136,7 +136,7 @@ def risk_and_followup_planner(state: AnalysisState) -> AnalysisState:
             }
         )
 
-    target_paths = [ref.get("path") for ref in evidence_refs if ref.get("path")]
+    target_paths = [ref["path"] for ref in evidence_refs if ref.get("path")]
     followup_actions: list[dict] = []
 
     if target_paths:

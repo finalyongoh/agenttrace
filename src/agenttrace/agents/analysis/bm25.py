@@ -28,7 +28,7 @@ class ChunkBM25Index:
             return []
         scores = self._bm25.get_scores(tokens)
         ranked = sorted(zip(self._chunk_ids, scores), key=lambda x: -x[1])
-        return ranked[:top_k]
+        return [(chunk_id, float(score)) for chunk_id, score in ranked[:top_k]]
 
     def get_scores_dict(self, query: str) -> dict[str, float]:
         """chunk_id → BM25 score 딕셔너리."""

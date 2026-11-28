@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Callable, Literal, Protocol
+from typing import Any, Callable, Literal, LiteralString, Protocol
 
 AnalysisJobStatus = Literal[
     "queued", "running", "completed", "completed_with_limitations", "failed"
@@ -22,7 +22,9 @@ COMMON_ANALYSIS_AREAS: tuple[tuple[str, str], ...] = (
 
 
 class SqlConnection(Protocol):
-    def execute(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]: ...
+    def execute(
+        self, sql: LiteralString, params: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]: ...
 
 
 @dataclass(frozen=True)
@@ -146,7 +148,7 @@ class InMemoryAnalysisJobStore:
 
 class PostgresAnalysisJobSql:
     @staticmethod
-    def request_analysis() -> dict[str, str]:
+    def request_analysis() -> dict[str, LiteralString]:
         return {
             "find_completed": """
                 SELECT analysis_id, status
@@ -190,7 +192,7 @@ class PostgresAnalysisJobSql:
         }
 
     @staticmethod
-    def claim_next_job() -> str:
+    def claim_next_job() -> LiteralString:
         return """
             WITH next_job AS (
                 SELECT job_id
@@ -211,7 +213,7 @@ class PostgresAnalysisJobSql:
         """.strip()
 
     @staticmethod
-    def refresh_heartbeat() -> str:
+    def refresh_heartbeat() -> LiteralString:
         return """
             UPDATE analysis_jobs
             SET heartbeat_at = now(),
@@ -222,7 +224,7 @@ class PostgresAnalysisJobSql:
         """.strip()
 
     @staticmethod
-    def complete_job() -> str:
+    def complete_job() -> LiteralString:
         return """
             UPDATE analysis_jobs
             SET status = %(status)s,
@@ -234,7 +236,7 @@ class PostgresAnalysisJobSql:
         """.strip()
 
     @staticmethod
-    def fail_job() -> str:
+    def fail_job() -> LiteralString:
         return """
             UPDATE analysis_jobs
             SET status = 'FAILED',
@@ -245,7 +247,7 @@ class PostgresAnalysisJobSql:
         """.strip()
 
     @staticmethod
-    def fail_stale_running_jobs() -> str:
+    def fail_stale_running_jobs() -> LiteralString:
         return """
             UPDATE analysis_jobs
             SET status = 'FAILED',

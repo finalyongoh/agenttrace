@@ -4,7 +4,7 @@ import math
 import posixpath
 import re
 from collections import Counter, defaultdict
-from typing import Any
+from typing import Any, TypedDict
 
 from agenttrace.agents.analysis.symbol_extractor import extract_symbols_tree_sitter
 
@@ -25,7 +25,15 @@ IMPORT_RE = re.compile(
 )
 
 
-def extract_symbols(path: str, content: str) -> dict[str, list[str]]:
+class ExtractedSymbols(TypedDict):
+    definitions: list[str]
+    references: list[str]
+    references_raw: list[str]
+    imports: list[str]
+    symbol_tags: list[dict[str, Any]]
+
+
+def extract_symbols(path: str, content: str) -> ExtractedSymbols:
     tags = extract_symbols_tree_sitter(path, content)
     definitions = sorted({t.symbol_name for t in tags if t.tag_kind == "definition"})
     ref_tags = [t for t in tags if t.tag_kind == "reference"]

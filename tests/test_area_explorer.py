@@ -7,6 +7,7 @@ from agenttrace.agents.analysis.nodes.area_explorer import (
     _sanitize_ref,
     area_explorer,
 )
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState
 from agenttrace.agents.analysis.schemas.result import (
     COMMON_ANALYSIS_AREAS,
     AreaExplorationResult,
@@ -34,21 +35,25 @@ def disable_openai_api_key(monkeypatch):
 
 
 def test_area_explorer_returns_mock_without_api_key():
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "test-run",
         "readme": "# Test\nA test repo.",
         "file_tree": [{"path": "src/main.py"}],
     }
     result = area_explorer(state)
 
+    assert "area_findings" in result
     assert len(result["area_findings"]) == 8
+    assert "agent_type" in result
     assert result["agent_type"] == "Unknown"
+    assert "evidence_refs" in result
     assert result["evidence_refs"] == []
+    assert "synthesis" in result
     assert result["synthesis"]["analysis_status"] == "completed_with_limitations"
 
 
 def test_mock_result_covers_all_8_areas():
-    state = {"readme": "# Test"}
+    state: LegacyAnalysisState = {"readme": "# Test"}
     result = _build_mock_result(state)
 
     area_ids = {af["area_id"] for af in result["area_findings"]}
@@ -67,7 +72,7 @@ def test_mock_result_uses_repo_map_and_source_files_as_evidence(tmp_path):
         '{"dependencies":{"@modelcontextprotocol/sdk":"latest"}}\n',
         encoding="utf-8",
     )
-    state = {
+    state: LegacyAnalysisState = {
         "local_repo_dir": str(repo),
         "metadata": {"primary_language": "TypeScript", "topics": ["mcp", "docs"]},
         "repo_map": {
@@ -92,10 +97,12 @@ def test_mock_result_uses_repo_map_and_source_files_as_evidence(tmp_path):
 
     result = _build_mock_result(state)
 
+    assert "evidence_refs" in result
     assert result["evidence_refs"]
     assert result["evidence_refs"][0]["path"] == "src/server.ts"
     assert result["evidence_refs"][0]["source_type"] == "code"
     assert result["evidence_refs"][0]["content_hash"].startswith("sha256:")
+    assert "agent_type" in result
     assert result["agent_type"] == "MCP"
     assert any(
         af["status"] in {"confirmed", "partially_confirmed"} and af["findings"][0]["evidence_refs"]
@@ -111,7 +118,7 @@ def test_mock_result_prioritizes_implementation_over_tests(tmp_path):
         "import { serve } from '../server'; test('serve', () => serve());\n",
         encoding="utf-8",
     )
-    state = {
+    state: LegacyAnalysisState = {
         "local_repo_dir": str(repo),
         "repo_map": {
             "files": {
@@ -150,7 +157,7 @@ def test_mock_result_prioritizes_core_server_over_cli_command_for_context_repos(
         "export function createMcpServer() { return { tool: 'resolve-library-id' }; }\n",
         encoding="utf-8",
     )
-    state = {
+    state: LegacyAnalysisState = {
         "local_repo_dir": str(repo),
         "repo_map": {
             "files": {
@@ -187,7 +194,7 @@ def test_mock_result_never_marks_fallback_areas_confirmed(tmp_path):
     repo = tmp_path / "repo"
     (repo / "src").mkdir(parents=True)
     (repo / "src" / "server.ts").write_text("export function serve() {}\n", encoding="utf-8")
-    state = {
+    state: LegacyAnalysisState = {
         "local_repo_dir": str(repo),
         "repo_map": {
             "files": {
@@ -272,7 +279,7 @@ def test_area_explorer_with_mock_agent(monkeypatch):
 
     monkeypatch.setattr(langchain.agents, "create_agent", mock_agent_builder)
 
-    state = {
+    state: LegacyAnalysisState = {
         "run_id": "test-run",
         "readme": "# Test Repo\nA test repo.",
         "file_tree": [{"path": "src/main.py"}],
@@ -282,11 +289,16 @@ def test_area_explorer_with_mock_agent(monkeypatch):
 
     result = area_explorer(state)
 
+    assert "area_findings" in result
     assert len(result["area_findings"]) == 8
+    assert "agent_type" in result
     assert result["agent_type"] == "ToolUse"
+    assert "evidence_refs" in result
     assert len(result["evidence_refs"]) == 2
     assert result["evidence_refs"][0]["id"] == "ref-1"
+    assert "evidence_signals" in result
     assert len(result["evidence_signals"]) == 2
+    assert "synthesis" in result
     assert result["synthesis"]["analysis_status"] == "completed"
 
 
@@ -302,20 +314,22 @@ def test_area_explorer_hydrates_agent_evidence_from_source_file(monkeypatch, tmp
     )
 
     mock_area_findings = [
-        AreaFinding(
-            area_id=aid,
-            area_name=aname,
-            status="confirmed",
-            summary=f"{aname} 요약",
-            findings=[
-                {
-                    "content": "소스 파일에서 agent 생성 흐름을 확인했다.",
-                    "type": "fact",
-                    "evidence_refs": ["ref-1"],
-                }
-            ],
-            limitations=[],
-            unresolved_questions=[],
+        AreaFinding.model_validate(
+            {
+                "area_id": aid,
+                "area_name": aname,
+                "status": "confirmed",
+                "summary": f"{aname} 요약",
+                "findings": [
+                    {
+                        "content": "소스 파일에서 agent 생성 흐름을 확인했다.",
+                        "type": "fact",
+                        "evidence_refs": ["ref-1"],
+                    }
+                ],
+                "limitations": [],
+                "unresolved_questions": [],
+            }
         )
         for aid, aname in COMMON_ANALYSIS_AREAS
     ]
@@ -360,11 +374,14 @@ def test_area_explorer_hydrates_agent_evidence_from_source_file(monkeypatch, tmp
         }
     )
 
+    assert "evidence_refs" in result
     ref = result["evidence_refs"][0]
     assert ref["content_excerpt"] == "def create_agent():\n    return {'tool': 'search'}"
     assert ref["line_start"] == 1
     assert ref["line_end"] == 2
     assert ref["content_hash"].startswith("sha256:")
+    assert "content_excerpt" in ref
+    assert "evidence_signals" in result
     assert result["evidence_signals"][0]["content_excerpt"] == ref["content_excerpt"]
 
 
@@ -407,6 +424,8 @@ def test_area_explorer_can_skip_agent_and_use_fallback(monkeypatch, tmp_path):
         }
     )
 
+    assert "evidence_refs" in result
     assert result["evidence_refs"]
+    assert "agent_type" in result
     assert result["agent_type"] == "MCP"
     assert called["create_agent"] is False

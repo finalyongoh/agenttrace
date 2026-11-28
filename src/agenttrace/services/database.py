@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, LiteralString
 
 import psycopg
 from psycopg.rows import dict_row
@@ -13,7 +13,9 @@ class PsycopgSqlConnection:
     def __init__(self, database_url: str) -> None:
         self._database_url = database_url
 
-    def execute(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    def execute(
+        self, sql: LiteralString, params: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]:
         with psycopg.Connection[dict[str, Any]].connect(
             self._database_url, row_factory=dict_row
         ) as conn:
@@ -189,7 +191,7 @@ def init_database(database_url: str) -> None:
         raise RuntimeError(
             "AgentTrace database schema is incompatible: "
             + "; ".join(problems)
-            + ". Run the backend Flyway migrations before starting AgentTrace; "
+            + ". Start the backend with ./gradlew bootRun to apply Flyway migrations before AgentTrace; "
             "startup never creates or alters shared tables."
         )
     logger.info("Validated the migrated AgentTrace database schema.")

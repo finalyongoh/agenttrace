@@ -1,19 +1,22 @@
 import json
 from pathlib import Path
+from typing import cast
 
 from agenttrace.agents.analysis.graph import build_graph
 from agenttrace.agents.analysis.nodes.legacy.harness_analyzer import harness_analyzer
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "data" / "fixtures"
 
 
-def _load_fixture(name: str) -> dict:
+def _load_fixture(name: str) -> LegacyAnalysisState:
     with (FIXTURE_DIR / name).open() as fixture:
-        return json.load(fixture)
+        # Fixtures exercise the legacy node boundary with serialized partial states.
+        return cast(LegacyAnalysisState, json.load(fixture))
 
 
 def test_harness_analyzer_detects_high_relevance_from_static_structure():
-    state = {
+    state: LegacyAnalysisState = {
         "readme": "This repository provides a coding agent harness with tools, sandbox, permissions, and memory.",
         "file_tree": [
             {"path": "src/agent_loop.py", "type": "file"},
@@ -42,7 +45,9 @@ def test_harness_analyzer_detects_high_relevance_from_static_structure():
 
     result = harness_analyzer(state)
 
+    assert "harness_relevance" in result
     assert result["harness_relevance"]["level"] == "high"
+    assert "harness_capabilities" in result
     assert result["harness_capabilities"]["agent_loop"]["present"] is True
     assert result["harness_capabilities"]["tool_system"]["present"] is True
     assert result["harness_capabilities"]["sandbox_or_workspace"]["present"] is True
@@ -51,7 +56,7 @@ def test_harness_analyzer_detects_high_relevance_from_static_structure():
 
 
 def test_harness_analyzer_keeps_readme_only_claim_low_confidence():
-    state = {
+    state: LegacyAnalysisState = {
         "readme": "This is a powerful AI agent platform for autonomous work.",
         "file_tree": [
             {"path": "README.md", "type": "file"},
@@ -63,15 +68,19 @@ def test_harness_analyzer_keeps_readme_only_claim_low_confidence():
 
     result = harness_analyzer(state)
 
+    assert "harness_relevance" in result
     assert result["harness_relevance"]["level"] in {"low", "none"}
     assert result["harness_relevance"]["confidence"] in {"low", "medium"}
+    assert "harness_capabilities" in result
     assert result["harness_capabilities"]["agent_loop"]["present"] is False
+    assert "negative_evidence" in result
     assert result["negative_evidence"]
+    assert "followup_questions" in result
     assert result["followup_questions"]
 
 
 def test_harness_analyzer_detects_medium_skill_or_tool_surface():
-    state = {
+    state: LegacyAnalysisState = {
         "readme": "This repository ships an MCP server and reusable agent skills.",
         "file_tree": [
             {"path": "server.py", "type": "file"},
@@ -85,7 +94,9 @@ def test_harness_analyzer_detects_medium_skill_or_tool_surface():
 
     result = harness_analyzer(state)
 
+    assert "harness_relevance" in result
     assert result["harness_relevance"]["level"] == "medium"
+    assert "harness_capabilities" in result
     assert result["harness_capabilities"]["tool_system"]["present"] is True
     assert result["harness_capabilities"]["skill_system"]["present"] is True
     assert result["harness_capabilities"]["agent_loop"]["present"] is False
@@ -99,7 +110,7 @@ def test_analysis_graph_persists_harness_fields(offline_github):
             "repository_id": "repo-1",
             "full_name": "acme/harness",
             "github_url": "https://github.com/acme/harness",
-            "trigger": "MANUAL",
+            "trigger": "ADMIN_REANALYSIS",
             "repository_snapshot": {
                 "repository_id": "repo-1",
                 "full_name": "acme/harness",
@@ -128,7 +139,7 @@ def test_analysis_graph_uses_snapshot_selected_files_for_source_evidence():
             "repository_id": "repo-selected-files",
             "full_name": "acme/source-snippets",
             "github_url": "https://github.com/acme/source-snippets",
-            "trigger": "MANUAL",
+            "trigger": "ADMIN_REANALYSIS",
             "repository_snapshot": {
                 "repository_id": "repo-selected-files",
                 "full_name": "acme/source-snippets",
@@ -156,7 +167,7 @@ def test_analysis_graph_uses_snapshot_selected_files_for_source_evidence():
 
 
 def test_harness_analyzer_does_not_mark_generic_path_only_layout_high():
-    state = {
+    state: LegacyAnalysisState = {
         "readme": "Generic automation utilities.",
         "file_tree": [
             {"path": "workflow/graph.py", "type": "file"},
@@ -170,6 +181,7 @@ def test_harness_analyzer_does_not_mark_generic_path_only_layout_high():
 
     result = harness_analyzer(state)
 
+    assert "harness_relevance" in result
     assert result["harness_relevance"]["level"] != "high"
 
 
@@ -188,6 +200,7 @@ def test_harness_analyzer_does_not_mark_generic_path_only_layout_high_even_with_
         }
     )
 
+    assert "harness_relevance" in result
     assert result["harness_relevance"]["level"] != "high"
 
 
@@ -206,13 +219,16 @@ def test_harness_analyzer_does_not_mark_generic_config_path_only_layout_high():
         }
     )
 
+    assert "harness_relevance" in result
     assert result["harness_relevance"]["level"] != "high"
 
 
 def test_high_harness_fixture_expected_output():
     result = harness_analyzer(_load_fixture("high_harness_repo.json"))
 
+    assert "harness_relevance" in result
     assert result["harness_relevance"]["level"] == "high"
+    assert "harness_capabilities" in result
     assert result["harness_capabilities"]["agent_loop"]["present"] is True
     assert result["harness_capabilities"]["tool_system"]["present"] is True
     assert result["harness_capabilities"]["permission_control"]["present"] is True
@@ -222,7 +238,9 @@ def test_high_harness_fixture_expected_output():
 def test_medium_skill_or_mcp_fixture_expected_output():
     result = harness_analyzer(_load_fixture("medium_skill_or_mcp_repo.json"))
 
+    assert "harness_relevance" in result
     assert result["harness_relevance"]["level"] == "medium"
+    assert "harness_capabilities" in result
     assert result["harness_capabilities"]["tool_system"]["present"] is True
     assert result["harness_capabilities"]["skill_system"]["present"] is True
     assert result["harness_capabilities"]["agent_loop"]["present"] is False
@@ -231,7 +249,10 @@ def test_medium_skill_or_mcp_fixture_expected_output():
 def test_low_readme_only_fixture_expected_output():
     result = harness_analyzer(_load_fixture("low_readme_only_agent_repo.json"))
 
+    assert "harness_relevance" in result
     assert result["harness_relevance"]["level"] in {"low", "none"}
+    assert "harness_capabilities" in result
     assert result["harness_capabilities"]["agent_loop"]["present"] is False
     assert result["harness_capabilities"]["tool_system"]["present"] is False
+    assert "negative_evidence" in result
     assert result["negative_evidence"]

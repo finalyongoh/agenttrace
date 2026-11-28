@@ -51,10 +51,9 @@ Python 확장과 Ruff를 설치하고 `.venv`를 인터프리터로 선택한 �
 Ruff를 사용합니다. 저장 시 `editor.formatOnSave`와
 `source.organizeImports.ruff: explicit`을 사용하면 같은 규칙이 적용됩니다.
 
-기존 코드의 타입 진단은 `.basedpyright/baseline.json`에 기록되어 있습니다.
-타입 검사는 이 목록에 없는 새 오류를 거부합니다. `--writebaseline`은 일반 작업에
-사용하지 않습니다. 기존 오류를 해결했다면 `uv run --locked basedpyright`로 제거된
-진단만 갱신하고 변경을 검토합니다. CI와 공통 검사 명령은 baseline을 잠가 검사합니다.
+타입 검사는 source, tests, scripts와 integration tests를 모두 검사합니다.
+기존 311건의 진단은 해결되었으며 새 baseline이나 ignore로 오류를 숨기지 않습니다.
+CI와 공통 검사 명령은 같은 standard type-checking 규칙을 사용합니다.
 
 테스트는 실행 중인 DB나 API 키 없이 동작합니다. `pytest-socket`으로 외부 네트워크를
 차단하고, PostgreSQL 연결은 테스트에서 명시적으로 대체해야 합니다. 실제 `.env`는
@@ -184,3 +183,11 @@ Docker runtime은 Python 3.12.11/uv 0.13.9와 lockfile을 사용하며 시작 �
 먼저 backend Flyway migration을 실행해야 합니다. 기존 DB를 자동 baseline하거나
 `ddl-auto=update`로 변경하지 않습니다. Legacy DDL은 `integration_tests/legacy_schema.py`의
 임시 Testcontainers DB에서만 사용됩니다.
+
+
+새 DB migration은 backend에서 `./gradlew bootRun`을 실행하면 Flyway가 자동 적용합니다.
+기존 DB는 검증된 schema에 한해 backend `./gradlew schemaAdopt`로 이력을 채택한 뒤
+`bootRun`으로 시작합니다. 채택 명령은 `SCHEMA_ADOPT_JDBC_URL`,
+`SCHEMA_ADOPT_USERNAME`, `SCHEMA_ADOPT_PASSWORD`를 환경변수로 받습니다.
+root 개발 kit에서는 `python3 agenthub-backend/dev/manage.py migrate --adopt-existing`를
+사용합니다. DB를 초기화하거나 자동으로 기존 이력을 덮어쓰지 않습니다.

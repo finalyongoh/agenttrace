@@ -40,6 +40,7 @@ def test_job_store_reuses_completed_analysis_for_same_snapshot_and_version():
     )
     analysis_id = str(uuid.uuid4())
 
+    assert requested.job_id is not None
     store.mark_completed(requested.job_id, analysis_id=analysis_id, status="completed")
     cached = store.request_analysis(
         repository_id=repository_id,
@@ -63,9 +64,11 @@ def test_job_store_status_and_report_use_camel_case_contract_data():
         analysis_version="analysis-v2",
     )
 
+    assert requested.job_id is not None
     status = store.get_status(repository_id=repository_id, job_id=requested.job_id)
     report = store.get_report(repository_id=repository_id, analysis_id=requested.job_id, lang="ko")
 
+    assert status is not None and report is not None
     assert status["jobId"] == requested.job_id
     assert status["analysisId"] is None
     assert status["status"] == "queued"
@@ -135,6 +138,7 @@ def test_postgres_store_complete_and_fail_execute_job_status_sql():
     completed = store.complete_job(job_id="job-1", analysis_id="analysis-1")
     failed = store.fail_job(job_id="job-2", error_message="boom")
 
+    assert completed is not None and failed is not None
     assert completed["analysis_id"] == "analysis-1"
     assert failed["status"] == "FAILED"
     assert "SET status = %(status)s" in conn.calls[0][0]

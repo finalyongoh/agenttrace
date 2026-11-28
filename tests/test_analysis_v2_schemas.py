@@ -134,6 +134,7 @@ def test_analysis_input_accepts_backend_payload_without_source_files():
 
 def test_source_file_hash_is_computed_when_missing():
     src = SourceFile(path="src/server.py", content="print('hi')")
+    assert src.content_hash is not None
     assert src.content_hash.startswith("sha256:")
 
 
@@ -153,10 +154,13 @@ def test_source_file_rejects_hash_that_does_not_match_content():
 
 def test_source_file_normalizes_supplied_hash_to_lowercase():
     src = SourceFile(path="src/server.py", content="print('hi')")
+    assert src.content_hash is not None
     supplied = "sha256:" + src.content_hash.removeprefix("sha256:").upper()
 
     validated = SourceFile(path="src/server.py", content="print('hi')", content_hash=supplied)
 
+    assert validated.content_hash is not None
+    assert src.content_hash is not None
     assert validated.content_hash == src.content_hash
 
 
@@ -165,6 +169,7 @@ def test_source_file_accepts_empty_content_with_valid_hash():
     h = "sha256:" + "a" * 64
     sf = SourceFile(path="src/server.py", content="", content_hash=h)
     assert sf.content == ""
+    assert sf.content_hash is not None
     assert sf.content_hash == h
 
 

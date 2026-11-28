@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Protocol
 
-from agenttrace.agents.analysis.state import AnalysisState
+from agenttrace.agents.analysis.nodes.legacy.state import LegacyAnalysisState as AnalysisState
 
 
 class ChunkEmbeddingStore(Protocol):

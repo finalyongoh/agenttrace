@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, NotRequired, Protocol, TypedDict
+from typing import Any, LiteralString, NotRequired, Protocol, TypedDict
 
 from pydantic import SecretStr
 
@@ -21,7 +21,9 @@ class EmbeddingProvider(Protocol):
 
 
 class SqlConnection(Protocol):
-    def execute(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]: ...
+    def execute(
+        self, sql: LiteralString, params: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]: ...
 
 
 class _OpenAIEmbeddingOptions(TypedDict):
@@ -122,7 +124,7 @@ def build_openai_embedding_service(
 
 class PostgresChunkEmbeddingSql:
     @staticmethod
-    def update_embeddings() -> str:
+    def update_embeddings() -> LiteralString:
         return """
             UPDATE source_chunks
             SET embedding = data.embedding::vector
@@ -133,7 +135,7 @@ class PostgresChunkEmbeddingSql:
         """.strip()
 
     @staticmethod
-    def search_similar() -> str:
+    def search_similar() -> LiteralString:
         return """
             SELECT chunk_id, 1 - (embedding <=> %(query)s::vector) AS similarity
             FROM source_chunks

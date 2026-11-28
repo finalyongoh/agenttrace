@@ -97,7 +97,7 @@ class NodeTimer:
         self._log.info("시작", node=self._node)
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+    def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
         elapsed_ms = int((time.perf_counter() - self._start) * 1000)
         if exc_type:
             self._log.error("오류", node=self._node, duration_ms=elapsed_ms, error=str(exc_val))

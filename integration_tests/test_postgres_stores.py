@@ -110,11 +110,9 @@ def test_analysis_report_persists_and_reuses_completed_analysis(
         model_name=None,
         prompt_version=None,
     )
-    report = dict(
-        analysis_id=analysis_id, lang="ko", title="Integration", body_markdown="# Original"
-    )
+    report = dict(analysis_id=analysis_id, lang="ko", title="Integration", body_markdown="# 원본")
     persistence.persist_analysis(analysis=analysis, report=report)
-    report["body_markdown"] = "# Updated"
+    report["body_markdown"] = "# Updated 결과"
     persistence.persist_analysis(analysis=analysis, report=report)
     store = PostgresAnalysisJobStore(database)
     cached = store.request_analysis(
@@ -122,7 +120,7 @@ def test_analysis_report_persists_and_reuses_completed_analysis(
     )
     assert cached.is_cached and cached.analysis_id == analysis_id
     stored = store.get_report(repository_id=repository_id, analysis_id=analysis_id, lang="ko")
-    assert stored is not None and stored["bodyMarkdown"] == "# Updated"
+    assert stored is not None and stored["bodyMarkdown"] == "# Updated 결과"
 
 
 def test_schema_validation_succeeds_for_read_only_role(
@@ -136,3 +134,35 @@ def test_schema_validation_succeeds_for_read_only_role(
         )
     finally:
         database.execute("DROP ROLE integration_reader")
+
+
+def test_postgres_api_trigger_leaves_single_job_for_worker(
+    database: PsycopgSqlConnection, monkeypatch
+) -> None:
+    from fastapi import BackgroundTasks
+    from fastapi.testclient import TestClient
+
+    from agenttrace.app.main import create_app
+
+    repository_id, snapshot_id = seed_snapshot(database)
+    monkeypatch.setattr(
+        "agenttrace.api.analysis.analysis_job_store", PostgresAnalysisJobStore(database)
+    )
+    scheduled = []
+    monkeypatch.setattr(
+        BackgroundTasks, "add_task", lambda self, *args, **kwargs: scheduled.append(args)
+    )
+    client = TestClient(create_app())
+    payload = {
+        "snapshotId": snapshot_id,
+        "commitSha": "0123456789abcdef",
+        "githubUrl": "https://github.com/test/repo",
+    }
+    first = client.post(f"/api/v1/repositories/{repository_id}/analysis", json=payload)
+    duplicate = client.post(f"/api/v1/repositories/{repository_id}/analysis", json=payload)
+    assert first.status_code == duplicate.status_code == 202
+    assert first.json()["jobId"] == duplicate.json()["jobId"]
+    assert first.json()["status"] == "queued"
+    assert set(first.json()) == {"jobId", "analysisId", "status", "isCached", "requestedAt"}
+    assert database.execute("SELECT status FROM analysis_jobs") == [{"status": "QUEUED"}]
+    assert scheduled == []

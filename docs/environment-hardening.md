@@ -50,10 +50,24 @@ creates tables, installs extensions or changes column widths. The legacy initial
 retained only in `integration_tests/legacy_schema.py` for the disposable container.
 A real integration test also validates the schema with a role whose transactions are read-only.
 
-The type baseline decreased from 311 to 291 without adding suppressions: precise
-configuration overloads, typed embedding options using Pydantic `SecretStr`, and a typed
-psycopg dictionary connection resolve 20 existing diagnostics. The remaining debt is
-primarily partial TypedDict states in tests, optional state access, and broad SQL/model
-protocols. Runtime state/interface redesign is outside this environment change.
-The embedding constructor follows the installed LangChain API's SecretStr key type:
+The original 311 type diagnostics have been resolved without weakening the check mode.
+Retired nodes now use a separate `LegacyAnalysisState` type so the active LangGraph
+schema and channels stay unchanged. Test fixtures use contextual state annotations,
+assert output-key presence, and parse serialized Pydantic payloads with `model_validate`.
+Configuration overloads, typed embedding options with Pydantic `SecretStr`, and the
+psycopg dictionary-row connection describe the existing runtime contracts accurately.
+SQL builders and adapters now retain the `LiteralString` trust contract end to end,
+following the [psycopg query API](https://www.psycopg.org/psycopg3/docs/api/cursors.html#psycopg.Cursor.execute).
+The [LangGraph graph-state API](https://docs.langchain.com/oss/python/langgraph/graph-api)
+was checked against the installed builder to keep the active state channels unchanged.
 [OpenAIEmbeddings reference](https://reference.langchain.com/python/langchain-openai/OpenAIEmbeddings).
+
+The cleanup also found a duplicate execution path: repository API requests both queued
+a PostgreSQL job and scheduled an in-process graph. PostgreSQL jobs are now executed
+only by the durable worker; the in-memory API fallback retains its background execution.
+A real PostgreSQL regression checks repeated requests leave one queued job and schedule
+no API pipeline while preserving the response fields.
+
+Fresh DBs are migrated automatically when the backend starts with `./gradlew bootRun`.
+Existing schemas require verified `./gradlew schemaAdopt` before backend startup; the
+root development kit exposes `python3 agenthub-backend/dev/manage.py migrate --adopt-existing`.

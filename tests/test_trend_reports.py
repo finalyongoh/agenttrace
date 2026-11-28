@@ -11,13 +11,15 @@ class FakeStructuredModel:
     def invoke(self, prompt):
         from agenttrace.agents.reports import TrendReport
 
-        return TrendReport(
-            title="Weekly AI Open Source Radar",
-            executive_summary="Agent tooling gained attention this week.",
-            featured_repositories=[
-                {"repository_id": "repo-1", "reason": "Highest verified star growth."},
-                {"repository_id": "invented", "reason": "Must be removed."},
-            ],
+        return TrendReport.model_validate(
+            {
+                "title": "Weekly AI Open Source Radar",
+                "executive_summary": "Agent tooling gained attention this week.",
+                "featured_repositories": [
+                    {"repository_id": "repo-1", "reason": "Highest verified star growth."},
+                    {"repository_id": "invented", "reason": "Must be removed."},
+                ],
+            }
         )
 
 

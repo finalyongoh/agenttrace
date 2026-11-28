@@ -280,7 +280,7 @@ def _build_mock_report_sections(
     default_status = "partially_confirmed" if area_findings else "unconfirmed"
     evidence_refs = evidence_refs or []
     areas_by_id = {area.get("area_id"): area for area in area_findings if area.get("area_id")}
-    refs_by_id = {ref.get("id"): ref for ref in evidence_refs if ref.get("id")}
+    refs_by_id = {ref["id"]: ref for ref in evidence_refs if ref.get("id")}
     sections = []
     for idx, section_name in enumerate(REPORT_SECTION_NAMES, start=1):
         section_area_ids = _section_area_ids(idx)

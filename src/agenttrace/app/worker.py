@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import time
 from typing import Any
+from uuid import UUID
 
 from agenttrace.agents.analysis.graph import build_graph
 from agenttrace.api.analysis import AnalysisRequest, _compat_result_json
@@ -99,7 +100,7 @@ async def run_analysis_pipeline(job: dict[str, Any]) -> dict[str, Any]:
 
         # Create request object compatible with API
         request = AnalysisRequest(
-            analysis_id=analysis_id,
+            analysis_id=UUID(analysis_id),
             repository_id=job["repository_id"],
             snapshot_id=job["snapshot_id"],
             commit_sha=commit_sha,
