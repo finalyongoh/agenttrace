@@ -10,7 +10,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from pydantic import UUID4, BaseModel, ConfigDict, Field
 
 from agenttrace.agents.analysis.graph import build_graph
-from agenttrace.agents.analysis.schemas.input import AnalysisInputRequest
+from agenttrace.agents.analysis.schemas.input import AnalysisInputRequest, ExternalIngestConfig
 from agenttrace.config import get_settings
 from agenttrace.services.analysis_jobs import InMemoryAnalysisJobStore, PostgresAnalysisJobStore
 from agenttrace.services.repo_ingest import (
@@ -58,41 +58,63 @@ class AnalysisRequest(BaseModel):
     github_url: str | None = None
 
     async def to_input_request(self) -> AnalysisInputRequest:
+        settings = get_settings()
+        ingest = ExternalIngestConfig.model_validate(self.external_ingest)
+        ingest.enabled = settings.external_ingest_enabled and ingest.enabled
         if self.repository:
-            return AnalysisInputRequest.model_validate(
-                self.model_dump(mode="json", exclude_none=True)
-            )
+            values = self.model_dump(mode="json", exclude_none=True)
+            values["external_ingest"] = ingest.model_dump()
+            return AnalysisInputRequest.model_validate(values)
 
         if not self.github_url:
             raise ValueError("github_url is required for legacy analysis requests")
 
         full_name = _github_full_name(self.github_url)
-        digest = await asyncio.to_thread(fetch_repo_digest, full_name)
-        summary_req = repo_digest_to_summary_request(digest, fallback_full_name=full_name)
-        file_tree = [path.rstrip("/") for path in summary_req.shallow_file_tree if path.rstrip("/")]
-        return AnalysisInputRequest.model_validate(
-            {
-                "analysis_id": str(self.analysis_id),
-                "repository": {
-                    "repository_id": str(self.repository_id) if self.repository_id else None,
-                    "full_name": summary_req.repository.full_name,
-                    "github_url": summary_req.repository.github_url or self.github_url,
+        repository: dict[str, Any] = {
+            "repository_id": str(self.repository_id) if self.repository_id else None,
+            "full_name": full_name,
+            "github_url": self.github_url,
+        }
+        readme = self.readme_text
+        if readme is None:
+            readme = next(
+                (
+                    file.get("content")
+                    for file in self.source_files
+                    if str(file.get("path", "")).lower() == "readme.md"
+                ),
+                None,
+            )
+        file_tree = self.file_tree or [
+            str(file["path"]) for file in self.source_files if file.get("path")
+        ]
+        if ingest.enabled and not self.source_files and readme is None:
+            digest = await asyncio.to_thread(fetch_repo_digest, full_name)
+            summary_req = repo_digest_to_summary_request(digest, fallback_full_name=full_name)
+            repository.update(
+                {
                     "description": summary_req.repository.description,
                     "primary_language": summary_req.repository.primary_language,
                     "topics": summary_req.repository.topics,
-                },
+                }
+            )
+            readme = summary_req.readme_text
+            file_tree = [
+                path.rstrip("/") for path in summary_req.shallow_file_tree if path.rstrip("/")
+            ]
+        return AnalysisInputRequest.model_validate(
+            {
+                "analysis_id": str(self.analysis_id),
+                "repository": repository,
                 "snapshot": {
                     "snapshot_id": str(self.snapshot_id) if self.snapshot_id else None,
                     "commit_sha": self.commit_sha,
                 },
-                "readme_text": summary_req.readme_text,
+                "readme_text": readme,
                 "file_tree": file_tree,
-                "summary_result": {},
-                "source_files": [],
-                "external_ingest": {
-                    "enabled": get_settings().external_ingest_enabled,
-                    "provider": "gitingest",
-                },
+                "summary_result": self.summary_result,
+                "source_files": self.source_files,
+                "external_ingest": ingest.model_dump(),
             }
         )
 
@@ -478,6 +500,11 @@ async def trigger_repository_analysis(
         repository_id=str(repository_id),
         snapshot_id=str(request.snapshot_id),
         analysis_version=request.analysis_version,
+        request_payload={
+            "github_url": request.github_url,
+            "commit_sha": request.commit_sha,
+            "source_files": request.source_files,
+        },
     )
     if requested.is_cached or requested.job_id is None:
         return AnalysisTriggerResponse(

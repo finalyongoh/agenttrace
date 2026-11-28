@@ -1,5 +1,10 @@
 # Aider Repository Map 알고리즘 상세 분석 보고서
 
+실행 환경은 [개발 가이드](development.md)를 따릅니다. AgentTrace 로컬 개발은 sibling
+`agenthub-backend/dev/manage.py`가 native 앱과 Docker DB를 관리하고, 모든 앱의 컨테이너
+운영은 `agenthub-backend/deploy/docker-compose.prod.yml`을 사용합니다. 아래의 Dockerfile,
+`docker-compose.yml` 등은 분석 대상 저장소에서 찾는 설정 파일의 일반 예시입니다.
+
 ## 1. 조사 목적
 
 본 보고서는 Aider가 대규모 코드베이스를 LLM 컨텍스트에 효율적으로 제공하기 위해 사용하는 Repository Map 알고리즘을 분석한다.

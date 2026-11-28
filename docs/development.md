@@ -58,20 +58,27 @@ CI와 공통 검사 명령은 같은 standard type-checking 규칙을 사용합�
 테스트는 실행 중인 DB나 API 키 없이 동작합니다. `pytest-socket`으로 외부 네트워크를
 차단하고, PostgreSQL 연결은 테스트에서 명시적으로 대체해야 합니다. 실제 `.env`는
 읽지 않으며, dotenv 설정 테스트만 `allow_test_dotenv` fixture로 임시 파일을 읽습니다.
-참조 문서는 `finalyongoh/docs`를 `docs/reference`에 checkout하고
-`.reference-docs-revision`의 commit으로 고정합니다. `git pull`로 기준을 이동하지 않습니다.
-`git -C docs/reference checkout --detach "$(cat .reference-docs-revision)"` 후 현재 디렉터리
-구조 그대로 참조합니다.
+참조 문서는 개발 kit가 sibling `docs` 저장소에서 `docs/reference`의 별도 detached worktree로
+준비하고 `.reference-docs-revision`의 commit으로 고정합니다. sibling checkout의 HEAD나
+로컬 변경은 유지합니다. 기존 symlink를 통해 checkout하거나 `git pull`로 기준을 이동하지
+않습니다. 참조 경로 준비 절차는 backend 개발 kit 가이드를 따릅니다.
 
 ---
 
 ## 2. 환경 설정 (Environment Variables)
 
-프로젝트 루트에 `.env` 파일을 생성하여 필요한 값을 입력하십시오. (기본 설정은 `.env.example`을 복사하여 시작합니다)
+이 문서의 명령은 `agenttrace/`에서 실행합니다. `agenthub-backend`, `agenthub-frontend`,
+`agenttrace`, `docs`를 같은 부모 디렉터리의 sibling checkout으로 배치합니다.
 
 ```bash
-cp .env.example .env
+python3 ../agenthub-backend/dev/manage.py install
 ```
+
+개발 kit가 없는 환경 파일을 생성하고 기존 파일은 보존합니다. `agenttrace/.env`에는
+공유 로컬 DB URL과 callback URL이 설정되며 API 키는 비어 있습니다. 필요한 provider 키를
+생성된 비공개 파일에 추가하십시오. `.env.example`은 변수 설명용이며 기존 파일을
+덮어쓰는 데 사용하지 않습니다. 전체 설치 조건은
+[backend 개발 kit](../../agenthub-backend/dev/README.md)를 따릅니다.
 
 ### 주요 환경변수 정의
 
@@ -91,37 +98,37 @@ cp .env.example .env
 
 ## 3. 프로젝트 기동 및 실행 (Running the Project)
 
-### API 서버 구동
-```bash
-# 방법 1: 엔트리포인트 사용 (권장)
-rtk .venv/bin/agenttrace-api
+### Native 개발 스택
 
-# 방법 2: uvicorn 직접 실행
-.venv/bin/python -m uvicorn agenttrace.app.main:app --app-dir src --host 127.0.0.1 --port 8000
-```
-* 기본 주소: `http://127.0.0.1:8000`
-
-### 분석 CLI (단독 실행)
 ```bash
-rtk .venv/bin/python -m agenttrace.agents.analysis.cli data/sample_repo.json --out out/analysis.json
+python3 ../agenthub-backend/dev/manage.py start
+python3 ../agenthub-backend/dev/manage.py status
+python3 ../agenthub-backend/dev/manage.py logs api
+python3 ../agenthub-backend/dev/manage.py logs worker
+python3 ../agenthub-backend/dev/manage.py restart
+python3 ../agenthub-backend/dev/manage.py stop
 ```
 
-### 요약 CLI 실행
+PostgreSQL/Redis는 Docker에서 실행하고 backend/frontend/API/worker는 native로 실행합니다.
+kit가 backend health와 Flyway migration을 확인한 뒤 Python schema 검증, API, worker 순서로
+시작합니다. worker는 초기화와 첫 queue poll 이후 readiness 검사를 통과해야 합니다.
+API는 `http://localhost:8000`, backend는 `http://localhost:8080`, frontend는
+`http://localhost:5173`이며 앱은 loopback에서 수신합니다.
+
+터미널에서 개별 앱을 실행할 때도 같은 비공개 환경을 사용하는 kit 명령을 사용합니다.
+DB와 build를 준비하고 backend health를 확인한 뒤 각 터미널에서 필요한 서비스를 시작합니다.
+
 ```bash
-rtk .venv/bin/agenttrace-summary
+python3 ../agenthub-backend/dev/manage.py db start
+python3 ../agenthub-backend/dev/manage.py build
+python3 ../agenthub-backend/dev/manage.py run backend
+# 다른 터미널; backend가 준비된 뒤 실행
+python3 ../agenthub-backend/dev/manage.py run api
+python3 ../agenthub-backend/dev/manage.py run worker
 ```
 
-### Worker 데몬 구동
-```bash
-rtk .venv/bin/agenttrace-worker
-```
-
-### LangGraph Dev Server (LangGraph Studio 연동용)
-```bash
-# langgraph CLI가 전역 또는 가상환경에 설치된 후 실행
-langgraph dev
-```
-* 그래프 진입점: `src/agenttrace/agents/analysis/graph.py:graph`
+foreground 프로세스는 해당 터미널에서 종료합니다. managed 실행과 같은 포트를 동시에
+점유하지 않도록 하며, 전환은 아래 debug handoff를 사용합니다.
 
 ---
 
@@ -160,19 +167,39 @@ Docker가 필요하며 `pgvector/pgvector:0.8.1-pg16`을 Testcontainers 4.15.0�
 LLM이나 Spring API는 호출하지 않습니다. 기본 `pytest`의 socket/DB 차단은 그대로 유지됩니다.
 직접 호출은 `rtk uv run --locked pytest -o addopts= integration_tests`입니다.
 
-## 6. Local Docker and debugging
+## 6. IDE debugging and container deployment
 
-기본 개발은 root development kit의 DB/Redis와 native API/worker를 사용합니다.
-VS Code의 `AgentTrace API (integrated port 8000)`을 시작하기 전에 managed API를 중지해
-같은 포트를 사용하도록 합니다. `.vscode/launch.json`에 worker 디버그도 제공됩니다.
-`.env.example`에는 키가 없으며 LangSmith tracing은 꺼져 있습니다. 실제 키는 `.env`에만 둡니다.
+VS Code에서는 kit가 생성한 부모 `agenthub.code-workspace`를 엽니다.
+`python3 ../agenthub-backend/dev/manage.py debug`가 managed API와 worker를 중지한 후
+API **8000** 포트를 IDE에 넘깁니다. API와 worker launch 설정은 `agenttrace/.venv`와
+비공개 `agenttrace/.env`를 사용합니다. IDE 세션을 종료한 뒤 kit의 `restart`로 돌아갑니다.
+backend를 IntelliJ로 넘기려면 `debug --backend`를 사용합니다.
 
-선택적으로 API와 worker를 Docker에서 실행하려면 root kit의 `agenthub-local` 네트워크와
-DB를 먼저 시작하고 `AGENTTRACE_DOCKER_DATABASE_URL`에 `agenthub-postgres:5432`로
-접속하는 URL을 설정한 후 `rtk proxy docker compose up --build`를 실행합니다.
-이 값은 native 환경의 `DATABASE_URL` (`localhost`)과 구분합니다. Spring callback은
-`host.docker.internal:8080`이며 Linux용 host-gateway가 Compose에 설정되어 있습니다.
-Docker runtime은 Python 3.12.11/uv 0.13.9와 lockfile을 사용하며 시작 시 패키지를 갱신하지 않습니다.
+모든 서비스를 컨테이너로 실행하는 구성은
+[backend production Compose](../../agenthub-backend/deploy/docker-compose.prod.yml)입니다.
+PostgreSQL/Redis/backend/frontend/API/worker가 함께 실행되며 backend migration과 health
+이후 Python 서비스가 시작됩니다. callback은 `http://agenthub-backend:8080`의 내부 endpoint를
+사용하므로 host loopback callback 설정을 컨테이너에 가져오지 않습니다.
+
+서버 env 파일은 `agenthub-backend/deploy/.env.example`을 기준으로 서버에서 준비하고
+checkout/release 밖에 비공개로 보관합니다. Compose에는 이 파일을 `--env-file`로 전달합니다.
+AgentTrace 개발용 `.env`는 이 운영 구성의 env 파일이 아닙니다. Docker runtime은
+Python 3.12.11/uv 0.13.9와 lockfile을 사용하며 시작 시 패키지를 갱신하지 않습니다.
+
+sibling checkout에서 Compose 설정을 확인할 때는 다음과 같이 부모 디렉터리를
+project directory로 명시합니다. 이 명령은 설정만 검증합니다.
+
+```bash
+# agenttrace/에서 sibling checkout의 공통 부모 AgentHub/로 이동
+cd ..
+docker compose --project-name agenthub --project-directory "$PWD" \
+  --env-file /absolute/private/path/agenthub.env \
+  -f agenthub-backend/deploy/docker-compose.prod.yml config --quiet
+```
+
+자동 배포는 sibling checkout을 release 디렉터리에 놓고 Compose 파일을 release 루트로
+복사합니다. 실제 배포 활성화와 reverse proxy/network 준비는
+[backend 배포 가이드](../../agenthub-backend/deploy/README.md)를 따릅니다.
 
 
 ## 7. Shared schema ownership
@@ -189,5 +216,5 @@ Docker runtime은 Python 3.12.11/uv 0.13.9와 lockfile을 사용하며 시작 �
 기존 DB는 검증된 schema에 한해 backend `./gradlew schemaAdopt`로 이력을 채택한 뒤
 `bootRun`으로 시작합니다. 채택 명령은 `SCHEMA_ADOPT_JDBC_URL`,
 `SCHEMA_ADOPT_USERNAME`, `SCHEMA_ADOPT_PASSWORD`를 환경변수로 받습니다.
-root 개발 kit에서는 `python3 agenthub-backend/dev/manage.py migrate --adopt-existing`를
+`agenttrace/`에서는 `python3 ../agenthub-backend/dev/manage.py migrate --adopt-existing`를
 사용합니다. DB를 초기화하거나 자동으로 기존 이력을 덮어쓰지 않습니다.

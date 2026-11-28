@@ -88,7 +88,8 @@ def initialize_legacy_test_schema(database_url: str) -> None:
                 created_at timestamptz NOT NULL DEFAULT now(),
                 updated_at timestamptz NOT NULL DEFAULT now(),
                 started_at timestamptz,
-                heartbeat_at timestamptz
+                heartbeat_at timestamptz,
+                request_payload jsonb
             )
         """,
         ),

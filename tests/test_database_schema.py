@@ -13,7 +13,7 @@ def catalog() -> dict[str, list[dict[str, Any]]]:
     columns = {
         "repositories": "id github_id full_name owner name stars forks watchers open_issues archived fork agent_score is_agent_related created_at updated_at",
         "repository_snapshots": "snapshot_id repository_id commit_sha captured_at",
-        "analysis_jobs": "job_id analysis_id repository_id snapshot_id analysis_version status error_message created_at updated_at started_at heartbeat_at",
+        "analysis_jobs": "job_id analysis_id repository_id snapshot_id analysis_version request_payload status error_message created_at updated_at started_at heartbeat_at",
         "agenttrace_repository_analyses": "analysis_id repository_id snapshot_id analysis_version status agent_type result_json model_name prompt_version analysis_completed_at created_at updated_at",
         "content_indices": "index_id snapshot_id chunking_version embedding_model embedding_dimension index_version status error_message created_at updated_at",
         "analysis_reports": "report_id analysis_id lang title body_markdown created_at updated_at",
@@ -27,7 +27,7 @@ def catalog() -> dict[str, list[dict[str, Any]]]:
     for row in rows:
         if row["column_name"] == "embedding":
             row["column_type"] = "vector(1536)"
-        elif row["column_name"] == "result_json":
+        elif row["column_name"] in {"result_json", "request_payload"}:
             row["column_type"] = "jsonb"
         elif row["column_name"] == "content_hash":
             row["column_type"] = "character varying(120)"

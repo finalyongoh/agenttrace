@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any, LiteralString
 
 import psycopg
@@ -19,14 +21,34 @@ class PsycopgSqlConnection:
         with psycopg.Connection[dict[str, Any]].connect(
             self._database_url, row_factory=dict_row
         ) as conn:
-            with conn.cursor() as cur:
-                cur.execute(sql, params)
-                try:
-                    if cur.description is not None:
-                        return cur.fetchall()
-                except psycopg.ProgrammingError:
-                    pass
-                return []
+            return _execute(conn, sql, params)
+
+    @contextmanager
+    def transaction(self) -> Iterator[_TransactionConnection]:
+        with psycopg.Connection[dict[str, Any]].connect(
+            self._database_url, row_factory=dict_row
+        ) as conn:
+            yield _TransactionConnection(conn)
+
+
+def _execute(
+    connection: psycopg.Connection[dict[str, Any]],
+    sql: LiteralString,
+    params: dict[str, Any] | None,
+) -> list[dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute(sql, params)
+        return cursor.fetchall() if cursor.description is not None else []
+
+
+class _TransactionConnection:
+    def __init__(self, connection: psycopg.Connection[dict[str, Any]]) -> None:
+        self._connection = connection
+
+    def execute(
+        self, sql: LiteralString, params: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]:
+        return _execute(self._connection, sql, params)
 
 
 # Validate only the schema consumed by AgentTrace. Backend Flyway owns all DDL.
@@ -61,6 +83,7 @@ _REQUIRED_COLUMNS = {
         "updated_at",
         "started_at",
         "heartbeat_at",
+        "request_payload",
     },
     "agenttrace_repository_analyses": {
         "analysis_id",
@@ -161,6 +184,7 @@ def init_database(database_url: str) -> None:
     for key, expected in {
         ("source_chunks", "embedding"): "vector(1536)",
         ("agenttrace_repository_analyses", "result_json"): "jsonb",
+        ("analysis_jobs", "request_payload"): "jsonb",
     }.items():
         if key in actual_columns and actual_columns[key] != expected:
             problems.append(f"{'.'.join(key)} must have type {expected}")

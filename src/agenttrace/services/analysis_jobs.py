@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import json
 import uuid
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Callable, Literal, LiteralString, Protocol
+from typing import Any, Callable, Literal, LiteralString, Protocol, runtime_checkable
 
 AnalysisJobStatus = Literal[
     "queued", "running", "completed", "completed_with_limitations", "failed"
@@ -27,6 +29,11 @@ class SqlConnection(Protocol):
     ) -> list[dict[str, Any]]: ...
 
 
+@runtime_checkable
+class TransactionalSqlConnection(Protocol):
+    def transaction(self) -> AbstractContextManager[SqlConnection]: ...
+
+
 @dataclass(frozen=True)
 class AnalysisRequestRecord:
     job_id: str | None
@@ -48,6 +55,7 @@ class InMemoryAnalysisJobStore:
         repository_id: str,
         snapshot_id: str,
         analysis_version: str,
+        request_payload: dict[str, Any] | None = None,
     ) -> AnalysisRequestRecord:
         now = _utc_now()
         key = (repository_id, snapshot_id, analysis_version)
@@ -175,6 +183,7 @@ class PostgresAnalysisJobSql:
                     repository_id,
                     snapshot_id,
                     analysis_version,
+                    request_payload,
                     status,
                     created_at,
                     updated_at
@@ -183,6 +192,7 @@ class PostgresAnalysisJobSql:
                     %(repository_id)s,
                     %(snapshot_id)s,
                     %(analysis_version)s,
+                    %(request_payload)s::jsonb,
                     'QUEUED',
                     now(),
                     now()
@@ -269,14 +279,47 @@ class PostgresAnalysisJobStore:
         repository_id: str,
         snapshot_id: str,
         analysis_version: str,
+        request_payload: dict[str, Any] | None = None,
+    ) -> AnalysisRequestRecord:
+        transactional = isinstance(self._connection, TransactionalSqlConnection)
+        context = (
+            self._connection.transaction()
+            if isinstance(self._connection, TransactionalSqlConnection)
+            else nullcontext(self._connection)
+        )
+        with context as connection:
+            if transactional:
+                # Read after acquiring the transaction-scoped lock, so a waiter sees
+                # the preceding committed job under PostgreSQL READ COMMITTED.
+                connection.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%(request_key)s, 0))",
+                    {"request_key": json.dumps([repository_id, snapshot_id, analysis_version])},
+                )
+            return self._request_analysis(
+                connection,
+                repository_id=repository_id,
+                snapshot_id=snapshot_id,
+                analysis_version=analysis_version,
+                request_payload=request_payload,
+            )
+
+    def _request_analysis(
+        self,
+        connection: SqlConnection,
+        *,
+        repository_id: str,
+        snapshot_id: str,
+        analysis_version: str,
+        request_payload: dict[str, Any] | None,
     ) -> AnalysisRequestRecord:
         params = {
             "repository_id": repository_id,
             "snapshot_id": snapshot_id,
             "analysis_version": analysis_version,
+            "request_payload": json.dumps(request_payload) if request_payload is not None else None,
         }
         sqls = PostgresAnalysisJobSql.request_analysis()
-        completed = self._connection.execute(sqls["find_completed"], params)
+        completed = connection.execute(sqls["find_completed"], params)
         if completed:
             return AnalysisRequestRecord(
                 job_id=None,
@@ -286,7 +329,7 @@ class PostgresAnalysisJobStore:
                 requested_at=_utc_now(),
                 should_start=False,
             )
-        running = self._connection.execute(sqls["find_running"], params)
+        running = connection.execute(sqls["find_running"], params)
         if running:
             return AnalysisRequestRecord(
                 job_id=str(running[0]["job_id"]),
@@ -296,7 +339,7 @@ class PostgresAnalysisJobStore:
                 requested_at=_utc_now(),
                 should_start=False,
             )
-        new_job = self._connection.execute(sqls["insert_job"], params)
+        new_job = connection.execute(sqls["insert_job"], params)
         if new_job:
             return AnalysisRequestRecord(
                 job_id=str(new_job[0]["job_id"]),
@@ -444,12 +487,21 @@ AnalysisJobRunner = Callable[[dict[str, Any]], dict[str, Any]]
 
 
 class DurableAnalysisWorker:
-    def __init__(self, store: PostgresAnalysisJobStore, runner: AnalysisJobRunner) -> None:
+    def __init__(
+        self,
+        store: PostgresAnalysisJobStore,
+        runner: AnalysisJobRunner,
+        *,
+        on_poll: Callable[[], None] | None = None,
+    ) -> None:
         self._store = store
         self._runner = runner
+        self._on_poll = on_poll
 
     def run_once(self) -> dict[str, Any]:
         job = self._store.claim_next_job()
+        if self._on_poll is not None:
+            self._on_poll()
         if not job:
             return {"status": "idle", "job": None}
 

@@ -117,6 +117,26 @@ class RecordingConnection:
         return [{"job_id": "job-1", "status": "RUNNING"}]
 
 
+def test_worker_readiness_is_notified_after_claim_before_runner_work():
+    connection = RecordingConnection()
+    connection.responses = [
+        [{"job_id": "job-1", "status": "RUNNING"}],
+        [{"job_id": "job-1", "analysis_id": "analysis-1", "status": "COMPLETED"}],
+    ]
+    events = []
+
+    def run(job):
+        events.append("run")
+        return {"analysis_id": "analysis-1"}
+
+    worker = DurableAnalysisWorker(
+        PostgresAnalysisJobStore(connection), run, on_poll=lambda: events.append("ready")
+    )
+    assert events == []
+    assert worker.run_once()["status"] == "completed"
+    assert events == ["ready", "run"]
+
+
 def test_postgres_store_claim_next_job_executes_skip_locked_sql():
     conn = RecordingConnection()
     store = PostgresAnalysisJobStore(conn)
