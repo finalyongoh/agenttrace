@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 import uuid
 import pytest
 from fastapi.testclient import TestClient
 
 from agenttrace.api.analysis import active_analyses
 from agenttrace.app.main import create_app
+from agenttrace.config import get_settings
 
 
 def mock_fetch_repo_digest(full_name):
@@ -356,9 +358,46 @@ def test_trigger_analysis_e2e(monkeypatch) -> None:
     assert str(analysis_id) not in active_analyses
 
 
-def test_trigger_analysis_callback(monkeypatch) -> None:
+@pytest.mark.parametrize(
+    ("description", "file_tree", "expected_agent_type"),
+    [
+        pytest.param(
+            "Coding agent harness with tools and sandbox.",
+            ["README.md", "src/agent_loop.py", "src/tools/registry.py", "src/workspace/sandbox.py"],
+            "AGENT_FRAMEWORK",
+            id="agent-runtime-harness",
+        ),
+        pytest.param(
+            "Evaluation harness for benchmarking coding agents and scoring results.",
+            ["README.md", "evals/runner.py", "evals/scoring.py", "tests/test_metrics.py"],
+            "EVAL_HARNESS",
+            id="evaluation-harness",
+        ),
+    ],
+)
+def test_trigger_analysis_callback(monkeypatch, description, file_tree, expected_agent_type) -> None:
     active_analyses.clear()
-    monkeypatch.setattr("agenttrace.api.analysis.fetch_repo_digest", mock_fetch_repo_digest)
+
+    settings = replace(
+        get_settings(),
+        openai_api_key=None,
+        agents_callback_url="http://localhost:8080/api/v1/internal/analysis/callback",
+    )
+    for module in (
+        "agenttrace.api.analysis",
+        "agenttrace.agents.analysis.nodes.area_explorer",
+        "agenttrace.agents.analysis.nodes.finalize_analysis",
+    ):
+        monkeypatch.setattr(f"{module}.get_settings", lambda: settings)
+
+    def fetch_digest(full_name):
+        digest = mock_fetch_repo_digest(full_name)
+        digest["repository"]["description"] = description
+        digest["readme"] = description
+        digest["file_tree"] = file_tree
+        return digest
+
+    monkeypatch.setattr("agenttrace.api.analysis.fetch_repo_digest", fetch_digest)
 
     captured_callbacks = []
     
@@ -394,7 +433,7 @@ def test_trigger_analysis_callback(monkeypatch) -> None:
     
     # Assert result_json schema
     result = payload["result_json"]
-    assert result["agent_type"] == "EVAL_HARNESS"
+    assert result["agent_type"] == expected_agent_type
     assert "tech_stack_summary" in result
     assert result["tech_stack_summary"]["primary_language"] == "Python"
     assert "claims" in result
