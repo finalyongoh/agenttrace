@@ -24,13 +24,21 @@ def render_repo_map(
     symbol_tags: list[dict] | None = None,
     max_tokens: int = MAX_TOKENS_DEFAULT,
     special_files: list[str] | None = None,
+    file_ranks: dict[str, float] | None = None,
 ) -> str:
     """토큰 예산에 맞춘 Repository Map 렌더링.
 
     algorithm.md §13: 이진 탐색 + 코드 구조 렌더링.
     """
     special_files = special_files or []
-    entries = list(definition_ranks.items())
+    # File coverage precedes symbol detail so a large definition inventory in
+    # one module cannot hide a highly ranked entrypoint or re-export facade.
+    entries = [
+        (path, score)
+        for path, score in sorted((file_ranks or {}).items(), key=lambda item: (-item[1], item[0]))
+        if path not in special_files
+    ]
+    entries.extend(definition_ranks.items())
 
     if not entries and not special_files:
         return ""

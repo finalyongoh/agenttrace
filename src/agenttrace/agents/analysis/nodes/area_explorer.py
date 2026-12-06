@@ -6,14 +6,16 @@ algorithm.md §22.5: 영역 기반 발견 패러다임 — 단일 ReAct 에이�
 
 from __future__ import annotations
 
-import hashlib
 import os
 import time
 from pathlib import Path
 from typing import TypedDict
 
+from agenttrace.agents.analysis.flow_context import follow_flow_locations as _follow_flow_locations
 from agenttrace.agents.analysis.react_tools import create_react_tools
+from agenttrace.agents.analysis.repo_map import AREA_SEEDS, _average_file_ranks, _seed_score
 from agenttrace.agents.analysis.schemas.result import COMMON_ANALYSIS_AREAS, AreaExplorationResult
+from agenttrace.agents.analysis.source_inventory import compute_content_hash
 from agenttrace.agents.analysis.state import AnalysisState
 from agenttrace.config import get_settings
 from agenttrace.logging_config import get_logger
@@ -35,14 +37,13 @@ def _build_system_prompt() -> str:
         f"{areas_text}\n\n"
         "EXPLORATION STRATEGY:\n"
         "1. Review the pre-loaded key source files provided in the user message\n"
-        "2. The pre-loaded files should be sufficient for ALL 8 areas — analyze them directly\n"
-        "3. Use search_code ONLY if a specific area lacks evidence in pre-loaded files\n"
-        "4. Use read_file ONLY for files not already pre-loaded\n"
+        "2. Trace a representative user operation from its entrypoint into the implementation.\n"
+        "3. When tools are available, use search_code to locate missing callees or branches.\n"
+        "4. Use read_file with start_line to inspect implementations beyond truncated previews.\n"
         "5. Produce your structured response as soon as you have enough evidence\n\n"
         "EFFICIENCY RULES:\n"
-        "- MINIMIZE tool calls. Start producing findings from pre-loaded files immediately.\n"
+        "- Use bounded, targeted lookups. For execution-flow, record ordered caller → callee, inputs, results and observed failure or cleanup branches with file paths and evidence for each hop. Include the build/start path when present. Mark missing links explicitly.\n"
         "- Do NOT call get_structure_map — the structure map is already in the user message.\n"
-        "- Do NOT read more than 2-3 additional files beyond what's pre-loaded.\n"
         "- Do NOT read test files or documentation unless critical.\n\n"
         "QUALITY RULES (CRITICAL for good output):\n"
         "- For each area, provide at least 2-3 findings with specific details.\n"
@@ -78,98 +79,142 @@ def _build_system_prompt() -> str:
 def _select_key_files(
     state: AnalysisState, max_files: int = 15, max_chars: int = 60000
 ) -> list[tuple[str, str]]:
-    """repo_map PageRank 상위 실제 소스 코드 파일들을 선택하여 내용을 읽어온다.
-
-    메타데이터(package.json, .yml, Dockerfile 등)는 최대 3개로 제한하고,
-    실제 소스 코드(.ts, .py, .go 등)를 우선 선택한다.
-    """
+    """Select bounded context, preserving critical inputs and structural coverage."""
     repo_map = state.get("repo_map", {}) or {}
-    definition_ranks = repo_map.get("definition_ranks", {}) or {}
-    file_catalog = state.get("file_catalog", []) or []
-    catalog_by_path = {item.get("path"): item for item in file_catalog if isinstance(item, dict)}
+    files = repo_map.get("files", {}) or {}
+    catalog = {
+        item.get("path"): item for item in state.get("file_catalog", []) if isinstance(item, dict)
+    }
+    directory = state.get("local_repo_dir")
+    if not directory or max_files <= 0 or max_chars <= 0:
+        return []
+    root = Path(directory).resolve()
+    file_scores = _average_file_ranks(repo_map.get("area_file_ranks", {}))
+    definition_scores: dict[str, float] = {}
+    for key, score in repo_map.get("definition_ranks", {}).items():
+        if "::" in key:
+            path, _ = key.rsplit("::", 1)
+            definition_scores[path] = definition_scores.get(path, 0.0) + score
+    for path, score in definition_scores.items():
+        file_scores.setdefault(path, score)
+    critical = set(state.get("critical_config_paths", []))
+    candidates = set(files) | set(file_scores) | critical
+    ranked = sorted(candidates, key=lambda path: (-file_scores.get(path, 0.0), path))
 
+    def is_test(path: str) -> bool:
+        data = catalog.get(path) or files.get(path) or {}
+        return data.get("category") == "test"
+
+    edges = repo_map.get("edges", {})
+    incoming = {
+        target for source, targets in edges.items() for target in targets if source != target
+    }
+    roots = [
+        path
+        for path in ranked
+        if not is_test(path)
+        and path not in incoming
+        and any(target != path for target in edges.get(path, {}))
+    ]
+    roots.sort(
+        key=lambda path: (
+            not (
+                Path(path).stem in {"main", "index", "cli", "server"}
+                or "main" in files.get(path, {}).get("definitions", [])
+            ),
+            -file_scores.get(path, 0.0),
+            path,
+        )
+    )
+    # Uniform fallback scores cannot create a coverage slot for an unrelated utility.
+    anchors = []
+    for area, seeds in AREA_SEEDS.items():
+        relevant = [path for path in ranked if _seed_score(path, files.get(path, {}), seeds) > 0]
+        if relevant:
+            area_scores = repo_map.get("area_file_ranks", {}).get(area, {})
+            anchors.append(
+                min(
+                    relevant,
+                    key=lambda path: (
+                        -_seed_score(path, files.get(path, {}), seeds),
+                        -area_scores.get(path, 0.0),
+                        path,
+                    ),
+                )
+            )
+    # Reserve space for the implementation reached by entrypoints. Many example
+    # scripts can each be a graph root, and CI workflows sort before manifests.
+    critical_order = sorted(critical, key=lambda path: (len(Path(path).parts), path))
+    entrypoints = roots[:1]
+    dependencies = {
+        target for entry in entrypoints for target in edges.get(entry, {}) if target != entry
+    }
+    callees = [path for path in ranked if path in dependencies and not is_test(path)]
+    ordered = list(
+        dict.fromkeys(
+            [
+                *critical_order,
+                *entrypoints,
+                *callees[:1],
+                *(path for path in anchors if not is_test(path)),
+                *(path for path in ranked if not is_test(path)),
+                *(path for path in ranked if is_test(path)),
+            ]
+        )
+    )
+    selected: list[tuple[str, str]] = []
+    truncated_sources: dict[str, str] = {}
+    total_chars = 0
+    metadata_count = 0
     source_exts = {".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".rs", ".java"}
     metadata_exts = {".json", ".yml", ".yaml", ".toml"}
     metadata_names = {"Dockerfile", "docker-compose.yml", ".env.example", "tsconfig.json"}
-
-    file_scores: dict[str, float] = {}
-    for key, score in list(definition_ranks.items())[:300]:
-        if "::" in key:
-            path, _ = key.rsplit("::", 1)
-            file_scores[path] = file_scores.get(path, 0.0) + score
-
-    ranked = sorted(file_scores.items(), key=lambda x: -x[1])
-
-    local_repo_dir_str = state.get("local_repo_dir")
-    local_repo_dir = Path(local_repo_dir_str) if local_repo_dir_str else None
-
-    source_files: list[tuple[str, str, float]] = []
-    metadata_files: list[tuple[str, str, float]] = []
-
-    for path, score in ranked:
-        if not local_repo_dir:
-            continue
-        ext = "." + path.rsplit(".", 1)[-1] if "." in path else ""
-        name = path.rsplit("/", 1)[-1]
-        category = catalog_by_path.get(path, {}).get("category", "")
-
-        is_metadata = (
-            ext in metadata_exts or name in metadata_names or name.endswith((".env", ".example"))
+    for path in ordered:
+        if len(selected) >= max_files:
+            break
+        parsed = Path(path)
+        is_metadata = path in critical or (
+            parsed.suffix in metadata_exts
+            or parsed.name in metadata_names
+            or parsed.name.endswith((".env", ".example"))
         )
-        is_source = ext in source_exts or (category == "source" and not is_metadata)
-
+        data = catalog.get(path) or files.get(path) or {}
+        category = data.get("category", "")
+        is_source = parsed.suffix in source_exts or (category == "source" and not is_metadata)
+        if not (is_source or is_metadata) or (is_metadata and metadata_count >= 3):
+            continue
         try:
-            full_path = (local_repo_dir / path).resolve()
-            if not full_path.is_file() or not full_path.is_relative_to(local_repo_dir.resolve()):
+            full_path = (root / path).resolve()
+            if not full_path.is_relative_to(root) or not full_path.is_file():
                 continue
             content = full_path.read_text(encoding="utf-8", errors="replace")
-            if len(content) > 8000:
-                content = content[:8000] + "\n... [truncated]"
         except OSError:
             continue
-
-        if is_source:
-            source_files.append((path, content, score))
-        elif is_metadata:
-            metadata_files.append((path, content, score))
-
-    selected: list[tuple[str, str]] = []
-    total_chars = 0
-
-    # 1단계: 실제 소스 코드 파일 우선 선택 (최대 max_files - 3개)
-    source_limit = max_files - 3
-    for path, content, _ in source_files[:source_limit]:
+        full_content = content
+        if len(content) > 8000:
+            content = content[:8000] + "\n... [truncated]"
         if total_chars + len(content) > max_chars:
-            break
+            continue
         selected.append((path, content))
+        if full_content != content:
+            truncated_sources[path] = full_content
         total_chars += len(content)
-
-    # 2단계: 메타데이터 파일 최대 3개 추가 (package.json, Dockerfile 등)
-    for path, content, _ in metadata_files[:3]:
-        if len(selected) >= max_files:
-            break
-        if total_chars + len(content) > max_chars:
-            break
-        selected.append((path, content))
-        total_chars += len(content)
-
-    # 3단계: 빈 자리가 있으면 소스 파일 더 추가
-    for path, content, _ in source_files[source_limit:]:
-        if len(selected) >= max_files:
-            break
-        if total_chars + len(content) > max_chars:
-            break
-        selected.append((path, content))
-        total_chars += len(content)
-
+        metadata_count += int(is_metadata)
+    # Choose the shortlist before spending the spare initial budget on complete files.
+    for i, (path, preview) in enumerate(selected):
+        if path in truncated_sources:
+            full = truncated_sources[path]
+            extra = len(full) - len(preview)
+            if total_chars + extra <= max_chars:
+                selected[i] = (path, full)
+                total_chars += extra
     return selected
 
 
-def _build_user_prompt(state: AnalysisState) -> str:
+def _build_user_prompt(state: AnalysisState, key_files: list[tuple[str, str]]) -> str:
     readme = (state.get("readme") or "")[:6000]
     repo_map_render = state.get("repo_map_render") or ""
     file_tree = state.get("file_tree") or []
-    key_files = _select_key_files(state)
 
     file_tree_str = ""
     if file_tree:
@@ -193,15 +238,10 @@ def _build_user_prompt(state: AnalysisState) -> str:
         f"Repository File Tree (first 80):\n{file_tree_str}\n\n"
         f"Pre-rendered structure map:\n{repo_map_render[:8000]}\n\n"
         f"Key source files (pre-loaded for your analysis):\n{key_files_str}\n\n"
-        "The key source files above are the most important files in this repository, ranked by PageRank.\n"
-        "You can use tools (search_code, read_file, list_symbols) to explore additional files if needed,\n"
-        "but the pre-loaded files should be sufficient for most of your analysis.\n\n"
-        "IMPORTANT: Base your findings on the actual source code provided above. Do NOT just rely on README.\n"
-        "1. Review the pre-loaded key files first\n"
-        "2. Use search_code only if you need to find something not in the pre-loaded files\n"
-        "3. Use read_file only for files NOT already pre-loaded above\n"
-        "4. Produce your final findings for all 8 areas\n\n"
-        "EFFICIENCY: Minimize tool calls. The pre-loaded files should cover most areas.\n"
+        "The files above were selected using structural rank, entrypoints, area coverage, and critical configuration.\n"
+        "Use actual source as evidence. For each execution-flow finding include the full relative "
+        "path and symbol for each end of an observed transition, in order. Identify the next file "
+        "to read and why. Follow unresolved calls with tools when available.\n"
         "Produce exactly 8 AreaFinding objects (one per area) and all EvidenceRef objects "
         "they reference. Also determine the agent_type for this repository.\n"
     )
@@ -363,7 +403,9 @@ def _build_fallback_evidence_refs(state: AnalysisState) -> list[dict]:
                 "content_hash": None,
             }
         )
-    return _hydrate_evidence_refs_from_source(local_repo_dir, refs)
+    return _hydrate_evidence_refs_from_source(
+        local_repo_dir, refs, (state.get("repo_map") or {}).get("files", {})
+    )
 
 
 def _source_type_for_path(path: str, category: str) -> str:
@@ -613,9 +655,14 @@ def area_explorer(state: AnalysisState) -> AreaExplorerUpdate:
         key_files = _select_key_files(state)
 
         system_prompt = _build_system_prompt()
-        user_prompt = _build_user_prompt(state)
+        user_prompt = _build_user_prompt(state, key_files)
 
-        if len(key_files) >= 5:
+        if key_files:
+            extra_source = _follow_flow_locations(
+                model, state, key_files, system_prompt + user_prompt
+            )
+            if extra_source:
+                user_prompt += "\nAdditional source windows:\n" + extra_source
             log.info("단일 structured output 호출 (key_files=%d)", len(key_files))
             structured_model = model.with_structured_output(AreaExplorationResult)
 
@@ -635,7 +682,7 @@ def area_explorer(state: AnalysisState) -> AreaExplorerUpdate:
                 log=log,
             )
         else:
-            log.info("ReAct 에이전트 호출 (key_files=%d, 부족하여 도구 탐색 필요)", len(key_files))
+            log.info("ReAct 에이전트 호출 (key_files=%d, 추가 소스 탐색 가능)", len(key_files))
             from langchain.agents import create_agent
 
             tools = create_react_tools(local_repo_dir, repo_map, file_catalog)
@@ -683,7 +730,9 @@ def area_explorer(state: AnalysisState) -> AreaExplorerUpdate:
             _sanitize_ref(er.model_dump()) if hasattr(er, "model_dump") else _sanitize_ref(er)
             for er in structured_response.evidence_refs
         ]
-        evidence_refs = _hydrate_evidence_refs_from_source(local_repo_dir, evidence_refs)
+        evidence_refs = _hydrate_evidence_refs_from_source(
+            local_repo_dir, evidence_refs, repo_map.get("files", {})
+        )
         agent_type = structured_response.agent_type or "Unknown"
         tech_stack = None
         if structured_response.tech_stack_summary:
@@ -788,6 +837,7 @@ def _sanitize_ref(ref: dict) -> dict:
 def _hydrate_evidence_refs_from_source(
     local_repo_dir: Path | None,
     evidence_refs: list[dict],
+    files: dict,
 ) -> list[dict]:
     if not local_repo_dir:
         return evidence_refs
@@ -808,18 +858,26 @@ def _hydrate_evidence_refs_from_source(
                 continue
 
             content = source_path.read_text(encoding="utf-8", errors="replace")
+            next_ref["content_hash"] = compute_content_hash(content)
             lines = content.splitlines()
             if not lines:
+                next_ref.update(content_excerpt=None, line_start=None, line_end=None)
                 hydrated.append(next_ref)
                 continue
 
-            if not next_ref.get("content_hash"):
-                next_ref["content_hash"] = (
-                    f"sha256:{hashlib.sha256(content.encode('utf-8')).hexdigest()}"
-                )
-
             start = next_ref.get("line_start")
             end = next_ref.get("line_end")
+            symbol = (next_ref.get("symbol") or "").rsplit(".", 1)[-1]
+            definitions = [
+                t
+                for t in files.get(path_value, {}).get("symbol_tags", [])
+                if t.get("tag_kind") == "definition"
+            ]
+            if symbol and any(t["line_start"] == start for t in definitions):
+                locations = [t["line_start"] for t in definitions if t["symbol_name"] == symbol]
+                if len(locations) == 1 and locations[0] != start:
+                    start = end = locations[0]
+                    next_ref["content_excerpt"] = None
             if not isinstance(start, int) or start < 1:
                 start = 1
             if start > len(lines):
@@ -828,8 +886,18 @@ def _hydrate_evidence_refs_from_source(
                 end = min(len(lines), start + 19)
             end = min(end, len(lines))
 
-            if not next_ref.get("content_excerpt"):
-                next_ref["content_excerpt"] = "\n".join(lines[start - 1 : end])
+            source_range = "\n".join(lines[start - 1 : end])
+            quote = (next_ref.get("content_excerpt") or "").rstrip("\n")
+            if quote.strip() and quote not in source_range:
+                # A verbatim quote can locate a mistyped line number only when
+                # there is exactly one occurrence in this snapshot.
+                source = "\n".join(lines)
+                offset = source.find(quote)
+                if offset >= 0 and offset == source.rfind(quote):
+                    start = source.count("\n", 0, offset) + 1
+                    end = start + quote.count("\n")
+                    source_range = "\n".join(lines[start - 1 : end])
+            next_ref["content_excerpt"] = source_range
             next_ref["line_start"] = start
             next_ref["line_end"] = end
         except OSError:

@@ -1,0 +1,992 @@
+{
+  "version": "new-repositories-v1",
+  "label_policy": "Source-role positive judgments authored before scores using fixed v3. Grade3=core,2=supporting. Unjudged does not mean irrelevant. Descriptions are annotation context only and not model input. All32queries reported; no post-score relabeling.",
+  "annotation_review": "Same-agent source-only second pass; no ranking outputs inspected, no independent human/agent label review. Every anchor/line/blob hash validated before scoring.",
+  "repositories": [
+    {
+      "id": "starlette",
+      "repository": "encode/starlette",
+      "tag": "0.46.2",
+      "commit": "4a811767bcba6e933bf7a8b48edef5993ce8948e",
+      "split": "holdout",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "ASGI application startup/middleware dispatch, routing and endpoint invocation",
+          "judgments": [
+            {
+              "path": "starlette/applications.py",
+              "anchor": "async def __call__(",
+              "grade": 3,
+              "file_sha256": "84d89a177f5604644fb7c1ede99c3aed72790750b30948f6702fbc28864675d9",
+              "line": 108
+            },
+            {
+              "path": "starlette/routing.py",
+              "anchor": "class Router:",
+              "grade": 3,
+              "file_sha256": "98ab795dcb92060ff4f3ffd7757a79595877a8224c3cb31a61f7b56d717323cc",
+              "line": 578
+            },
+            {
+              "path": "starlette/endpoints.py",
+              "anchor": "class HTTPEndpoint:",
+              "grade": 2,
+              "file_sha256": "4601571c0c3cfcab60a9e6b94f97b88c4598ef72db07cdb6a1dc7a2d723effa2",
+              "line": 16
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Application/router/endpoint boundaries and ASGI protocol contracts",
+          "judgments": [
+            {
+              "path": "starlette/applications.py",
+              "anchor": "class Starlette:",
+              "grade": 3,
+              "file_sha256": "84d89a177f5604644fb7c1ede99c3aed72790750b30948f6702fbc28864675d9",
+              "line": 27
+            },
+            {
+              "path": "starlette/routing.py",
+              "anchor": "class Router:",
+              "grade": 3,
+              "file_sha256": "98ab795dcb92060ff4f3ffd7757a79595877a8224c3cb31a61f7b56d717323cc",
+              "line": 578
+            },
+            {
+              "path": "starlette/endpoints.py",
+              "anchor": "class HTTPEndpoint:",
+              "grade": 2,
+              "file_sha256": "4601571c0c3cfcab60a9e6b94f97b88c4598ef72db07cdb6a1dc7a2d723effa2",
+              "line": 16
+            },
+            {
+              "path": "starlette/types.py",
+              "anchor": "ASGIApp =",
+              "grade": 2,
+              "file_sha256": "236c883f9475ab2543d4606225943f23d769adc61439554af1f1dae94415b2a8",
+              "line": 16
+            }
+          ]
+        },
+        {
+          "area": "state-and-storage",
+          "description": "Application/request State containers and signed session state",
+          "judgments": [
+            {
+              "path": "starlette/datastructures.py",
+              "anchor": "class State:",
+              "grade": 3,
+              "file_sha256": "ec89285d9e5bd046a27b29986b8e929dcc1dec65409f2279448f8b42f28b171d",
+              "line": 649
+            },
+            {
+              "path": "starlette/middleware/sessions.py",
+              "anchor": "class SessionMiddleware:",
+              "grade": 3,
+              "file_sha256": "0a96ea97f0536a756a0db84f19da14acdbc720a7fd0f762e738f1c2597ab1535",
+              "line": 15
+            },
+            {
+              "path": "starlette/requests.py",
+              "anchor": "def state(",
+              "grade": 2,
+              "file_sha256": "5ffae67e5fe98279ddbea9342b177f6c28f121efcf50ed0deb80c932978e5011",
+              "line": 173
+            }
+          ]
+        },
+        {
+          "area": "configuration-and-deployment",
+          "description": "Environment/file-backed runtime settings and package build metadata",
+          "judgments": [
+            {
+              "path": "starlette/config.py",
+              "anchor": "class Config:",
+              "grade": 3,
+              "file_sha256": "c425e041380c69ebb25da1d1168afb10988054c51d8e7bba1e0c33e2bafab145",
+              "line": 48
+            },
+            {
+              "path": "pyproject.toml",
+              "anchor": "[build-system]",
+              "grade": 2,
+              "file_sha256": "39248d19a17ef707728cfca2f403d472e0c928713d3287cd8271c8ccc67ccc7c",
+              "line": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "click",
+      "repository": "pallets/click",
+      "tag": "8.1.8",
+      "commit": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "split": "holdout",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "Command/group parsing and invocation plus decorator registration API",
+          "judgments": [
+            {
+              "path": "src/click/core.py",
+              "anchor": "class BaseCommand:",
+              "grade": 3,
+              "file_sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb",
+              "line": 837
+            },
+            {
+              "path": "src/click/decorators.py",
+              "anchor": "r\"\"\"Creates a new :class:`Command` and uses the decorated function as",
+              "grade": 2,
+              "file_sha256": "eede85f905a8c2d2e1e85ffa97ee18578638c8d4dca85404bbd8b7ef3233ebcb",
+              "line": 172
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Command/context core,parameter types,registration decorators and parser boundaries",
+          "judgments": [
+            {
+              "path": "src/click/core.py",
+              "anchor": "class Command(",
+              "grade": 3,
+              "file_sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb",
+              "line": 1164
+            },
+            {
+              "path": "src/click/types.py",
+              "anchor": "class ParamType:",
+              "grade": 3,
+              "file_sha256": "043e50aaae21fbc91ac0198e2332659aae31cd38407f8c02bda38b652043371d",
+              "line": 24
+            },
+            {
+              "path": "src/click/decorators.py",
+              "anchor": "r\"\"\"Creates a new :class:`Command` and uses the decorated function as",
+              "grade": 2,
+              "file_sha256": "eede85f905a8c2d2e1e85ffa97ee18578638c8d4dca85404bbd8b7ef3233ebcb",
+              "line": 172
+            },
+            {
+              "path": "src/click/parser.py",
+              "anchor": "class OptionParser:",
+              "grade": 2,
+              "file_sha256": "878b2775ca45e4e1eb65037cbc3f0859be4e072bd6ec005b8514e8c68beba92f",
+              "line": 255
+            }
+          ]
+        },
+        {
+          "area": "state-and-storage",
+          "description": "Invocation Context object and thread-local current context storage",
+          "judgments": [
+            {
+              "path": "src/click/core.py",
+              "anchor": "class Context:",
+              "grade": 3,
+              "file_sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb",
+              "line": 169
+            },
+            {
+              "path": "src/click/globals.py",
+              "anchor": "_local = local()",
+              "grade": 3,
+              "file_sha256": "72e27a05ba34ef79601049a18ebdfde0f78cf901665ccf828bec267ec77b1f98",
+              "line": 9
+            }
+          ]
+        },
+        {
+          "area": "tools-and-integrations",
+          "description": "Shell completion adapters and terminal/pager/prompt integration",
+          "judgments": [
+            {
+              "path": "src/click/shell_completion.py",
+              "anchor": "class ShellComplete:",
+              "grade": 3,
+              "file_sha256": "4d1d1d5c419cbd66fd128dda6901171a19ef352dc51781f841cb8b9ef02f628e",
+              "line": 192
+            },
+            {
+              "path": "src/click/termui.py",
+              "anchor": "def prompt(",
+              "grade": 3,
+              "file_sha256": "74bc624bbd143af21805d6bf9c411968f0053950d5991b35b043ccb8b0e8c10a",
+              "line": 79
+            },
+            {
+              "path": "src/click/_termui_impl.py",
+              "anchor": "class ProgressBar(",
+              "grade": 2,
+              "file_sha256": "6b9cfb23d80e15e326bbb19bebf44fc90f063ee54fd4479b962c5c5923d240f9",
+              "line": 39
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aiohttp",
+      "repository": "aio-libs/aiohttp",
+      "tag": "v3.11.18",
+      "commit": "2be611a64cfcee84e96cb3a4e2fb69cfaa20e06b",
+      "split": "holdout",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "Server application/runner lifecycle and client request execution API",
+          "judgments": [
+            {
+              "path": "aiohttp/web.py",
+              "anchor": "def run_app(",
+              "grade": 3,
+              "file_sha256": "02ce67a86432e105d631749a3ac87426e75255525522dfe7af79f46fc09a31bd",
+              "line": 467
+            },
+            {
+              "path": "aiohttp/web_runner.py",
+              "anchor": "class AppRunner(",
+              "grade": 3,
+              "file_sha256": "bf51b59ca88e3908059d3491e0831ce88f5178414331a1ed30bbcefeba0333e0",
+              "line": 366
+            },
+            {
+              "path": "aiohttp/web_app.py",
+              "anchor": "class Application(",
+              "grade": 3,
+              "file_sha256": "66b7b440733d240a7877b8eb8f9351c653e77d3aca2cdb80e3645db21f10d932",
+              "line": 96
+            },
+            {
+              "path": "aiohttp/client.py",
+              "anchor": "class ClientSession:",
+              "grade": 3,
+              "file_sha256": "8ac75f1a53383b920baf81788010019726f1a38310d6d35a326ef38cc72b7eb3",
+              "line": 228
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Client/server application,route dispatcher and abstract subsystem contracts",
+          "judgments": [
+            {
+              "path": "aiohttp/web_app.py",
+              "anchor": "class Application(",
+              "grade": 3,
+              "file_sha256": "66b7b440733d240a7877b8eb8f9351c653e77d3aca2cdb80e3645db21f10d932",
+              "line": 96
+            },
+            {
+              "path": "aiohttp/client.py",
+              "anchor": "class ClientSession:",
+              "grade": 3,
+              "file_sha256": "8ac75f1a53383b920baf81788010019726f1a38310d6d35a326ef38cc72b7eb3",
+              "line": 228
+            },
+            {
+              "path": "aiohttp/web_urldispatcher.py",
+              "anchor": "class UrlDispatcher(",
+              "grade": 3,
+              "file_sha256": "b0591cb1af2a2c5903a78effa16ed9edf8aaec37155e27dfd44b67d1037c0c90",
+              "line": 1020
+            },
+            {
+              "path": "aiohttp/abc.py",
+              "anchor": "class AbstractRouter(",
+              "grade": 2,
+              "file_sha256": "24b30ec6b28b1930da3d12dfada635a65fb191ae776221e1007f72685f504574",
+              "line": 38
+            }
+          ]
+        },
+        {
+          "area": "state-and-storage",
+          "description": "Cookie jar state,stream buffers and client-owned session state",
+          "judgments": [
+            {
+              "path": "aiohttp/cookiejar.py",
+              "anchor": "class CookieJar(",
+              "grade": 3,
+              "file_sha256": "3d84752b59a42dadb81e6e9cf541099c08ad71c373cfdec26ec27243650b0255",
+              "line": 50
+            },
+            {
+              "path": "aiohttp/streams.py",
+              "anchor": "class StreamReader(",
+              "grade": 3,
+              "file_sha256": "53ea9392e02a21fa490a1b8a132faf627f2743f675315716d163b60c7889cffa",
+              "line": 101
+            },
+            {
+              "path": "aiohttp/client.py",
+              "anchor": "class ClientSession:",
+              "grade": 2,
+              "file_sha256": "8ac75f1a53383b920baf81788010019726f1a38310d6d35a326ef38cc72b7eb3",
+              "line": 228
+            }
+          ]
+        },
+        {
+          "area": "tools-and-integrations",
+          "description": "TCP/Unix connections,DNS resolution and client/server WebSocket adapters",
+          "judgments": [
+            {
+              "path": "aiohttp/connector.py",
+              "anchor": "class TCPConnector(",
+              "grade": 3,
+              "file_sha256": "3f717a05bd5023ada628f2717cad11bbfed0e589afc4a83bb8740e712f145d42",
+              "line": 804
+            },
+            {
+              "path": "aiohttp/resolver.py",
+              "anchor": "class ThreadedResolver(",
+              "grade": 3,
+              "file_sha256": "68529eda496a532adcce6bc1df5fdd8eee7427cfd13a5f0bc256d35e0aa283bb",
+              "line": 26
+            },
+            {
+              "path": "aiohttp/client_ws.py",
+              "anchor": "class ClientWebSocketResponse:",
+              "grade": 3,
+              "file_sha256": "d42223217c32cce308630e808d4112e3ea94c1bc951d6d6c7892907e0fd1b5af",
+              "line": 46
+            },
+            {
+              "path": "aiohttp/web_ws.py",
+              "anchor": "class WebSocketResponse(",
+              "grade": 3,
+              "file_sha256": "a720b7d56a6840ff5621e08877db89e0f29e160b8448c6fb0c4ddf7326d3fd14",
+              "line": 62
+            },
+            {
+              "path": "aiohttp/_websocket/reader_py.py",
+              "anchor": "class WebSocketReader:",
+              "grade": 2,
+              "line": 133,
+              "file_sha256": "3c63c63658c68ddca2f95bb4109992a9e7942986293147ce5d74e6e176068246"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "express",
+      "repository": "expressjs/express",
+      "tag": "v5.1.0",
+      "commit": "cd7d4397c398a3f3ecadeaf9ef6ac1377bd414c4",
+      "split": "holdout",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "Application factory,request dispatcher and response emission",
+          "judgments": [
+            {
+              "path": "lib/express.js",
+              "anchor": "function createApplication()",
+              "grade": 3,
+              "file_sha256": "4f35e8273a5e78c35e778d14e4a8c80a81ca3e1fc8047dc87d2077b860404572",
+              "line": 36
+            },
+            {
+              "path": "lib/application.js",
+              "anchor": "app.handle = function handle(",
+              "grade": 3,
+              "file_sha256": "f907fbf24306e0a5ed9d526c7804903d556b51e91c295e6ec65842a8343c9644",
+              "line": 152
+            },
+            {
+              "path": "lib/response.js",
+              "anchor": "res.send = function send(",
+              "grade": 2,
+              "file_sha256": "3294fd4b77bd39acd91b9c2c2a2640a7d35eacaa714189c2e07d3209a615ca71",
+              "line": 123
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Factory/application and request/response prototype module boundaries",
+          "judgments": [
+            {
+              "path": "lib/express.js",
+              "anchor": "exports.application = proto;",
+              "grade": 3,
+              "file_sha256": "4f35e8273a5e78c35e778d14e4a8c80a81ca3e1fc8047dc87d2077b860404572",
+              "line": 62
+            },
+            {
+              "path": "lib/application.js",
+              "anchor": "app.init = function init()",
+              "grade": 3,
+              "file_sha256": "f907fbf24306e0a5ed9d526c7804903d556b51e91c295e6ec65842a8343c9644",
+              "line": 59
+            },
+            {
+              "path": "lib/request.js",
+              "anchor": "req.header = function header(",
+              "grade": 3,
+              "file_sha256": "33668d9745867237ff02115b58a88eed1046b69ee51c4bf280b0efd2cfa7b6db",
+              "line": 64
+            },
+            {
+              "path": "lib/response.js",
+              "anchor": "res.send = function send(",
+              "grade": 3,
+              "file_sha256": "3294fd4b77bd39acd91b9c2c2a2640a7d35eacaa714189c2e07d3209a615ca71",
+              "line": 123
+            }
+          ]
+        },
+        {
+          "area": "state-and-storage",
+          "description": "Application locals/settings and request-local rendering state",
+          "judgments": [
+            {
+              "path": "lib/application.js",
+              "anchor": "app.set = function set(",
+              "grade": 3,
+              "file_sha256": "f907fbf24306e0a5ed9d526c7804903d556b51e91c295e6ec65842a8343c9644",
+              "line": 351
+            },
+            {
+              "path": "lib/response.js",
+              "anchor": "res.render = function render(",
+              "grade": 2,
+              "file_sha256": "3294fd4b77bd39acd91b9c2c2a2640a7d35eacaa714189c2e07d3209a615ca71",
+              "line": 886
+            }
+          ]
+        },
+        {
+          "area": "configuration-and-deployment",
+          "description": "Default application configuration and package/build script metadata",
+          "judgments": [
+            {
+              "path": "lib/application.js",
+              "anchor": "app.defaultConfiguration = function defaultConfiguration()",
+              "grade": 3,
+              "file_sha256": "f907fbf24306e0a5ed9d526c7804903d556b51e91c295e6ec65842a8343c9644",
+              "line": 90
+            },
+            {
+              "path": "package.json",
+              "anchor": "\"scripts\"",
+              "grade": 2,
+              "file_sha256": "0ca5c69a8c6647bd6c8b7d9ee3451e0eefce551304f6bfeb57f8df3ab79823e1",
+              "line": 91
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gin",
+      "repository": "gin-gonic/gin",
+      "tag": "v1.10.0",
+      "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+      "split": "holdout",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "Engine serving/request dispatch,group route registration and middleware continuation",
+          "judgments": [
+            {
+              "path": "gin.go",
+              "anchor": "func (engine *Engine) ServeHTTP(",
+              "grade": 3,
+              "file_sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+              "line": 583
+            },
+            {
+              "path": "routergroup.go",
+              "anchor": "type RouterGroup struct",
+              "grade": 2,
+              "file_sha256": "3f3afe7b063f357c896a595744f88d5c4f75c59f87e0368c0066607721af7440",
+              "line": 55
+            },
+            {
+              "path": "context.go",
+              "anchor": "func (c *Context) Next()",
+              "grade": 2,
+              "file_sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+              "line": 182
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Engine,router groups,routing tree and per-request context boundaries",
+          "judgments": [
+            {
+              "path": "gin.go",
+              "anchor": "type Engine struct",
+              "grade": 3,
+              "file_sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+              "line": 89
+            },
+            {
+              "path": "routergroup.go",
+              "anchor": "type RouterGroup struct",
+              "grade": 3,
+              "file_sha256": "3f3afe7b063f357c896a595744f88d5c4f75c59f87e0368c0066607721af7440",
+              "line": 55
+            },
+            {
+              "path": "tree.go",
+              "anchor": "type node struct",
+              "grade": 3,
+              "file_sha256": "14ee92d539020ff68007419e96b0bb0466f1fb8dd30b7655a86d2971d87b5641",
+              "line": 116
+            },
+            {
+              "path": "context.go",
+              "anchor": "type Context struct",
+              "grade": 2,
+              "file_sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+              "line": 55
+            }
+          ]
+        },
+        {
+          "area": "state-and-storage",
+          "description": "Per-request key/value state and engine/context pooling",
+          "judgments": [
+            {
+              "path": "context.go",
+              "anchor": "func (c *Context) Set(",
+              "grade": 3,
+              "file_sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+              "line": 260
+            },
+            {
+              "path": "gin.go",
+              "anchor": "pool             sync.Pool",
+              "grade": 2,
+              "file_sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+              "line": 170
+            }
+          ]
+        },
+        {
+          "area": "configuration-and-deployment",
+          "description": "Runtime mode/environment switches and module/dependency configuration",
+          "judgments": [
+            {
+              "path": "mode.go",
+              "anchor": "const EnvGinMode =",
+              "grade": 3,
+              "file_sha256": "c068c8453ab635ca7146dc4b4d5f12ab6ff1bb44763895550a9649074feff9cf",
+              "line": 16
+            },
+            {
+              "path": "go.mod",
+              "anchor": "module github.com/gin-gonic/gin",
+              "grade": 2,
+              "file_sha256": "2ddbeaea6b917e76aac346777a47b2e022ffc91a1c72568ae39fbb218badb00d",
+              "line": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bbolt",
+      "repository": "etcd-io/bbolt",
+      "tag": "v1.4.0",
+      "commit": "0d516858c4bad9ad7c7ccb637adc32bcd78ca8cb",
+      "split": "holdout",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "Database opening and transaction lifecycle plus inspection CLI entrypoint",
+          "judgments": [
+            {
+              "path": "db.go",
+              "anchor": "func Open(",
+              "grade": 3,
+              "file_sha256": "07bb8755247422d8de9dc351189cb62831c072c5ffa05a45dbfa5ef21bacfae4",
+              "line": 178
+            },
+            {
+              "path": "tx.go",
+              "anchor": "func (tx *Tx) Commit()",
+              "grade": 3,
+              "file_sha256": "454cc640f1db5096c4a82fae03bf0bccf5f957ddf339c85add37b84ed7a1e53a",
+              "line": 170
+            },
+            {
+              "path": "cmd/bbolt/main.go",
+              "anchor": "func main()",
+              "grade": 2,
+              "file_sha256": "ff225c1b84d2a356ae3bb7b621cf9c54d76e61f2fa853580a7763ae9c153447f",
+              "line": 64
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Database,transaction,bucket,node and cursor module boundaries",
+          "judgments": [
+            {
+              "path": "db.go",
+              "anchor": "type DB struct",
+              "grade": 3,
+              "file_sha256": "07bb8755247422d8de9dc351189cb62831c072c5ffa05a45dbfa5ef21bacfae4",
+              "line": 38
+            },
+            {
+              "path": "tx.go",
+              "anchor": "type Tx struct",
+              "grade": 3,
+              "file_sha256": "454cc640f1db5096c4a82fae03bf0bccf5f957ddf339c85add37b84ed7a1e53a",
+              "line": 27
+            },
+            {
+              "path": "bucket.go",
+              "anchor": "type Bucket struct",
+              "grade": 3,
+              "file_sha256": "5c638d6bad732338042138e4a404eb543287439d7fac9fbaf95e6068382d8725",
+              "line": 30
+            },
+            {
+              "path": "node.go",
+              "anchor": "type node struct",
+              "grade": 2,
+              "file_sha256": "99d4adf5b0dc2e57219bac3681913054ac8d2ccc2052b12e7027b2aca27ee309",
+              "line": 12
+            },
+            {
+              "path": "cursor.go",
+              "anchor": "type Cursor struct",
+              "grade": 2,
+              "file_sha256": "3f7caa69242b5ede165b487bd27b5776c485f52eaa246cc1d551305affc92de5",
+              "line": 22
+            }
+          ]
+        },
+        {
+          "area": "state-and-storage",
+          "description": "Bucket values,dirty tree nodes,free-page accounting and transaction/database state",
+          "judgments": [
+            {
+              "path": "bucket.go",
+              "anchor": "func (b *Bucket) Put(",
+              "grade": 3,
+              "file_sha256": "5c638d6bad732338042138e4a404eb543287439d7fac9fbaf95e6068382d8725",
+              "line": 452
+            },
+            {
+              "path": "node.go",
+              "anchor": "type node struct",
+              "grade": 3,
+              "file_sha256": "99d4adf5b0dc2e57219bac3681913054ac8d2ccc2052b12e7027b2aca27ee309",
+              "line": 12
+            },
+            {
+              "path": "internal/freelist/freelist.go",
+              "anchor": "type Interface interface",
+              "grade": 3,
+              "file_sha256": "b63d9e72f848d673be4db779fd5c421f8732d9b068c852fa29e75df75602bc7e",
+              "line": 19
+            },
+            {
+              "path": "tx.go",
+              "anchor": "type Tx struct",
+              "grade": 2,
+              "file_sha256": "454cc640f1db5096c4a82fae03bf0bccf5f957ddf339c85add37b84ed7a1e53a",
+              "line": 27
+            },
+            {
+              "path": "db.go",
+              "anchor": "type DB struct",
+              "grade": 2,
+              "file_sha256": "07bb8755247422d8de9dc351189cb62831c072c5ffa05a45dbfa5ef21bacfae4",
+              "line": 38
+            }
+          ]
+        },
+        {
+          "area": "configuration-and-deployment",
+          "description": "Database options and module/build dependencies",
+          "judgments": [
+            {
+              "path": "db.go",
+              "anchor": "type Options struct",
+              "grade": 3,
+              "file_sha256": "07bb8755247422d8de9dc351189cb62831c072c5ffa05a45dbfa5ef21bacfae4",
+              "line": 1273
+            },
+            {
+              "path": "go.mod",
+              "anchor": "module go.etcd.io/bbolt",
+              "grade": 2,
+              "file_sha256": "a13340037decdb693e50e07d7bc176f8de27072498c8a31bb3a6fe6564ca353b",
+              "line": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "axum",
+      "repository": "tokio-rs/axum",
+      "tag": "axum-v0.8.3",
+      "commit": "b150ac028b64fb7584b6f1a30172f8a5b984d51d",
+      "split": "holdout",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "Listener serving,router dispatch and handler invocation",
+          "judgments": [
+            {
+              "path": "axum/src/serve/mod.rs",
+              "anchor": "pub fn serve<",
+              "grade": 3,
+              "file_sha256": "3c0967920311958963a32b78ebbca5c10dd6e7469aa4ba5c533790bb80ae8a74",
+              "line": 97
+            },
+            {
+              "path": "axum/src/routing/mod.rs",
+              "anchor": "pub struct Router<",
+              "grade": 3,
+              "file_sha256": "64f8f0bb73e68fbd58858514e0d7119e7166919202bf737b10b669c09bd53353",
+              "line": 68
+            },
+            {
+              "path": "axum/src/handler/mod.rs",
+              "anchor": "pub trait Handler<",
+              "grade": 3,
+              "file_sha256": "3721b96e813db18d0918b2f79767c7dcbe872f443c9ea715b2fdbff6034e86a7",
+              "line": 134
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Public Router/Handler API plus request extractor and response conversion contracts",
+          "judgments": [
+            {
+              "path": "axum/src/lib.rs",
+              "anchor": "pub use self::routing::Router;",
+              "grade": 3,
+              "file_sha256": "acc8fc8aec860128d1cf7435d39583d393776b5ad2bf8cd9708693e2612628d2",
+              "line": 462
+            },
+            {
+              "path": "axum/src/routing/mod.rs",
+              "anchor": "pub struct Router<",
+              "grade": 3,
+              "file_sha256": "64f8f0bb73e68fbd58858514e0d7119e7166919202bf737b10b669c09bd53353",
+              "line": 68
+            },
+            {
+              "path": "axum/src/handler/mod.rs",
+              "anchor": "pub trait Handler<",
+              "grade": 3,
+              "file_sha256": "3721b96e813db18d0918b2f79767c7dcbe872f443c9ea715b2fdbff6034e86a7",
+              "line": 134
+            },
+            {
+              "path": "axum-core/src/extract/mod.rs",
+              "anchor": "pub trait FromRequest<",
+              "grade": 3,
+              "file_sha256": "4d47dac94770f548fe6b017d01f9cbfdd88d166bde0fc914db37bed5e93f5b1c",
+              "line": 85
+            },
+            {
+              "path": "axum-core/src/response/into_response.rs",
+              "anchor": "pub trait IntoResponse",
+              "grade": 3,
+              "file_sha256": "31abd6b9c3a19167388be4d66dbe1f96ac7d4ff707292fc172f8fa33b1a4edcd",
+              "line": 112
+            }
+          ]
+        },
+        {
+          "area": "state-and-storage",
+          "description": "Shared application State and request Extension injection",
+          "judgments": [
+            {
+              "path": "axum/src/extract/state.rs",
+              "anchor": "pub struct State<",
+              "grade": 3,
+              "file_sha256": "299d77aed1eb07ec2ba8e73e2d05f4f74f9b7896b76749e0c691857648e4dffe",
+              "line": 296
+            },
+            {
+              "path": "axum/src/extension.rs",
+              "anchor": "pub struct Extension<",
+              "grade": 3,
+              "file_sha256": "cb3d067cc3f6922f980bda9a7df5abf379071f2c491b7233cdbe1eb933699357",
+              "line": 72
+            },
+            {
+              "path": "axum/src/routing/mod.rs",
+              "anchor": "pub fn with_state<",
+              "grade": 2,
+              "file_sha256": "64f8f0bb73e68fbd58858514e0d7119e7166919202bf737b10b669c09bd53353",
+              "line": 392
+            }
+          ]
+        },
+        {
+          "area": "configuration-and-deployment",
+          "description": "Axum crate features/dependencies and workspace build configuration",
+          "judgments": [
+            {
+              "path": "axum/Cargo.toml",
+              "anchor": "[features]",
+              "grade": 3,
+              "file_sha256": "2dba036a972099c04447e4c3a2d51410a9791b8afa9832eabb166a07ec8df3b8",
+              "line": 14
+            },
+            {
+              "path": "Cargo.toml",
+              "anchor": "[workspace]",
+              "grade": 2,
+              "file_sha256": "b9821848c74df0ec99a74214206c85c65bac21ddf6a2b7019c633fe0babcf72f",
+              "line": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gson",
+      "repository": "google/gson",
+      "tag": "gson-parent-2.12.1",
+      "commit": "29e3d1d2cc0ce4175378e511a87f538561625515",
+      "split": "holdout",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "JSON serialization/deserialization public API,adapter execution and streaming pipeline",
+          "judgments": [
+            {
+              "path": "gson/src/main/java/com/google/gson/Gson.java",
+              "anchor": "public final class Gson {",
+              "grade": 3,
+              "file_sha256": "e781e2a6ae5dc860ad38e949e3b87c3c5179d06ca5ff38ddaa72d6aed0d8c246",
+              "line": 151
+            },
+            {
+              "path": "gson/src/main/java/com/google/gson/TypeAdapter.java",
+              "anchor": "public abstract class TypeAdapter<",
+              "grade": 3,
+              "file_sha256": "e3c3980a926afb96facbc6407b4dfb4a8290d84c1b2d5d438c303c759e06b881",
+              "line": 121
+            },
+            {
+              "path": "gson/src/main/java/com/google/gson/stream/JsonReader.java",
+              "anchor": "public class JsonReader",
+              "grade": 2,
+              "file_sha256": "18d5f7728d8ac9a31d4655ac5c8732a53e55b978f813d861d33458cd26ed7197",
+              "line": 213
+            },
+            {
+              "path": "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+              "anchor": "public class JsonWriter",
+              "grade": 2,
+              "file_sha256": "33108d1441029cccbe820ed42e5ad8007e1a8e19cea29f25b1ee893063b32c23",
+              "line": 163
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Gson API,TypeAdapter and TypeAdapterFactory extension contracts",
+          "judgments": [
+            {
+              "path": "gson/src/main/java/com/google/gson/Gson.java",
+              "anchor": "public final class Gson {",
+              "grade": 3,
+              "file_sha256": "e781e2a6ae5dc860ad38e949e3b87c3c5179d06ca5ff38ddaa72d6aed0d8c246",
+              "line": 151
+            },
+            {
+              "path": "gson/src/main/java/com/google/gson/TypeAdapter.java",
+              "anchor": "public abstract class TypeAdapter<",
+              "grade": 3,
+              "file_sha256": "e3c3980a926afb96facbc6407b4dfb4a8290d84c1b2d5d438c303c759e06b881",
+              "line": 121
+            },
+            {
+              "path": "gson/src/main/java/com/google/gson/TypeAdapterFactory.java",
+              "anchor": "public interface TypeAdapterFactory",
+              "grade": 3,
+              "file_sha256": "04dd76988063d76ec46e30fab63c44d05639799293addebcbd9e8550b7ee9376",
+              "line": 164
+            }
+          ]
+        },
+        {
+          "area": "state-and-storage",
+          "description": "Reader/writer parser stacks and scope-state encoding (not durable storage)",
+          "judgments": [
+            {
+              "path": "gson/src/main/java/com/google/gson/stream/JsonReader.java",
+              "anchor": "private int stackSize",
+              "grade": 3,
+              "file_sha256": "18d5f7728d8ac9a31d4655ac5c8732a53e55b978f813d861d33458cd26ed7197",
+              "line": 298
+            },
+            {
+              "path": "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+              "anchor": "private int stackSize",
+              "grade": 3,
+              "file_sha256": "33108d1441029cccbe820ed42e5ad8007e1a8e19cea29f25b1ee893063b32c23",
+              "line": 206
+            },
+            {
+              "path": "gson/src/main/java/com/google/gson/stream/JsonScope.java",
+              "anchor": "final class JsonScope",
+              "grade": 2,
+              "file_sha256": "70a321df3791fdd2a195e3500bed590ed05b533b10c0ef4791c85e4cc4ba7181",
+              "line": 25
+            }
+          ]
+        },
+        {
+          "area": "tools-and-integrations",
+          "description": "Custom serializer/deserializer,annotation and reflection adapter integration",
+          "judgments": [
+            {
+              "path": "gson/src/main/java/com/google/gson/internal/bind/TreeTypeAdapter.java",
+              "anchor": "public final class TreeTypeAdapter<",
+              "grade": 3,
+              "file_sha256": "c93aaf8d41edf87599e775616bc3a1159188f5731434ab87e173927ea103bcfd",
+              "line": 41
+            },
+            {
+              "path": "gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java",
+              "anchor": "public final class JsonAdapterAnnotationTypeAdapterFactory",
+              "grade": 3,
+              "file_sha256": "09b77ccf5e9797237b5a464b1ab94f40def5b5cef076d148b1cd45b77c2c1783",
+              "line": 37
+            },
+            {
+              "path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
+              "anchor": "public final class TypeAdapters",
+              "grade": 3,
+              "file_sha256": "e7c60272bc1c179b853a94fd970af23952c1266e41bcc889a615f83096487c7a",
+              "line": 56
+            },
+            {
+              "path": "gson/src/main/java/com/google/gson/internal/bind/ReflectiveTypeAdapterFactory.java",
+              "anchor": "public final class ReflectiveTypeAdapterFactory",
+              "grade": 3,
+              "file_sha256": "6c2d34d2b4f5f46c1c7867709c3bc4d01f29b32de5e7c7c2136d626bcc711de1",
+              "line": 60
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

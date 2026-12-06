@@ -3,7 +3,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from agenttrace.agents.analysis.repo_map import build_repo_map
+from agenttrace.agents.analysis.repo_map import _average_file_ranks, build_repo_map
 from agenttrace.agents.analysis.repo_map_renderer import render_repo_map
 from agenttrace.agents.analysis.state import AnalysisState
 from agenttrace.logging_config import get_logger
@@ -32,6 +32,7 @@ def build_repo_map_node(state: AnalysisState) -> AnalysisState:
         definition_ranks=definition_ranks,
         special_files=critical_config_paths,
         max_tokens=4096,
+        file_ranks=_average_file_ranks(repo_map.get("area_file_ranks", {})),
     )
 
     symbol_tags: list[dict] = []
