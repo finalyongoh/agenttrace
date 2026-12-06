@@ -1,0 +1,80 @@
+{
+  "report_hash": "1fe59b762a2238b9377dd227efa601158c1d8a5048c9ceb7fc5b19fc591ce5ef",
+  "answer": {
+    "topics": [
+      {
+        "answer": "조사와 작성처럼 책임이 다른 작업을 연결할 때, 순차 실행은 직전 동기 작업의 결과를 다음 작업에 전달한다.",
+        "path": "src/crewai/crew.py",
+        "anchor": "_run_sequential_process()",
+        "quote": "작업 목록의 순서를 따르며 직전 동기 결과를 다음 호출에 넘긴다."
+      },
+      {
+        "answer": "순차 모드에서 `kickoff()`는 `_run_sequential_process()`를 호출해 작업 실행으로 넘어간다.",
+        "path": "src/crewai/crew.py",
+        "anchor": "kickoff()",
+        "quote": "result = self._run_sequential_process()"
+      },
+      {
+        "answer": "`Task`는 작업 실행과 결과 처리를 맡고, 모델 실행은 선택된 `Agent`의 `execute_task()`에 넘긴다.",
+        "path": "src/crewai/task.py",
+        "anchor": "Task._execute()",
+        "quote": "텍스트를 생성하는 책임은 `Agent.execute_task()`로 넘기며"
+      },
+      {
+        "answer": "에이전트는 관찰 구분자를 모델의 정지 조건으로 지정하고, 모델 출력을 `CrewAgentParser`에 넘긴다.",
+        "path": "src/crewai/agent.py",
+        "anchor": "Agent.create_agent_executor()",
+        "quote": "모델 호출에는 관찰 구분자를 정지 조건으로 바인딩하고, 출력은 `CrewAgentParser`에 넘긴다."
+      },
+      {
+        "answer": "구조화 응답을 받기 위해 OpenAI 클라이언트에 응답 모델을 전달한다.",
+        "path": "src/crewai/utilities/instructor.py",
+        "anchor": null,
+        "quote": "`src/crewai/utilities/instructor.py`는 구조화 응답을 위해 OpenAI 클라이언트에 응답 모델을 전달하는 연동 지점이다."
+      },
+      {
+        "answer": "작업 결과의 원문과 내보낸 값을 `TaskOutput`에 담아 프로세스 내 `self.output`에 저장한다.",
+        "path": "src/crewai/task.py",
+        "anchor": "self.output",
+        "quote": "`TaskOutput(description=self.description, exported_output=exported_output, raw_output=result)`를 `self.output`에 넣는다."
+      },
+      {
+        "answer": "`OPENAI_MODEL_NAME`을 설정하면 기본 `ChatOpenAI` 모델 이름을 바꿀 수 있다. 설정하지 않으면 `gpt-4`를 사용한다.",
+        "path": "src/crewai/agent.py",
+        "anchor": "Agent.llm",
+        "quote": "ChatOpenAI(model=os.environ.get(\"OPENAI_MODEL_NAME\", \"gpt-4\"))"
+      },
+      {
+        "answer": "README 예제로 검색 도구를 연구자에게만 주고, 작성자가 조사 결과를 바탕으로 글을 쓰는 구성을 시도할 수 있다.",
+        "path": "README.md",
+        "anchor": "Getting Started",
+        "quote": "연구자에게만 `SerperDevTool`을 주고, 작성 작업에는 조사 결과를 활용하라는 별도의 지시와 기대 산출물을 둔다."
+      }
+    ],
+    "steps": [
+      {
+        "step": "순차 모드에서는 `Crew.kickoff()`가 순차 실행 루프로 제어를 넘긴다.",
+        "quote": "result = self._run_sequential_process()"
+      },
+      {
+        "step": "순차 루프는 직전 결과를 컨텍스트로 넘겨 `Task.execute()`를 호출한다.",
+        "quote": "output = task.execute(context=task_output)"
+      },
+      {
+        "step": "동기 작업에서는 `Task.execute()`가 `Task._execute()`를 호출한다.",
+        "quote": "동기 분기는 `self._execute(task=self, agent=agent, context=context, tools=tools)`의 결과를 반환하고"
+      },
+      {
+        "step": "`Task._execute()`는 선택된 에이전트의 `execute_task()`를 호출한다.",
+        "quote": "agent.execute_task(task=task, context=context, tools=tools)"
+      },
+      {
+        "step": "`Agent.execute_task()`는 프롬프트와 도구 정보를 실행기의 `invoke`에 넘긴다. 기본 계획 모델을 사용하는 경우 모델은 `ChatOpenAI`다.",
+        "quote": "실행기의 상속 메서드 `invoke`에 작업 프롬프트와 도구 이름·설명을 전달한다."
+      }
+    ],
+    "next_file": "src/crewai/agent.py",
+    "file_quote": "`Agent.execute_task()`와 `create_agent_executor()`를 함께 보면 작업 프롬프트가 역할·모델·도구와 결합되어 실행기에 들어가는 지점을 찾을 수 있다.",
+    "limitation": "`src/crewai/agent.py`는 기본 모델 구성과 실행기 호출을 확인할 첫 파일이지, 재시도를 넣을 위치로 확인된 파일은 아니다. 보고서는 상속된 `invoke()`의 내부 연결, OpenAI 속도 제한 예외의 포착 지점, 기존 재시도 동작을 확인하지 않았다. RPM 제어기가 있다는 사실만으로 속도 제한 응답을 재시도한다고 볼 수 없다."
+  }
+}

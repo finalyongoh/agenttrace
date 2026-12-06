@@ -1,0 +1,75 @@
+{
+  "report_hash": "0c24c9b73586d2209cde40c287846f6b458a0b12772682648c341278407358b0",
+  "answer": {
+    "topics": [
+      {
+        "answer": "두 모델의 가격을 비교하는 자연어 작업을 실행할 수 있다. 빠른 시작 예제는 작업 문자열과 채팅 모델을 Agent에 전달하고 실행한다.",
+        "path": "README.md",
+        "anchor": "await agent.run()",
+        "quote": "README의 빠른 시작은 두 모델의 가격을 비교하는 작업 문자열과 `ChatOpenAI` 인스턴스를 `Agent`에 전달하고 `await agent.run()`을 호출한다."
+      },
+      {
+        "answer": "MCP 도구 등록에 진입했을 때 아직 연결되지 않았다면, 같은 클라이언트의 connect()를 호출한다.",
+        "path": "browser_use/mcp/client.py",
+        "anchor": "await self.connect()",
+        "quote": "같은 객체의 `_connected`가 거짓이면 `await self.connect()`로 `client.py:80`에 들어간다."
+      },
+      {
+        "answer": "MCP 서버 모듈은 브라우저 도구를 외부에 공개하고, MCP 클라이언트 모듈은 반대 방향으로 외부 도구를 에이전트 컨트롤러에 등록한다. 두 모듈이 서로를 직접 호출한다는 근거는 없다.",
+        "path": [
+          "browser_use/mcp/server.py",
+          "browser_use/mcp/client.py"
+        ],
+        "anchor": "BrowserUseServer / register_to_controller",
+        "quote": "`browser_use/mcp/server.py`는 브라우저 도구를 외부 클라이언트에 공개하고, `browser_use/mcp/client.py`는 반대로 외부 도구를 에이전트 컨트롤러에 가져온다."
+      },
+      {
+        "answer": "실제 실행 스텝에서 행동을 결정하거나 모델을 호출하는 구체적인 방법은 확인할 수 없다.",
+        "path": null,
+        "anchor": null,
+        "quote": "실제 스텝에서 모델을 어떻게 호출하는지, 모델 응답을 어떤 순서로 검증하고 재시도하는지, 별도의 계획 알고리즘이 실행되는지는 확인되지 않았다."
+      },
+      {
+        "answer": "외부 MCP 도구는 연결된 세션의 call_tool로 호출한다. 매개변수 모델은 None 값을 제외해 변환하고, 원격 호출에는 도구의 원래 이름을 전달한다.",
+        "path": "browser_use/mcp/client.py",
+        "anchor": "await self.session.call_tool(tool.name, tool_params)",
+        "quote": "연결 상태에서는 `tool_params = params.model_dump(exclude_none=True)`를 거쳐 `await self.session.call_tool(tool.name, tool_params)`를 호출한다."
+      },
+      {
+        "answer": "작업 파일은 전용 하위 디렉터리에 두고, 쓰기나 추가 시 메모리 내용을 먼저 갱신한 다음 디스크에 동기화한다.",
+        "path": "browser_use/filesystem/file_system.py",
+        "anchor": "BaseFile.write",
+        "quote": "`FileSystem`은 전용 작업 하위 디렉터리를 준비하고 기본 설정에서는 `todo.md`를 생성한다. `BaseFile.write`와 `append`는 메모리 내용을 업데이트한 뒤 디스크에 동기화한다."
+      },
+      {
+        "answer": "저장소 루트에서 `docker build -f Dockerfile.fast -t browser-use-fast .`로 Fast 이미지를 빌드할 수 있다. 이미지의 시작 설정은 `/data`를 볼륨으로 선언하고 `browseruse` 사용자로 `browser-use`를 실행한다.",
+        "path": "Dockerfile.fast",
+        "anchor": "Dockerfile.fast:2–31",
+        "quote": "`/data` 볼륨을 선언하고 `browseruse` 사용자로 `browser-use`를 시작한다."
+      },
+      {
+        "answer": "MCP 테스트의 등록 예제로 `count_to_n`과 `echo_message`만 선택하고 등록 이름에 `mcp_` 접두사를 붙이는 동작을 검증해 볼 수 있다. 보고서는 최종 단언문이나 테스트 결과를 확인하지 않았다.",
+        "path": "tests/ci/test_mcp_client.py",
+        "anchor": "tests/ci/test_mcp_client.py:392–402",
+        "quote": "`tests/ci/test_mcp_client.py:392–402`의 `count_to_n`, `echo_message`와 `mcp_` 접두사 사용은 이 경계를 검증하기 위한 참고 사례다."
+      }
+    ],
+    "steps": [
+      {
+        "step": "Agent.__init__는 브라우저 관련 객체를 받는 조립 지점이다.",
+        "quote": "`browser_use/agent/service.py`의 `Agent.__init__`가 작업, 채팅 모델, 컨트롤러와 브라우저 객체를 모은다."
+      },
+      {
+        "step": "`browser`로 `BrowserSession`이 들어오면 세션 입력으로 정규화한다.",
+        "quote": "`browser`가 `BrowserSession`이면 세션 입력으로 정규화하며"
+      },
+      {
+        "step": "`page`가 주어지면 그 페이지의 컨텍스트를 사용한다. 이 관계만으로 `browser_context`의 소유권이나 종료 책임을 판단할 수는 없다.",
+        "quote": "`page`가 있으면 `page.context`를 사용한다."
+      }
+    ],
+    "next_file": "browser_use/browser/session.py",
+    "file_quote": "`browser_use/browser/session.py`와 `browser_use/dom/service.py`를 읽어 세션과 DOM 서비스 사이에서 페이지 상태의 데이터 타입과 생성 책임을 찾는다.",
+    "limitation": "다음 파일은 세션 쪽 책임을 조사할 대상으로 명시되어 있지만, 보고서는 세 객체의 전체 책임 분담, 세션 생성·시작·소유권 처리, Agent.browser.close()의 구현을 확인하지 않았다. 따라서 호출 후 실제 브라우저가 남는 이유는 판단할 수 없다."
+  }
+}

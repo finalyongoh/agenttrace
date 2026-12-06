@@ -1,0 +1,80 @@
+{
+  "report_hash": "9575bc72fc231c4552c5ecf5ab62f330f98c345981fc1c16d59882170a8b9d65",
+  "answer": {
+    "topics": [
+      {
+        "answer": "자료 조사 결과를 다음 작성 작업에 넘기는 문제를 해결한다. 순차 실행기는 직전 동기 작업의 반환값을 다음 태스크의 문맥으로 전달한다.",
+        "path": "src/crewai/crew.py",
+        "anchor": "Crew._run_sequential_process",
+        "quote": "`Crew._run_sequential_process`는 직전 동기 작업의 반환값을 `task.execute(context=task_output)`으로 전달한다."
+      },
+      {
+        "answer": "순차 프로세스를 선택한 `Crew.kickoff`는 `_run_sequential_process()`를 호출한다.",
+        "path": "src/crewai/crew.py",
+        "anchor": "204",
+        "quote": "`result = self._run_sequential_process()`"
+      },
+      {
+        "answer": "`src/crewai/task.py`는 담당자·도구·문맥을 확정하고, `src/crewai/agent.py`는 모델 실행을 맡는다. 두 모듈은 `Agent.execute_task` 호출로 연결된다.",
+        "path": "src/crewai/task.py",
+        "anchor": "Task._execute",
+        "quote": "담당자, 도구, 입력 문맥을 확정한 뒤 LLM 실행을 `Agent.execute_task`에 위임한다."
+      },
+      {
+        "answer": "에이전트는 역할·목표·배경을 채운 프롬프트를 `observation` 정지 문자열이 설정된 LLM에 연결하고, 모델 출력을 `CrewAgentParser`로 넘긴다.",
+        "path": "src/crewai/agent.py",
+        "anchor": "Agent.create_agent_executor",
+        "quote": "체인은 역할·목표·배경을 채운 프롬프트, `observation` 정지 문자열을 바인딩한 LLM, `CrewAgentParser` 순서로 연결된다."
+      },
+      {
+        "answer": "연구원의 Serper 검색 도구는 `Agent._parse_tools`에서 `to_langchain()`으로 변환되어 실행기에 연결된다.",
+        "path": "src/crewai/agent.py",
+        "anchor": "Agent._parse_tools",
+        "quote": "README 예제의 `SerperDevTool`은 연구원에게 제공되며, `Agent._parse_tools`는 선택 패키지의 `BaseTool`을 `to_langchain()`으로 변환해 실행기에 연결한다."
+      },
+      {
+        "answer": "태스크는 모델의 원문과 변환 결과를 `TaskOutput`의 별도 필드에 담아 `self.output`에 저장한다.",
+        "path": "src/crewai/task.py",
+        "anchor": "Task._execute",
+        "quote": "`self.output = TaskOutput(description=self.description, exported_output=exported_output, raw_output=result)`을 저장하고"
+      },
+      {
+        "answer": "`OPENAI_MODEL_NAME`을 지정하면 기본 `ChatOpenAI`의 모델명을 바꿀 수 있다. 지정하지 않으면 `gpt-4`를 사용한다.",
+        "path": "src/crewai/agent.py",
+        "anchor": "Agent.llm",
+        "quote": "`Agent.llm`은 기본 `ChatOpenAI`를 만들며 `OPENAI_MODEL_NAME`이 없으면 `gpt-4`를 사용한다."
+      },
+      {
+        "answer": "README의 연구원→작성자 예제를 실행해 첫 연구 결과가 두 번째 작성 태스크의 문맥으로 전달되는지 확인할 수 있다.",
+        "path": "README.md",
+        "anchor": "Getting Started",
+        "quote": "예제에서 두 번째 에이전트가 첫 번째 작업의 결과를 받는 이유를 객체 선언과 실제 호출 양쪽에서 확인할 수 있다."
+      }
+    ],
+    "steps": [
+      {
+        "step": "`Crew.kickoff`는 순차 프로세스에서 `Crew._run_sequential_process`를 호출한다.",
+        "quote": "`result = self._run_sequential_process()`"
+      },
+      {
+        "step": "순차 루프는 현재 문맥을 넘겨 `Task.execute`를 호출한다.",
+        "quote": "`output = task.execute(context=task_output)`"
+      },
+      {
+        "step": "동기 `Task.execute`는 `Task._execute`로 제어를 넘긴다.",
+        "quote": "동기 분기는 `self._execute(task=self, agent=agent, context=context, tools=tools)`를 호출한다."
+      },
+      {
+        "step": "`Task._execute`는 선택된 에이전트의 `execute_task`를 호출한다.",
+        "quote": "`_execute`는 선택된 `agent`를 수신자로 하여 `agent.execute_task(task=task, context=context, tools=tools)`를 호출한다."
+      },
+      {
+        "step": "`Agent.execute_task`는 실행기를 만들고 `invoke`에 프롬프트와 도구 정보를 전달한다. 이곳이 보고서에서 확인된 실행기 호출 경계다.",
+        "quote": "그런 다음 `create_agent_executor`로 실행기를 만들고 `self.agent_executor.invoke`에 프롬프트와 도구 이름·설명을 전달해 `output`을 꺼낸다."
+      }
+    ],
+    "next_file": "src/crewai/agents/executor.py",
+    "file_quote": "`src/crewai/agent.py:170–213`에서 `self.agent_executor.invoke`에 전달하는 프롬프트와 도구 정보를 기준으로 `src/crewai/agents/executor.py`를 읽는다.",
+    "limitation": "`executor.py`는 다음에 읽을 파일이지, 수정 위치로 확인된 파일은 아니다. 보고서는 `invoke` 이후의 내부 반복이나 OpenAI 속도 제한 예외가 발생·처리되는 지점을 확인하지 않았다. `max_rpm` 타이머와 `Converter`의 변환 재시도도 OpenAI 속도 제한 예외를 재시도한다는 근거가 아니다."
+  }
+}

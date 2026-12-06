@@ -1,0 +1,80 @@
+{
+  "report_hash": "44415208ebbbb9d9f5b472bf2cf38a675a9774525692a1ed2ce33710ef57154f",
+  "answer": {
+    "topics": [
+      {
+        "answer": "자연어로 입력한 개발 과제를 한 번의 응답으로 끝내지 않고, 과제별 계획과 상태를 만들어 완료 신호나 반복 한도까지 처리한다.",
+        "path": "opendevin/controller/agent_controller.py",
+        "anchor": "start_loop",
+        "quote": "과제 문자열로 `Plan`과 `State`를 새로 만들고, 완료 신호를 받거나 반복 한도에 도달할 때까지 `step`을 호출한다."
+      },
+      {
+        "answer": "WebSocket 등록 후 세션 관리자의 수신 루프로 제어를 넘기면서 에이전트 관리자의 dispatch를 콜백으로 전달한다.",
+        "path": "opendevin/server/listen.py",
+        "anchor": "websocket_endpoint",
+        "quote": "await session_manager.loop_recv(sid, agent_manager.dispatch)"
+      },
+      {
+        "answer": "`opendevin/server/agent/agent.py`는 클라이언트 과제를 추출해 전달하고, `opendevin/controller/agent_controller.py`는 이를 받아 과제별 반복을 관리한다.",
+        "path": "opendevin/server/agent/agent.py",
+        "anchor": "AgentUnit.start_task",
+        "quote": "`AgentUnit.start_task`는 클라이언트의 `args.task`를 `AgentController.start_loop`에 넘긴다."
+      },
+      {
+        "answer": "기본 MonologueAgent의 step은 과제의 주 목표로 초기화한 뒤, 상태에 담긴 이전 액션·관찰 쌍을 순회하기 시작한다. 최종 행동 선택이나 모델 호출 방식은 확인되지 않았다.",
+        "path": "agenthub/monologue_agent/agent.py",
+        "anchor": "self._initialize(state.plan.main_goal)",
+        "quote": "`step`은 `self._initialize(state.plan.main_goal)`을 호출하고 `state.updated_info`에서 이전 액션·관찰 쌍을 순회하기 시작한다."
+      },
+      {
+        "answer": "LiteLLM을 모델 목록 제공에 사용한다. 모델 목록과 비용 표의 키를 합치고 중복을 제거한다.",
+        "path": "opendevin/server/listen.py",
+        "anchor": "get_litellm_models",
+        "quote": "`get_litellm_models`는 LiteLLM 모델 목록과 비용 표의 키를 합쳐 중복을 제거하고"
+      },
+      {
+        "answer": "컨트롤러는 과제의 계획으로 만든 실행 상태를 인스턴스의 self.state에 할당한 뒤 반복을 시작한다.",
+        "path": "opendevin/controller/agent_controller.py",
+        "anchor": "self.state = State(plan)",
+        "quote": "`plan = Plan(task)`, `self.state = State(plan)` 뒤 `finished = await self.step(i)`를 반복한다."
+      },
+      {
+        "answer": "로컬에서 `make run`을 사용하면 백엔드는 포트 3000, 프런트엔드는 포트 3001을 사용한다. Windows에서는 두 시작 타깃을 따로 실행하도록 안내한다.",
+        "path": "Makefile",
+        "anchor": "run",
+        "quote": "통합 실행은 백엔드 3000과 프런트엔드 3001을 사용하며 Windows에서는 `make start-backend`와 `make start-frontend`를 따로 실행하도록 안내한다."
+      },
+      {
+        "answer": "Agent.step 확장 지점에서 같은 상태 입력을 받아 다른 Action을 반환하는 판단 정책을 시도할 수 있다.",
+        "path": "opendevin/agent.py",
+        "anchor": "Agent.step(state) -> Action",
+        "quote": "`opendevin/agent.py`의 `Agent.step`은 `State`를 받아 `Action`을 반환하는 확장 계약이고"
+      }
+    ],
+    "steps": [
+      {
+        "step": "로컬 준비 단계인 `make build`는 프런트엔드 정적 빌드를 호출하지 않는다.",
+        "quote": "로컬 타깃은 의존성과 개발 환경을 준비하며 `npm run build`를 호출하지 않는다."
+      },
+      {
+        "step": "`make run`은 프런트엔드보다 먼저 Uvicorn 백엔드를 시작한다.",
+        "quote": "`Makefile:127` run · `@poetry run uvicorn opendevin.server.listen:app --port $(BACKEND_PORT) &` → `opendevin/server/listen.py`"
+      },
+      {
+        "step": "그 백엔드의 진입 모듈이 `./frontend/dist`를 정적 경로로 마운트한다.",
+        "quote": "대상 모듈 `opendevin/server/listen.py`는 `agenthub`를 등록 목적으로 가져오고 `app = FastAPI()`와 CORS를 구성하며 `./frontend/dist`를 정적 마운트한다."
+      },
+      {
+        "step": "`make run`은 백엔드 포트 확인이 성공한 뒤에야 프런트엔드 시작 명령을 실행한다.",
+        "quote": "`nc -z localhost 3000`이 성공할 때까지 명시적 시간 제한 없이 대기한 뒤 `frontend`에서 `npm run start -- --port 3001`을 실행한다."
+      },
+      {
+        "step": "별도 Docker 경로에서는 프런트엔드를 빌드한 뒤 산출물을 런타임 이미지에 넣는다.",
+        "quote": "`docker build -t opendevin-app -f container/Dockerfile .`은 Node 단계에서 `npm run make-i18n && npm run build`를 수행하고 `frontend/dist`를 Python 런타임에 담은 앱 이미지를 만든다."
+      }
+    ],
+    "next_file": "frontend/package.json",
+    "file_quote": "`frontend/package.json`의 `scripts.start`를 확인해 로컬 개발 서버의 실제 기동 방식과 정적 `dist` 사용 조건을 구분한다.",
+    "limitation": "로컬 `make build`가 정적 빌드를 하지 않고 백엔드가 `dist`를 마운트한다는 점은 확인된다. 다만 `dist`가 없을 때 백엔드 기동이 실제로 실패하는지와 `scripts.start`의 본문은 확인되지 않아, 개발 모드에서도 사전 빌드가 필수라고 단정할 수 없다."
+  }
+}

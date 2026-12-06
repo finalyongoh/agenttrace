@@ -1,0 +1,62 @@
+{
+  "browser": {
+    "lookup_turns": 2,
+    "initial_files": 15,
+    "base_tokens": 20930,
+    "usable_input": 27648,
+    "remaining_before_navigation": 5667,
+    "available": [
+      "read_file",
+      "search_code",
+      "locate_files"
+    ]
+  },
+  "openhands": {
+    "lookup_turns": 2,
+    "initial_files": 15,
+    "base_tokens": 12343,
+    "usable_input": 27648,
+    "remaining_before_navigation": 14254,
+    "available": [
+      "read_file",
+      "search_code",
+      "locate_files"
+    ]
+  },
+  "crew": {
+    "lookup_turns": 2,
+    "initial_files": 15,
+    "base_tokens": 14229,
+    "usable_input": 27648,
+    "remaining_before_navigation": 12368,
+    "available": [
+      "read_file",
+      "search_code",
+      "locate_files"
+    ]
+  },
+  "aider": {
+    "lookup_turns": 2,
+    "initial_files": 15,
+    "base_tokens": 19305,
+    "usable_input": 27648,
+    "remaining_before_navigation": 7292,
+    "available": [
+      "read_file",
+      "search_code",
+      "locate_files"
+    ]
+  },
+  "dify": {
+    "lookup_turns": 2,
+    "initial_files": 15,
+    "base_tokens": 18144,
+    "usable_input": 27648,
+    "remaining_before_navigation": 8453,
+    "available": [
+      "read_file",
+      "search_code",
+      "locate_files"
+    ]
+  }
+}

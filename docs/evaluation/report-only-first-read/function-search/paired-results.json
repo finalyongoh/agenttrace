@@ -1,0 +1,174 @@
+{
+  "differences": [
+    0,
+    0,
+    0,
+    1
+  ],
+  "paired_p": 1.0,
+  "excluded": [
+    "browser"
+  ],
+  "records": {
+    "crew": {
+      "file": {
+        "topics": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "anchors": [
+          true,
+          true,
+          false
+        ],
+        "next_file": true,
+        "reason": "순차 전달, Task 위임과 출력, 기본 모델 및 도구 변환을 crew.py:240, task.py:160,168, agent.py:108,197,281,327에서 확인했다. 후속 실행기 파일은 유효하나 plan 내부 분기 설명은 없다."
+      },
+      "current": {
+        "topics": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "anchors": [
+          true,
+          true,
+          false
+        ],
+        "next_file": true,
+        "reason": "crew.py:204,240과 task.py:160,168에서 실행·상태를 확인. agent.py:108,197,281 및 instructor.py:48, README 예제가 나머지 주장을 지지한다. plan과 파서/429의 구분은 빠졌다."
+      }
+    },
+    "aider": {
+      "current": {
+        "topics": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "anchors": [
+          false,
+          false,
+          false
+        ],
+        "next_file": false,
+        "reason": "편집 블록 적용과 상속된 Coder 호출, 커밋 메시지 요청, 웹 스크래퍼, 세션 승계 및 cmd_ 확장 경로를 확인했다. repo-map 사용 설명은 있었지만 언어 파서/쿼리, def/ref 추출, 그래프 순위의 연결과 다음 파일은 빠졌다."
+      },
+      "file": {
+        "topics": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "anchors": [
+          false,
+          false,
+          false
+        ],
+        "next_file": false,
+        "reason": "apply_updates, cmd_commit, LazyLiteLLM, Coder.create, README 설치와 명령 발견 규칙을 커밋과 대조했다. 레포맵의 개념적 역할을 넘는 언어 쿼리 처리·다음 파일 근거는 없었다."
+      }
+    },
+    "openhands": {
+      "file": {
+        "topics": [
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "anchors": [
+          true,
+          false,
+          false
+        ],
+        "next_file": false,
+        "reason": "파일 조회·트리·Redux·직렬화 테스트가 원문과 일치한다. 모델 동작은 기권. 이슈 답변은 의존성/번역 산출물과 번들 빌드 생략을 구분했지만 Uvicorn 모듈과 dist 부재의 실패를 설명하지 못했다. Development.md는 지정 정답 밖이다."
+      },
+      "current": {
+        "topics": [
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "anchors": [
+          false,
+          true,
+          false
+        ],
+        "next_file": true,
+        "reason": "등록/디스패치, 계획 루프와 포트 설정을 소스에서 확인했다. 모델 행동 질문은 초기화와 이력 순회까지만 답했다. 실제 이슈는 Uvicorn의 listen:app 선행 기동을 인용했으나 로컬 번역 단계와 dist 부재 실패를 명시하지 못했다."
+      }
+    },
+    "dify": {
+      "file": {
+        "topics": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "anchors": [
+          false,
+          false,
+          false
+        ],
+        "next_file": false,
+        "reason": "Docker 엔트리·편집 상태·개별 노드 검증이 해당 원문에 있다. 에이전트는 기권. 외부 연동 답변은 Dify 내부 singleNodeRun 서비스 호출까지만 확인해 외부 서비스와의 연결 방법을 제시하지 못했다. 추천 질문 경로에는 기권했다."
+      },
+      "current": {
+        "topics": [
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "anchors": [
+          false,
+          false,
+          false
+        ],
+        "next_file": false,
+        "reason": "서비스→엔진 호출, 실패 레코드 커밋, HTTP 노드의 헤더/인증/타임아웃 구성과 타입 확장점이 원문과 맞는다. 에이전트 동작 및 추천 질문 흐름에는 기권했다."
+      }
+    }
+  }
+}

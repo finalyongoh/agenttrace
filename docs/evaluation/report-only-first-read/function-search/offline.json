@@ -1,0 +1,488 @@
+{
+  "replay_totals": {
+    "file": {
+      "first": 2,
+      "any": 5,
+      "gold_files": 6,
+      "exact_reference_line": 2
+    },
+    "function": {
+      "first": 2,
+      "any": 2,
+      "gold_files": 3,
+      "exact_reference_line": 0
+    }
+  },
+  "archive_visible_verified": {
+    "project-purpose": 1,
+    "execution-flow": 2,
+    "architecture-and-modules": 2,
+    "agent-and-llm": 3,
+    "tools-and-integrations": 3,
+    "state-and-storage": 3,
+    "configuration-and-deployment": 2,
+    "examples-and-tests": 0
+  },
+  "records": [
+    {
+      "key": "browser",
+      "commit": "eb3a82a87d32605abe30041271023cb2b6cd5dc5",
+      "archived_areas": {
+        "project-purpose": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "README.md"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "execution-flow": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "browser_use/agent/service.py"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "architecture-and-modules": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "browser_use/agent/service.py",
+            "browser_use/controller/service.py",
+            "browser_use/llm/__init__.py"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "agent-and-llm": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "browser_use/agent/service.py",
+            "browser_use/llm/openai/chat.py"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "tools-and-integrations": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "README.md",
+            "browser_use/controller/service.py",
+            "browser_use/mcp/client.py"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "state-and-storage": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "browser_use/agent/service.py",
+            "browser_use/agent/views.py",
+            "browser_use/filesystem/file_system.py"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "configuration-and-deployment": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "README.md",
+            "pyproject.toml"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "examples-and-tests": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "README.md",
+            "examples/use-cases/shopping.py"
+          ],
+          "verified_source_and_visible_path": []
+        }
+      },
+      "replay": {
+        "file": {
+          "first": true,
+          "any": true,
+          "gold_files": [
+            "browser_use/agent/service.py",
+            "browser_use/browser/session.py"
+          ],
+          "exact_reference_line": []
+        },
+        "function": {
+          "first": true,
+          "any": true,
+          "gold_files": [
+            "browser_use/agent/service.py",
+            "browser_use/browser/session.py"
+          ],
+          "exact_reference_line": []
+        }
+      }
+    },
+    {
+      "key": "openhands",
+      "commit": "2491a3524e9b112ef9fe4d5059161ec3f85cbc69",
+      "archived_areas": {
+        "project-purpose": {
+          "linked": 2,
+          "linked_paths_visible": [],
+          "verified_source_and_visible_path": []
+        },
+        "execution-flow": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "opendevin/server/listen.py"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "architecture-and-modules": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "opendevin/server/agent/manager.py",
+            "opendevin/server/listen.py"
+          ],
+          "verified_source_and_visible_path": [
+            "opendevin/server/agent/manager.py",
+            "opendevin/server/listen.py"
+          ]
+        },
+        "agent-and-llm": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "agenthub/__init__.py",
+            "opendevin/llm/llm.py"
+          ],
+          "verified_source_and_visible_path": [
+            "agenthub/__init__.py",
+            "opendevin/llm/llm.py"
+          ]
+        },
+        "tools-and-integrations": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "frontend/src/App.tsx",
+            "opendevin/server/listen.py"
+          ],
+          "verified_source_and_visible_path": [
+            "frontend/src/App.tsx",
+            "opendevin/server/listen.py"
+          ]
+        },
+        "state-and-storage": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "frontend/src/state/chatSlice.ts",
+            "opendevin/server/session/msg_stack.py"
+          ],
+          "verified_source_and_visible_path": [
+            "frontend/src/state/chatSlice.ts"
+          ]
+        },
+        "configuration-and-deployment": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "Makefile",
+            "container/Dockerfile"
+          ],
+          "verified_source_and_visible_path": [
+            "Makefile",
+            "container/Dockerfile"
+          ]
+        },
+        "examples-and-tests": {
+          "linked": 2,
+          "linked_paths_visible": [],
+          "verified_source_and_visible_path": []
+        }
+      },
+      "replay": {
+        "file": {
+          "first": false,
+          "any": true,
+          "gold_files": [
+            "frontend/package.json"
+          ],
+          "exact_reference_line": [
+            "frontend/package.json"
+          ]
+        },
+        "function": {
+          "first": false,
+          "any": false,
+          "gold_files": [],
+          "exact_reference_line": []
+        }
+      }
+    },
+    {
+      "key": "crew",
+      "commit": "128ce919514bcac76062f36fe14b49eb283eb7dc",
+      "archived_areas": {
+        "project-purpose": {
+          "linked": 2,
+          "linked_paths_visible": [],
+          "verified_source_and_visible_path": []
+        },
+        "execution-flow": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "src/crewai/crew.py",
+            "src/crewai/task.py"
+          ],
+          "verified_source_and_visible_path": [
+            "src/crewai/crew.py",
+            "src/crewai/task.py"
+          ]
+        },
+        "architecture-and-modules": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "src/crewai/agent.py",
+            "src/crewai/crew.py",
+            "src/crewai/task.py"
+          ],
+          "verified_source_and_visible_path": [
+            "src/crewai/agent.py",
+            "src/crewai/crew.py",
+            "src/crewai/task.py"
+          ]
+        },
+        "agent-and-llm": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "src/crewai/agent.py"
+          ],
+          "verified_source_and_visible_path": [
+            "src/crewai/agent.py"
+          ]
+        },
+        "tools-and-integrations": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "src/crewai/agent.py"
+          ],
+          "verified_source_and_visible_path": [
+            "src/crewai/agent.py"
+          ]
+        },
+        "state-and-storage": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "src/crewai/agents/cache/cache_handler.py",
+            "src/crewai/tasks/task_output.py"
+          ],
+          "verified_source_and_visible_path": [
+            "src/crewai/agents/cache/cache_handler.py",
+            "src/crewai/tasks/task_output.py"
+          ]
+        },
+        "configuration-and-deployment": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "src/crewai/crew.py"
+          ],
+          "verified_source_and_visible_path": [
+            "src/crewai/crew.py"
+          ]
+        },
+        "examples-and-tests": {
+          "linked": 2,
+          "linked_paths_visible": [],
+          "verified_source_and_visible_path": []
+        }
+      },
+      "replay": {
+        "file": {
+          "first": false,
+          "any": true,
+          "gold_files": [
+            "src/crewai/agent.py"
+          ],
+          "exact_reference_line": []
+        },
+        "function": {
+          "first": false,
+          "any": false,
+          "gold_files": [],
+          "exact_reference_line": []
+        }
+      }
+    },
+    {
+      "key": "aider",
+      "commit": "fcf83cb9eecd0afcf0cc53b24bffe171f52251fe",
+      "archived_areas": {
+        "project-purpose": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "README.md"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "execution-flow": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "aider/coders/base_coder.py",
+            "aider/commands.py",
+            "aider/main.py"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "architecture-and-modules": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "aider/coders/base_coder.py",
+            "aider/commands.py",
+            "aider/repo.py"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "agent-and-llm": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "aider/llm.py"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "tools-and-integrations": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "aider/commands.py",
+            "aider/repo.py",
+            "aider/scrape.py"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "state-and-storage": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "aider/coders/base_coder.py",
+            "aider/io.py"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "configuration-and-deployment": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "aider/main.py",
+            "pyproject.toml"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "examples-and-tests": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "tests/basic/test_coder.py",
+            "tests/basic/test_commands.py"
+          ],
+          "verified_source_and_visible_path": []
+        }
+      },
+      "replay": {
+        "file": {
+          "first": true,
+          "any": true,
+          "gold_files": [
+            "aider/repomap.py"
+          ],
+          "exact_reference_line": []
+        },
+        "function": {
+          "first": true,
+          "any": true,
+          "gold_files": [
+            "aider/repomap.py"
+          ],
+          "exact_reference_line": []
+        }
+      }
+    },
+    {
+      "key": "dify",
+      "commit": "25b0a97851c143a9252594d9949f38334a5b06cb",
+      "archived_areas": {
+        "project-purpose": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "README.md"
+          ],
+          "verified_source_and_visible_path": [
+            "README.md"
+          ]
+        },
+        "execution-flow": {
+          "linked": 3,
+          "linked_paths_visible": [
+            "api/app.py",
+            "web/app/components/app/configuration/index.tsx"
+          ],
+          "verified_source_and_visible_path": [
+            "api/app.py",
+            "web/app/components/app/configuration/index.tsx"
+          ]
+        },
+        "architecture-and-modules": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "api/controllers/console/app"
+          ],
+          "verified_source_and_visible_path": []
+        },
+        "agent-and-llm": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "README.md",
+            "api/controllers/console/app/agent.py"
+          ],
+          "verified_source_and_visible_path": [
+            "README.md",
+            "api/controllers/console/app/agent.py"
+          ]
+        },
+        "tools-and-integrations": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "README.md",
+            "api/core/tools"
+          ],
+          "verified_source_and_visible_path": [
+            "README.md"
+          ]
+        },
+        "state-and-storage": {
+          "linked": 2,
+          "linked_paths_visible": [
+            "web/app/components/workflow/store.ts"
+          ],
+          "verified_source_and_visible_path": [
+            "web/app/components/workflow/store.ts"
+          ]
+        },
+        "configuration-and-deployment": {
+          "linked": 2,
+          "linked_paths_visible": [],
+          "verified_source_and_visible_path": []
+        },
+        "examples-and-tests": {
+          "linked": 2,
+          "linked_paths_visible": [],
+          "verified_source_and_visible_path": []
+        }
+      },
+      "replay": {
+        "file": {
+          "first": false,
+          "any": true,
+          "gold_files": [
+            "web/app/components/workflow/panel/debug-and-preview/chat-wrapper.tsx"
+          ],
+          "exact_reference_line": [
+            "web/app/components/workflow/panel/debug-and-preview/chat-wrapper.tsx"
+          ]
+        },
+        "function": {
+          "first": false,
+          "any": false,
+          "gold_files": [],
+          "exact_reference_line": []
+        }
+      }
+    }
+  ]
+}

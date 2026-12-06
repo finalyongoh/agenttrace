@@ -1,0 +1,1134 @@
+{
+  "cases": 48,
+  "totals": {
+    "new": {
+      "file": 41,
+      "file_name": 39,
+      "grounded_function": 37,
+      "input": 190382,
+      "output": 3618,
+      "estimated_usd": 0.2815139
+    },
+    "aider": {
+      "file": 35,
+      "file_name": 31,
+      "grounded_function": 26,
+      "input": 264585,
+      "output": 3558,
+      "estimated_usd": 0.56475
+    }
+  },
+  "new_only": 15,
+  "aider_only": 4,
+  "paired_p": 0.0192108154296875,
+  "primary_passed": true,
+  "cumulative_calls": 2064,
+  "cumulative_estimated_usd": 12.6537466,
+  "cumulative_upper_usd": 15.5506246,
+  "records": [
+    {
+      "id": "c71bc335127c96c92c39",
+      "repo": "pyg-team/pytorch_geometric",
+      "language": "python",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4651,
+          "output": 52,
+          "estimated_usd": 0.0063526
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5939,
+          "output": 52,
+          "estimated_usd": 0.012398
+        }
+      }
+    },
+    {
+      "id": "f8b890c285d02df8e9cd",
+      "repo": "reactive-python/reactpy",
+      "language": "python",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3956,
+          "output": 73,
+          "estimated_usd": 0.0057692
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": false,
+          "input": 5551,
+          "output": 62,
+          "estimated_usd": 0.011722
+        }
+      }
+    },
+    {
+      "id": "e378124a91ec8fdbe4d6",
+      "repo": "ethereum/web3.py",
+      "language": "python",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4431,
+          "output": 71,
+          "estimated_usd": 0.0062337
+        },
+        "aider": {
+          "file": true,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5660,
+          "output": 70,
+          "estimated_usd": 0.01202
+        }
+      }
+    },
+    {
+      "id": "c14ef933d1c848c33157",
+      "repo": "mlc-ai/mlc-llm",
+      "language": "python",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4628,
+          "output": 77,
+          "estimated_usd": 0.0064881999999999995
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5835,
+          "output": 96,
+          "estimated_usd": 0.012629999999999999
+        }
+      }
+    },
+    {
+      "id": "4c8ca3258406ebcabd1e",
+      "repo": "python-poetry/poetry",
+      "language": "python",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3561,
+          "output": 91,
+          "estimated_usd": 0.005442300000000001
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5554,
+          "output": 118,
+          "estimated_usd": 0.012288
+        }
+      }
+    },
+    {
+      "id": "b155bb92044db84e48fd",
+      "repo": "openai/openai-python",
+      "language": "python",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4202,
+          "output": 65,
+          "estimated_usd": 0.0054972
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5042,
+          "output": 52,
+          "estimated_usd": 0.010603999999999999
+        }
+      }
+    },
+    {
+      "id": "d478c5be39497c853fe3",
+      "repo": "psf/black",
+      "language": "python",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4441,
+          "output": 54,
+          "estimated_usd": 0.006097
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5660,
+          "output": 46,
+          "estimated_usd": 0.011779999999999999
+        }
+      }
+    },
+    {
+      "id": "777fc407b5f1bf033151",
+      "repo": "marshmallow-code/marshmallow",
+      "language": "python",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4247,
+          "output": 62,
+          "estimated_usd": 0.0058536000000000005
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5428,
+          "output": 62,
+          "estimated_usd": 0.011476
+        }
+      }
+    },
+    {
+      "id": "3631569e0b46be43a8fe",
+      "repo": "sass/node-sass",
+      "language": "cpp",
+      "scores": {
+        "new": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5282,
+          "output": 94,
+          "estimated_usd": 0.0072442
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5787,
+          "output": 67,
+          "estimated_usd": 0.012244
+        }
+      }
+    },
+    {
+      "id": "c5d1b3dd60c3e2ebb32a",
+      "repo": "ml-explore/mlx",
+      "language": "cpp",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4629,
+          "output": 66,
+          "estimated_usd": 0.0064486000000000005
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5593,
+          "output": 61,
+          "estimated_usd": 0.011796000000000001
+        }
+      }
+    },
+    {
+      "id": "73db57bbf7e8677a5457",
+      "repo": "ClickHouse/clickhouse-cpp",
+      "language": "cpp",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4801,
+          "output": 61,
+          "estimated_usd": 0.0065374000000000005
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5554,
+          "output": 47,
+          "estimated_usd": 0.011578
+        }
+      }
+    },
+    {
+      "id": "31f9e50241594a3c7ce2",
+      "repo": "WasmEdge/WasmEdge",
+      "language": "cpp",
+      "scores": {
+        "new": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5480,
+          "output": 87,
+          "estimated_usd": 0.0075892
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5648,
+          "output": 81,
+          "estimated_usd": 0.012106
+        }
+      }
+    },
+    {
+      "id": "f54afef679c20813391c",
+      "repo": "skypjack/uvw",
+      "language": "cpp",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": false,
+          "input": 4928,
+          "output": 121,
+          "estimated_usd": 0.007307800000000001
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5363,
+          "output": 73,
+          "estimated_usd": 0.011456000000000001
+        }
+      }
+    },
+    {
+      "id": "a7dcce9865b95449691f",
+      "repo": "oatpp/oatpp",
+      "language": "cpp",
+      "scores": {
+        "new": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5089,
+          "output": 134,
+          "estimated_usd": 0.007566
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5079,
+          "output": 131,
+          "estimated_usd": 0.011467999999999999
+        }
+      }
+    },
+    {
+      "id": "1ecee2c83c46fc026508",
+      "repo": "drogonframework/drogon",
+      "language": "cpp",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": false,
+          "input": 4794,
+          "output": 66,
+          "estimated_usd": 0.0065639
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": false,
+          "input": 5719,
+          "output": 78,
+          "estimated_usd": 0.012218
+        }
+      }
+    },
+    {
+      "id": "e927cc3573b08e4991df",
+      "repo": "scylladb/seastar",
+      "language": "cpp",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 1415,
+          "output": 68,
+          "estimated_usd": 0.00351
+        },
+        "aider": {
+          "file": true,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5672,
+          "output": 69,
+          "estimated_usd": 0.012034
+        }
+      }
+    },
+    {
+      "id": "3870b1a42cf790c43ef1",
+      "repo": "palantir/palantir-java-format",
+      "language": "java",
+      "scores": {
+        "new": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 3447,
+          "output": 94,
+          "estimated_usd": 0.0053659
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5474,
+          "output": 176,
+          "estimated_usd": 0.012708
+        }
+      }
+    },
+    {
+      "id": "800551c4766bce588a43",
+      "repo": "karatelabs/karate",
+      "language": "java",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3596,
+          "output": 94,
+          "estimated_usd": 0.0056107
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5398,
+          "output": 86,
+          "estimated_usd": 0.011656
+        }
+      }
+    },
+    {
+      "id": "6f438f62a3cc797f76aa",
+      "repo": "microsoft/mssql-jdbc",
+      "language": "java",
+      "scores": {
+        "new": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 3756,
+          "output": 92,
+          "estimated_usd": 0.0050462
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5486,
+          "output": 64,
+          "estimated_usd": 0.011612
+        }
+      }
+    },
+    {
+      "id": "36626fe41ea47c8d401e",
+      "repo": "microsoft/gctoolkit",
+      "language": "java",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 2981,
+          "output": 120,
+          "estimated_usd": 0.007162
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5532,
+          "output": 87,
+          "estimated_usd": 0.011934
+        }
+      }
+    },
+    {
+      "id": "b14c85251ae68ac89ef7",
+      "repo": "apache/flink-ml",
+      "language": "java",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4302,
+          "output": 96,
+          "estimated_usd": 0.0063777
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5752,
+          "output": 79,
+          "estimated_usd": 0.012294
+        }
+      }
+    },
+    {
+      "id": "710f91350c552b820c26",
+      "repo": "GoogleContainerTools/jib",
+      "language": "java",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3781,
+          "output": 90,
+          "estimated_usd": 0.0057488
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5635,
+          "output": 90,
+          "estimated_usd": 0.01217
+        }
+      }
+    },
+    {
+      "id": "703dba9210ef4c897b5a",
+      "repo": "google/conscrypt",
+      "language": "java",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 2843,
+          "output": 70,
+          "estimated_usd": 0.0044157
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": false,
+          "input": 5351,
+          "output": 79,
+          "estimated_usd": 0.011491999999999999
+        }
+      }
+    },
+    {
+      "id": "149818fb8f5f9b1788d8",
+      "repo": "google/gson",
+      "language": "java",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 2807,
+          "output": 75,
+          "estimated_usd": 0.006364
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5500,
+          "output": 74,
+          "estimated_usd": 0.01174
+        }
+      }
+    },
+    {
+      "id": "356851876f051f3bd414",
+      "repo": "cheeriojs/cheerio",
+      "language": "typescript",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3831,
+          "output": 57,
+          "estimated_usd": 0.0054656
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5653,
+          "output": 57,
+          "estimated_usd": 0.011876000000000001
+        }
+      }
+    },
+    {
+      "id": "0eb7516d79873e1d3160",
+      "repo": "firebase/firebase-admin-node",
+      "language": "typescript",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3858,
+          "output": 68,
+          "estimated_usd": 0.005603
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5613,
+          "output": 69,
+          "estimated_usd": 0.011916
+        }
+      }
+    },
+    {
+      "id": "6b4fee45043cffe33fdd",
+      "repo": "openai/openai-node",
+      "language": "typescript",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4087,
+          "output": 73,
+          "estimated_usd": 0.0059191
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5033,
+          "output": 114,
+          "estimated_usd": 0.011206
+        }
+      }
+    },
+    {
+      "id": "3000bec1c1957d05bc1d",
+      "repo": "mrdoob/three.js",
+      "language": "typescript",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3654,
+          "output": 61,
+          "estimated_usd": 0.0051801
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5415,
+          "output": 59,
+          "estimated_usd": 0.01142
+        }
+      }
+    },
+    {
+      "id": "96477aa7143a4c9bdee4",
+      "repo": "date-fns/date-fns",
+      "language": "typescript",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3786,
+          "output": 64,
+          "estimated_usd": 0.0053259
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5622,
+          "output": 138,
+          "estimated_usd": 0.012624
+        }
+      }
+    },
+    {
+      "id": "2262d483d21d1d68fbc4",
+      "repo": "langchain-ai/langchainjs",
+      "language": "typescript",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3438,
+          "output": 63,
+          "estimated_usd": 0.0049961
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5520,
+          "output": 50,
+          "estimated_usd": 0.01154
+        }
+      }
+    },
+    {
+      "id": "61ac7df310f38fadb06d",
+      "repo": "expressjs/express",
+      "language": "typescript",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3332,
+          "output": 44,
+          "estimated_usd": 0.0046017
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5524,
+          "output": 97,
+          "estimated_usd": 0.012018000000000001
+        }
+      }
+    },
+    {
+      "id": "2a240e1026e1396bcdb1",
+      "repo": "umami-software/umami",
+      "language": "typescript",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4017,
+          "output": 128,
+          "estimated_usd": 0.0064089
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5493,
+          "output": 71,
+          "estimated_usd": 0.011696
+        }
+      }
+    },
+    {
+      "id": "1666459dada0e3c7bae6",
+      "repo": "alacritty/alacritty",
+      "language": "rust",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4530,
+          "output": 58,
+          "estimated_usd": 0.0062732
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5750,
+          "output": 58,
+          "estimated_usd": 0.01208
+        }
+      }
+    },
+    {
+      "id": "ae7684723dabddfd06b0",
+      "repo": "AFLplusplus/LibAFL",
+      "language": "rust",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4014,
+          "output": 61,
+          "estimated_usd": 0.005655
+        },
+        "aider": {
+          "file": true,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5592,
+          "output": 71,
+          "estimated_usd": 0.011894
+        }
+      }
+    },
+    {
+      "id": "c5fec3f5dadb078188fc",
+      "repo": "tokio-rs/tracing",
+      "language": "rust",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 2917,
+          "output": 82,
+          "estimated_usd": 0.006654
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": false,
+          "input": 5539,
+          "output": 59,
+          "estimated_usd": 0.011668
+        }
+      }
+    },
+    {
+      "id": "6159fe47a93c0cb78fc4",
+      "repo": "serde-rs/serde",
+      "language": "rust",
+      "scores": {
+        "new": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 3404,
+          "output": 125,
+          "estimated_usd": 0.0056526
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5540,
+          "output": 78,
+          "estimated_usd": 0.011859999999999999
+        }
+      }
+    },
+    {
+      "id": "904800b636b3e86a24dd",
+      "repo": "cloudflare/pingora",
+      "language": "rust",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3487,
+          "output": 118,
+          "estimated_usd": 0.005786599999999999
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5312,
+          "output": 91,
+          "estimated_usd": 0.011533999999999999
+        }
+      }
+    },
+    {
+      "id": "362530d7b53e477ff2ba",
+      "repo": "rust-bakery/nom",
+      "language": "rust",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4208,
+          "output": 59,
+          "estimated_usd": 0.0059641
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5722,
+          "output": 47,
+          "estimated_usd": 0.011914000000000001
+        }
+      }
+    },
+    {
+      "id": "2795ff799ba58c26b58e",
+      "repo": "helix-editor/helix",
+      "language": "rust",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5536,
+          "output": 59,
+          "estimated_usd": 0.0072084
+        },
+        "aider": {
+          "file": true,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5257,
+          "output": 47,
+          "estimated_usd": 0.010984
+        }
+      }
+    },
+    {
+      "id": "26dfaa0ccee7fd212b51",
+      "repo": "seanmonstar/warp",
+      "language": "rust",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3378,
+          "output": 44,
+          "estimated_usd": 0.0047222
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5144,
+          "output": 43,
+          "estimated_usd": 0.010718
+        }
+      }
+    },
+    {
+      "id": "4fef914406b9a49bf57a",
+      "repo": "zeromicro/go-zero",
+      "language": "go",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4205,
+          "output": 54,
+          "estimated_usd": 0.0057941
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5403,
+          "output": 63,
+          "estimated_usd": 0.011436
+        }
+      }
+    },
+    {
+      "id": "77a120a0a1b89b125f79",
+      "repo": "nsqio/nsq",
+      "language": "go",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3053,
+          "output": 48,
+          "estimated_usd": 0.0044066999999999995
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": false,
+          "input": 4925,
+          "output": 43,
+          "estimated_usd": 0.010280000000000001
+        }
+      }
+    },
+    {
+      "id": "72e1433b0903b6126efd",
+      "repo": "fatedier/frp",
+      "language": "go",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3727,
+          "output": 60,
+          "estimated_usd": 0.0053503000000000005
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5527,
+          "output": 44,
+          "estimated_usd": 0.011494
+        }
+      }
+    },
+    {
+      "id": "1feade924bedd8c344a2",
+      "repo": "iawia002/lux",
+      "language": "go",
+      "scores": {
+        "new": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 4018,
+          "output": 65,
+          "estimated_usd": 0.0054788
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5639,
+          "output": 98,
+          "estimated_usd": 0.012258
+        }
+      }
+    },
+    {
+      "id": "2c8bd6e3dcaa24515ecd",
+      "repo": "schollz/croc",
+      "language": "go",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3477,
+          "output": 46,
+          "estimated_usd": 0.0048984
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5448,
+          "output": 46,
+          "estimated_usd": 0.011356000000000002
+        }
+      }
+    },
+    {
+      "id": "178aabb5a4b773fa95c9",
+      "repo": "jesseduffield/lazydocker",
+      "language": "go",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4087,
+          "output": 80,
+          "estimated_usd": 0.005905499999999999
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5554,
+          "output": 56,
+          "estimated_usd": 0.011668
+        }
+      }
+    },
+    {
+      "id": "89ba87553548fb0f4122",
+      "repo": "projectdiscovery/nuclei",
+      "language": "go",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 3921,
+          "output": 67,
+          "estimated_usd": 0.0055461
+        },
+        "aider": {
+          "file": false,
+          "file_name": false,
+          "grounded_function": false,
+          "input": 5645,
+          "output": 98,
+          "estimated_usd": 0.01227
+        }
+      }
+    },
+    {
+      "id": "6766ddcace641e58e6c7",
+      "repo": "lima-vm/lima",
+      "language": "go",
+      "scores": {
+        "new": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 4369,
+          "output": 61,
+          "estimated_usd": 0.0061256
+        },
+        "aider": {
+          "file": true,
+          "file_name": true,
+          "grounded_function": true,
+          "input": 5503,
+          "output": 61,
+          "estimated_usd": 0.011616000000000001
+        }
+      }
+    }
+  ]
+}
