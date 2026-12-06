@@ -123,3 +123,27 @@ def test_filter_blobs_tags_all_correctly():
     assert filtered[0].get("is_critical_config") is False
     assert filtered[1].get("is_critical_config") is False
     assert filtered[2].get("is_critical_config") is True
+
+
+def test_github_tree_keeps_regular_protected_manifests_within_size_limit(monkeypatch):
+    import httpx
+
+    from agenttrace.agents.analysis.github_provider import MAX_FILE_SIZE, GitHubInputProvider
+
+    blobs = [
+        {"path": "cmd/Makefile", "type": "blob", "mode": "100644", "size": 34},
+        {"path": "nested/go.mod", "type": "blob", "mode": "100644", "size": MAX_FILE_SIZE},
+        {"path": "large/go.mod", "type": "blob", "mode": "100644", "size": MAX_FILE_SIZE + 1},
+        {"path": "link.py", "type": "blob", "mode": "120000", "size": 9},
+        {"path": "src/app.py", "type": "blob", "mode": "100755", "size": 110},
+    ]
+    with httpx.Client(
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json={"tree": blobs}))
+    ) as client:
+        monkeypatch.setattr(httpx, "Client", lambda **_: client)
+        rows = GitHubInputProvider().load_tree_metadata("https://github.com/org/project", "abc")
+    assert {row["path"]: row["is_critical_config"] for row in rows} == {
+        "cmd/Makefile": True,
+        "nested/go.mod": True,
+        "src/app.py": False,
+    }

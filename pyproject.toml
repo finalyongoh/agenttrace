@@ -54,7 +54,7 @@ include = ["agenttrace*"]
 exclude = ["data*", "tests*", "docs*"]
 
 [tool.setuptools.package-data]
-"agenttrace.agents.analysis" = ["prompts/*.md"]
+"agenttrace.agents.analysis" = ["prompts/*.md", "queries/*.scm"]
 "agenttrace.agents.summary" = ["prompt.md"]
 "agenttrace.agents.reports" = ["prompt.md"]
 

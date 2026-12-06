@@ -346,14 +346,10 @@ def test_area_explorer_hydrates_agent_evidence_from_source_file(monkeypatch, tmp
         agent_type="ToolUse",
     )
 
-    mock_compiled = MagicMock()
-    mock_compiled.invoke.return_value = {"structured_response": mock_structured, "messages": []}
-    monkeypatch.setattr(ae_module, "build_openai_analysis_model", lambda: MagicMock())
+    model = MagicMock()
+    model.with_structured_output.return_value.invoke.return_value = mock_structured
+    monkeypatch.setattr(ae_module, "build_openai_analysis_model", lambda: model)
     monkeypatch.setattr(ae_module, "get_settings", lambda: MagicMock(openai_api_key="fake-key"))
-
-    import langchain.agents
-
-    monkeypatch.setattr(langchain.agents, "create_agent", MagicMock(return_value=mock_compiled))
 
     result = area_explorer(
         {
@@ -375,6 +371,7 @@ def test_area_explorer_hydrates_agent_evidence_from_source_file(monkeypatch, tmp
     )
 
     assert "evidence_refs" in result
+    model.bind_tools.assert_not_called()
     ref = result["evidence_refs"][0]
     assert ref["content_excerpt"] == "def create_agent():\n    return {'tool': 'search'}"
     assert ref["line_start"] == 1
@@ -429,3 +426,321 @@ def test_area_explorer_can_skip_agent_and_use_fallback(monkeypatch, tmp_path):
     assert "agent_type" in result
     assert result["agent_type"] == "MCP"
     assert called["create_agent"] is False
+
+
+def test_lookup_follows_calls_from_previous_reads_and_can_use_the_full_file(tmp_path):
+    from agenttrace.agents.analysis.nodes.area_explorer import _follow_flow_locations
+
+    files = {f"unit{i}.py": {} for i in range(5)}
+    for path in files:
+        (tmp_path / path).write_text("# available\n")
+    (tmp_path / "unit0.py").write_text("# padding\n" * 1000 + "forward_to_unit4()\n")
+    (tmp_path / "unit4.py").write_text("def forward_to_unit4():\n    return finish()\n")
+    model = MagicMock()
+    model.profile = {"max_input_tokens": 128000, "max_output_tokens": 16384}
+    model.get_num_tokens.side_effect = len
+    lookup = model.bind_tools.return_value.invoke
+    lookup.side_effect = [
+        MagicMock(
+            tool_calls=[
+                {"name": "read_file", "args": {"file_path": f"unit{i}.py"}} for i in range(4)
+            ]
+        ),
+        MagicMock(
+            tool_calls=[
+                {
+                    "name": "read_file",
+                    "args": {"file_path": "unit4.py", "start_line": 2, "end_line": 2},
+                }
+            ]
+        ),
+    ]
+    state: LegacyAnalysisState = {"local_repo_dir": str(tmp_path), "repo_map": {"files": files}}
+    result = _follow_flow_locations(model, state, [])
+    assert "forward_to_unit4()" in result and "unit3.py" in result and "return finish()" in result
+    assert "forward_to_unit4()" in str(lookup.call_args_list[1])
+    assert "def forward_to_unit4" not in result
+
+
+def test_lookup_lists_paths_before_symbol_detail(tmp_path):
+    from agenttrace.agents.analysis.nodes.area_explorer import _follow_flow_locations
+
+    tags = [
+        {"symbol_name": f"symbol_{i:03}", "line_start": i + 1, "tag_kind": "definition"}
+        for i in range(100)
+    ]
+    files = {f"module_{i:03}.py": {"symbol_tags": tags} for i in range(120)}
+    model = MagicMock()
+    model.profile = {"max_input_tokens": 32000, "max_output_tokens": 4096}
+    model.get_num_tokens.side_effect = len
+    model.bind_tools.return_value.invoke.return_value.tool_calls = []
+    state: LegacyAnalysisState = {"local_repo_dir": str(tmp_path), "repo_map": {"files": files}}
+    loaded = [("start.py", "# comment\n" * 100 + "find_the_worker(job)")]
+    assert _follow_flow_locations(model, state, loaded) == ""
+    assert "find_the_worker(job)" in str(model.bind_tools.return_value.invoke.call_args)
+    assert "module_119.py" in str(model.bind_tools.return_value.invoke.call_args)
+    model.bind_tools.return_value.invoke.assert_called_once()
+
+
+def test_complete_preload_needs_no_source_lookup(tmp_path):
+    from agenttrace.agents.analysis.nodes.area_explorer import _follow_flow_locations
+
+    model = MagicMock()
+    state: LegacyAnalysisState = {
+        "local_repo_dir": str(tmp_path),
+        "repo_map": {"files": {"main.py": {}}},
+    }
+    assert _follow_flow_locations(model, state, [("main.py", "print(123)")]) == ""
+    model.bind_tools.assert_not_called()
+
+
+def test_evidence_pointing_to_a_different_declaration_uses_named_definition(tmp_path):
+    from agenttrace.agents.analysis.nodes.area_explorer import _hydrate_evidence_refs_from_source
+    from agenttrace.agents.analysis.repo_map import build_repo_map
+
+    source = "def unrelated(): pass\n\ndef dispatch(job):\n    return worker.submit(job)\n"
+    (tmp_path / "engine.py").write_text(source)
+    files = build_repo_map([{"path": "engine.py", "content": source}])["files"]
+    ref = {
+        "path": "engine.py",
+        "symbol": "dispatch",
+        "line_start": 1,
+        "line_end": 1,
+        "content_excerpt": "def unrelated(): pass",
+    }
+    result = _hydrate_evidence_refs_from_source(tmp_path, [ref], files)[0]
+    assert result["line_start"] == 3 and result["line_end"] == 3
+    assert result["content_excerpt"] == "def dispatch(job):"
+
+
+def test_lookup_keeps_completed_reads_if_followup_fails(tmp_path):
+    from agenttrace.agents.analysis.flow_context import follow_flow_locations
+
+    (tmp_path / "one.py").write_text("answer()")
+    model = MagicMock()
+    model.profile = {"max_input_tokens": 32000, "max_output_tokens": 4000}
+    model.get_num_tokens.side_effect = len
+    model.bind_tools.return_value.invoke.side_effect = [
+        MagicMock(tool_calls=[{"name": "read_file", "args": {"file_path": "one.py"}}]),
+        RuntimeError("offline"),
+    ]
+    state: LegacyAnalysisState = {
+        "local_repo_dir": str(tmp_path),
+        "repo_map": {"files": {"one.py": {}, "two.py": {}}},
+    }
+    assert "answer()" in follow_flow_locations(model, state, [])
+
+
+def test_lookup_bounds_large_requested_body_by_remaining_model_context(tmp_path):
+    from agenttrace.agents.analysis.flow_context import follow_flow_locations
+
+    (tmp_path / "one.py").write_text("row()\n" * 8000)
+    model = MagicMock()
+    model.profile = {"max_input_tokens": 16000, "max_output_tokens": 4096}
+    model.get_num_tokens.side_effect = len
+    model.bind_tools.return_value.invoke.return_value.tool_calls = [
+        {"name": "read_file", "args": {"file_path": "one.py"}}
+    ]
+    state: LegacyAnalysisState = {
+        "local_repo_dir": str(tmp_path),
+        "repo_map": {"files": {"one.py": {}}},
+    }
+    base = "x" * 1000
+    result = follow_flow_locations(model, state, [], base)
+    assert "row()" in result and result.endswith("[truncated]")
+    assert len(base + result) < 16000 - 4096
+
+
+def test_followup_renders_each_requested_line_once_even_for_overlapping_ranges(tmp_path):
+    from agenttrace.agents.analysis.flow_context import follow_flow_locations
+
+    (tmp_path / "flow.py").write_text("first()\nmiddle()\nlast()\n")
+    model = MagicMock()
+    model.profile = {"max_input_tokens": 32000, "max_output_tokens": 4000}
+    model.get_num_tokens.side_effect = len
+    model.bind_tools.return_value.invoke.side_effect = [
+        MagicMock(
+            tool_calls=[
+                {
+                    "name": "read_file",
+                    "args": {"file_path": "flow.py", "start_line": 2, "end_line": 2},
+                }
+            ]
+        ),
+        MagicMock(tool_calls=[{"name": "read_file", "args": {"file_path": "flow.py"}}]),
+    ]
+    state: LegacyAnalysisState = {
+        "local_repo_dir": str(tmp_path),
+        "repo_map": {"files": {"flow.py": {}}},
+    }
+    result = follow_flow_locations(model, state, [])
+    assert all(result.count(line) == 1 for line in ("first()", "middle()", "last()"))
+    assert "source starts at line 3" in result
+
+
+def test_lookup_reads_declared_server_and_import_bound_calls_before_exploring(tmp_path):
+    from agenttrace.agents.analysis.flow_context import follow_flow_locations
+    from agenttrace.agents.analysis.repo_map import build_repo_map
+
+    sources = {
+        "Makefile": "run:\n\tuvicorn app.server:app\n",
+        "app/server.py": "from engine import submit as execute\napp = execute()\n",
+        "engine.py": "def submit(): return 'actual implementation'\n",
+        "addon.py": "def submit(): return 'unrelated implementation'\n",
+    }
+    for path, content in sources.items():
+        target = tmp_path / path
+        target.parent.mkdir(exist_ok=True)
+        target.write_text(content)
+    repo_map = build_repo_map([{"path": p, "content": s} for p, s in sources.items()])
+    model = MagicMock()
+    model.profile = {"max_input_tokens": 32000, "max_output_tokens": 4000}
+    model.get_num_tokens.side_effect = len
+    model.bind_tools.return_value.invoke.return_value.tool_calls = []
+    state: LegacyAnalysisState = {"local_repo_dir": str(tmp_path), "repo_map": repo_map}
+    result = follow_flow_locations(model, state, [("Makefile", sources["Makefile"])])
+    assert "app = execute()" in result
+    assert "actual implementation" in result
+    assert "unrelated implementation" not in result
+
+
+def test_lookup_uses_readme_example_with_import_alias_and_ignores_other_receiver(tmp_path):
+    from agenttrace.agents.analysis.flow_context import follow_flow_locations
+    from agenttrace.agents.analysis.repo_map import build_repo_map
+
+    sources = {
+        "engine.py": "def run(): return 'documented operation'\n",
+        "addon.py": "def start(): return 'unrelated receiver'\n",
+    }
+    for path, content in sources.items():
+        (tmp_path / path).write_text(content)
+    repo_map = build_repo_map([{"path": p, "content": s} for p, s in sources.items()])
+    model = MagicMock()
+    model.profile = {"max_input_tokens": 32000, "max_output_tokens": 4000}
+    model.get_num_tokens.side_effect = len
+    model.bind_tools.return_value.invoke.return_value.tool_calls = []
+    state: LegacyAnalysisState = {
+        "local_repo_dir": str(tmp_path),
+        "repo_map": repo_map,
+        "readme": "```python\nfrom engine import run as launch\nfrom addon import start\nlaunch()\nclient.start()\n```",
+    }
+    result = follow_flow_locations(model, state, [])
+    assert "documented operation" in result
+    assert "unrelated receiver" not in result
+
+
+def test_lookup_uses_ranked_paths_to_read_source_without_treating_paths_as_evidence(tmp_path):
+    from agenttrace.agents.analysis.flow_context import follow_flow_locations
+
+    (tmp_path / "owner.py").write_text("def compute_score(): return 17\n")
+    model = MagicMock()
+    model.profile = {"max_input_tokens": 32000, "max_output_tokens": 4000}
+    model.get_num_tokens.side_effect = len
+    lookup = model.bind_tools.return_value.invoke
+    lookup.side_effect = [
+        MagicMock(tool_calls=[{"name": "locate_files", "args": {"question": "compute_score"}}]),
+        MagicMock(tool_calls=[{"name": "read_file", "args": {"file_path": "owner.py"}}]),
+    ]
+    state: LegacyAnalysisState = {
+        "local_repo_dir": str(tmp_path),
+        "repo_map": {"files": {"owner.py": {"definitions": ["compute_score"]}}},
+    }
+    result = follow_flow_locations(model, state, [])
+    assert "def compute_score(): return 17" in result
+    assert "Ranked paths" not in result
+    assert "Ranked paths" in str(lookup.call_args_list[1])
+
+
+@pytest.mark.parametrize("scope", ["file", "function"])
+def test_last_lookup_passes_verified_snippets_to_analysis_but_not_path_only_hits(
+    tmp_path, monkeypatch, scope
+):
+    import agenttrace.agents.analysis.nodes.area_explorer as explorer
+
+    (tmp_path / "owner.py").write_text(
+        "def fold_rows():\n    rows = []\n    rows.append(4)\n    rows.append(2)\n    rows.append(1)\n    return sorted(rows)\n"
+    )
+    (tmp_path / "fold_rows.py").write_text("# only a path match\n")
+    model = MagicMock()
+    model.profile = {"max_input_tokens": 32000, "max_output_tokens": 4000}
+    model.get_num_tokens.side_effect = len
+    model.bind_tools.return_value.invoke.side_effect = [
+        MagicMock(tool_calls=[{"name": "locate_files", "args": {"question": "fold_rows"}}]),
+        MagicMock(
+            tool_calls=[
+                {
+                    "name": "locate_files",
+                    "args": {"question": "fold_rows", "include_evidence": True, "scope": scope},
+                }
+            ]
+        ),
+    ]
+    state: LegacyAnalysisState = {
+        "local_repo_dir": str(tmp_path),
+        "repo_map": {"files": {"owner.py": {"definitions": ["fold_rows"]}, "fold_rows.py": {}}},
+    }
+    # Begin with an unrelated preview; inspect the real structured-output prompt.
+    (tmp_path / "entry.py").write_text("pass\n")
+    monkeypatch.setattr(explorer, "_select_key_files", lambda _: [("entry.py", "pass\n")])
+    monkeypatch.setattr(explorer, "get_settings", lambda: MagicMock(openai_api_key="test"))
+    monkeypatch.setattr(explorer, "build_openai_analysis_model", lambda: model)
+    model.with_structured_output.return_value.invoke.return_value = AreaExplorationResult(
+        area_findings=[], evidence_refs=[], agent_type="Other"
+    )
+    explorer.area_explorer(state)
+    prompt = model.with_structured_output.return_value.invoke.call_args.args[0]
+    result = prompt.to_messages()[-1].content.split("Additional source windows:\n", 1)[1]
+    assert "owner.py\n1: def fold_rows():\n2:     rows = []" in result
+    if scope == "function":
+        assert "6:     return sorted(rows)" in result
+    assert "fold_rows.py" not in result
+
+
+def test_citations_derive_hash_and_resolve_exact_source_against_the_snapshot(tmp_path):
+    import hashlib
+
+    from agenttrace.agents.analysis.nodes.area_explorer import _hydrate_evidence_refs_from_source
+    from agenttrace.agents.analysis.source_inventory import SourceInventory
+
+    body = "def save(item):\n    audit(item)\n    return store(item)\n"
+    (tmp_path / "records.py").write_text(body)
+    stale = {"path": "records.py", "content_hash": "invalid", "line_start": 2, "line_end": 2}
+    matched, fabricated = _hydrate_evidence_refs_from_source(
+        tmp_path,
+        [
+            {**stale, "content_excerpt": "return store(item)"},
+            {**stale, "content_excerpt": "invented(item)"},
+        ],
+        {},
+    )
+    assert (matched["line_start"], matched["line_end"], matched["content_excerpt"]) == (
+        3,
+        3,
+        "    return store(item)",
+    )
+    inventory = SourceInventory.from_directory(tmp_path, ["records.py"])
+    assert all(not inventory.validate_evidence_ref(ref) for ref in (matched, fabricated))
+    assert fabricated["content_excerpt"] == "    audit(item)"
+    assert (
+        matched["content_hash"]
+        == fabricated["content_hash"]
+        == "sha256:" + hashlib.sha256(body.encode()).hexdigest()
+    )
+
+
+def test_empty_snapshot_file_has_no_citable_lines(tmp_path):
+    import hashlib
+
+    from agenttrace.agents.analysis.nodes.area_explorer import _hydrate_evidence_refs_from_source
+
+    (tmp_path / "empty.py").touch()
+    ref = {
+        "path": "empty.py",
+        "content_hash": "stale",
+        "line_start": 1,
+        "line_end": 1,
+        "content_excerpt": "code",
+    }
+    corrected = _hydrate_evidence_refs_from_source(tmp_path, [ref], {})[0]
+    assert corrected["content_hash"] == "sha256:" + hashlib.sha256(b"").hexdigest()
+    assert all(corrected[key] is None for key in ("line_start", "line_end", "content_excerpt"))

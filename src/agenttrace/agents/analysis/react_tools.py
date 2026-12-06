@@ -8,15 +8,26 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from langchain_core.tools import tool
+
+from agenttrace.agents.analysis.file_search import SearchDocument, rank_implementation_files
+from agenttrace.agents.analysis.function_search import (
+    IndexedFunction,
+    find_functions,
+    function_excerpts,
+    index_functions,
+)
+from agenttrace.agents.analysis.search_evidence import search_evidence_sections
 
 
 def create_react_tools(
     local_repo_dir: Path | None,
     repo_map: dict[str, Any],
     file_catalog: list[dict],
+    *,
+    max_read_chars: int | None = 8000,
 ) -> list[Any]:
     """evidence_evaluator ReAct 에이전트에 바인딩할 도구들을 생성한다.
 
@@ -27,7 +38,6 @@ def create_react_tools(
         get_structure_map() — 전체 구조 지도 (파일 경로 + 상위 심볼)
     """
 
-    _file_cache: dict[str, str] = {}
     _file_catalog_paths = [e.get("path", "") for e in file_catalog if e.get("path")]
 
     def _resolve_repo_file(file_path: str) -> Path | None:
@@ -48,21 +58,25 @@ def create_react_tools(
         return f"sha256:{hashlib.sha256(content.encode('utf-8')).hexdigest()}"
 
     @tool
-    def read_file(file_path: str) -> str:
-        """Read the full content of a source file from the repository.
+    def read_file(file_path: str, start_line: int = 1, end_line: int | None = None) -> str:
+        """Read source from a 1-based line through an optional inclusive end line.
 
         Args:
             file_path: Relative path of the file (e.g., "src/agent.ts")
+            start_line: First line of the excerpt (inclusive).
+            end_line: Last line to read, or omit to read through the end of the file.
 
         Returns:
-            Full file content as text, or error message if file not found.
+            Source excerpt, or an error message.
         """
         if not file_path:
             return "Error: file_path is required."
 
-        # 캐시 확인
-        if file_path in _file_cache:
-            return _file_cache[file_path]
+        if start_line < 1:
+            return "Error: start_line must be at least 1."
+
+        if end_line is not None and end_line < start_line:
+            return "Error: end_line must be at least start_line."
 
         # 로컬 디스크에서 읽기
         if local_repo_dir:
@@ -77,10 +91,13 @@ def create_react_tools(
                 if not full_path.is_relative_to(local_repo_dir.resolve()):
                     return f"Error: path traversal detected for {file_path}"
                 content = full_path.read_text(encoding="utf-8", errors="replace")
-                # 파일이 너무 크면 앞부분만 (컨텍스트 폭발 방지)
-                if len(content) > 8000:
-                    content = content[:8000] + "\n\n... [truncated, file too large]"
-                _file_cache[file_path] = content
+                if start_line > 1 or end_line is not None:
+                    lines = content.splitlines(keepends=True)
+                    if start_line > len(lines):
+                        return f"Error: last line is {len(lines)}."
+                    content = "".join(lines[start_line - 1 : end_line])
+                if max_read_chars is not None and len(content) > max_read_chars:
+                    content = content[:max_read_chars] + "\n\n... [truncated, file too large]"
                 return content
             except Exception as exc:
                 return f"Error reading {file_path}: {exc}"
@@ -147,6 +164,63 @@ def create_react_tools(
         if not results:
             return f"No matches found for '{query}'."
         return "\n".join(results)
+
+    documents: list[SearchDocument] | None = None
+
+    functions: list[IndexedFunction] | None = None
+
+    def load_source(path: str) -> str | None:
+        target = _resolve_repo_file(path)
+        if target is None:
+            return None
+        try:
+            return target.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            return None
+
+    @tool(response_format="content_and_artifact")
+    def locate_files(
+        question: str, include_evidence: bool = False, scope: Literal["file", "function"] = "file"
+    ) -> tuple[str, tuple[str, list[str]]]:
+        """Rank files or individual function implementations. Include evidence for numbered source lines."""
+        nonlocal documents, functions
+        if not question.strip():
+            return "No matching files.", ("", [])
+        files = repo_map.get("files", {})
+        candidates = files or _file_catalog_paths
+        if scope == "function":
+            if functions is None:
+                functions = []
+                for path in candidates:
+                    content = load_source(path)
+                    if content is not None:
+                        functions.extend(index_functions(path, content))
+            matches = find_functions(question, functions)
+            if matches:
+                paths = "\n".join(dict.fromkeys(fn.path for fn in matches))
+                blocks = function_excerpts(matches, load_source) if include_evidence else []
+                return "\n\n".join(blocks) or paths, (paths, blocks)
+        if documents is None:
+            documents = []
+            for path in candidates:
+                content = load_source(path)
+                if content is not None:
+                    documents.append(
+                        SearchDocument.from_source(
+                            path, content, files.get(path, {}).get("definitions", [])
+                        )
+                    )
+        ranking = rank_implementation_files(question, documents)
+        if include_evidence and ranking:
+            sources = []
+            for path in ranking[:10]:
+                content = load_source(path)
+                if content is not None:
+                    sources.append((path, content))
+            paths, blocks = search_evidence_sections(question, sources)
+        else:
+            paths, blocks = "\n".join(ranking[:10]), []
+        return "\n\n".join([paths, *blocks]) or "No matching files.", (paths, blocks)
 
     @tool
     def list_symbols(file_path: str) -> str:
@@ -231,4 +305,4 @@ def create_react_tools(
 
         return "\n".join(lines)
 
-    return [read_file, search_code, list_symbols, get_structure_map]
+    return [read_file, search_code, list_symbols, get_structure_map, locate_files]

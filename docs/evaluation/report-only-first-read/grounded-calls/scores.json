@@ -1,0 +1,209 @@
+{
+  "comparison": {
+    "previous": {
+      "questions": 5,
+      "allowed_files": 11,
+      "files_read": 103,
+      "source_tokens": 105688,
+      "gold_files_read": 2,
+      "questions_with_gold_read": 2,
+      "reference_lines_read": 2,
+      "reports_with_gold_path": 3,
+      "next_file_top1": 1,
+      "answer_anchors": 0,
+      "complete_flow": 0,
+      "both": 0
+    },
+    "current": {
+      "questions": 5,
+      "allowed_files": 11,
+      "files_read": 106,
+      "source_tokens": 139672,
+      "gold_files_read": 4,
+      "questions_with_gold_read": 3,
+      "reference_lines_read": 4,
+      "reports_with_gold_path": 3,
+      "next_file_top1": 1,
+      "answer_anchors": 0,
+      "complete_flow": 0,
+      "both": 0
+    }
+  },
+  "records": [
+    {
+      "key": "browser",
+      "commit": "eb3a82a87d32605abe30041271023cb2b6cd5dc5",
+      "run": {
+        "run_id": "a1b2a971-9a2d-419e-917a-17893ed59184",
+        "source_files": 345,
+        "tree_paths": 372,
+        "analysis_status": "completed",
+        "callback": "COMPLETED",
+        "sections": 11,
+        "quality_gate": {
+          "warnings": [],
+          "critical_errors": []
+        },
+        "report_sha256": "8baf08812776eed4a6189f4260a44ea6ec3c12a5fa1d2da8859f112c992529ef",
+        "characters": 12942
+      },
+      "next_file": "browser_use/agent/service.py",
+      "file_quote_exact": true,
+      "file_top1": true,
+      "gold_paths_present": [
+        "browser_use/agent/service.py"
+      ],
+      "step_indices": [
+        null,
+        null,
+        null
+      ],
+      "exact_step_quotes": [
+        true,
+        false
+      ],
+      "review": "독자는 Agent가 세션을 관리한다는 정확한 인용으로 구현 파일을 골랐다. 두 핸들의 위임, stop 호출, 소유권 및 keep_alive 분기는 설명하지 못했다."
+    },
+    {
+      "key": "openhands",
+      "commit": "2491a3524e9b112ef9fe4d5059161ec3f85cbc69",
+      "run": {
+        "run_id": "b21ee0e9-0d23-48f9-9ab4-b5c95b4059dc",
+        "source_files": 193,
+        "tree_paths": 247,
+        "analysis_status": "completed",
+        "callback": "COMPLETED",
+        "sections": 11,
+        "quality_gate": {
+          "warnings": [],
+          "critical_errors": []
+        },
+        "report_sha256": "541d8bf99bd1ce324bcdc933cce879ad9329ac280d1be1e8442960708d0c2a64",
+        "characters": 9989
+      },
+      "next_file": null,
+      "file_quote_exact": false,
+      "file_top1": false,
+      "gold_paths_present": [
+        "Makefile",
+        "opendevin/server/listen.py"
+      ],
+      "step_indices": [
+        null,
+        null,
+        null
+      ],
+      "exact_step_quotes": [
+        true
+      ],
+      "review": "독자는 Docker 배포 설명만 인용하고 파일 선택을 보류했다. 영역 분석에는 정적 마운트 원문이 전달됐으나 보고서에서 frontend/dist와 StaticFiles가 모두 빠졌다."
+    },
+    {
+      "key": "crew",
+      "commit": "128ce919514bcac76062f36fe14b49eb283eb7dc",
+      "run": {
+        "run_id": "5e9d9264-2798-417e-942b-5574be773da1",
+        "source_files": 141,
+        "tree_paths": 215,
+        "analysis_status": "completed",
+        "callback": "COMPLETED",
+        "sections": 11,
+        "quality_gate": {
+          "warnings": [
+            "confirmed evidence ref missing content_excerpt",
+            "confirmed evidence ref missing content_hash",
+            "confirmed evidence ref missing line_start",
+            "confirmed evidence ref missing line_end"
+          ],
+          "critical_errors": []
+        },
+        "report_sha256": "ed95e5b4371b7d441d391e2f9c386fbad412cea820f9d99811fa3d89f613cb66",
+        "characters": 10629
+      },
+      "next_file": "src/crewai/agent.py",
+      "file_quote_exact": false,
+      "file_top1": false,
+      "gold_paths_present": [
+        "src/crewai/agent.py"
+      ],
+      "step_indices": [
+        null,
+        null,
+        null
+      ],
+      "exact_step_quotes": [
+        false,
+        false
+      ],
+      "review": "독자는 허용 경로 src/crewai/agent.py를 선택했지만 파일 근거의 인용이 보고서와 정확히 일치하지 않았다. 실행기 invoke와 모델 plan, 예외 처리 경계를 설명하지 못했다."
+    },
+    {
+      "key": "aider",
+      "commit": "fcf83cb9eecd0afcf0cc53b24bffe171f52251fe",
+      "run": {
+        "run_id": "6aa1d229-da79-44b4-bdc7-4a179ca9da96",
+        "source_files": 215,
+        "tree_paths": 322,
+        "analysis_status": "completed",
+        "callback": "COMPLETED",
+        "sections": 11,
+        "quality_gate": {
+          "warnings": [],
+          "critical_errors": []
+        },
+        "report_sha256": "2c0c1fae9831be939736ac5ac50bd2560e9bcc8398ee74449c385f0a2f0a51ba",
+        "characters": 10744
+      },
+      "next_file": null,
+      "file_quote_exact": false,
+      "file_top1": false,
+      "gold_paths_present": [],
+      "step_indices": [
+        null,
+        null,
+        null
+      ],
+      "exact_step_quotes": [
+        true,
+        true
+      ],
+      "review": "독자는 일반적인 다중 언어 지원만 인용하고 파일 선택을 보류했다. 언어별 쿼리 선택, def/ref 캡처 변환, 랭킹 연결은 없다."
+    },
+    {
+      "key": "dify",
+      "commit": "25b0a97851c143a9252594d9949f38334a5b06cb",
+      "run": {
+        "run_id": "474d4887-fed2-449d-a28c-3b9c76147f2c",
+        "source_files": 3784,
+        "tree_paths": 4619,
+        "analysis_status": "completed",
+        "callback": "COMPLETED",
+        "sections": 11,
+        "quality_gate": {
+          "warnings": [
+            "confirmed evidence ref missing content_excerpt",
+            "confirmed evidence ref missing content_hash",
+            "confirmed evidence ref missing content_excerpt",
+            "confirmed evidence ref missing content_hash",
+            "confirmed evidence ref missing content_excerpt",
+            "confirmed evidence ref missing content_hash"
+          ],
+          "critical_errors": []
+        },
+        "report_sha256": "dbaab862b3b952d7cc846bad92d6e7d41a80ba48e2051cb5684c78caf380af2a",
+        "characters": 8732
+      },
+      "next_file": null,
+      "file_quote_exact": false,
+      "file_top1": false,
+      "gold_paths_present": [],
+      "step_indices": [
+        null,
+        null,
+        null
+      ],
+      "exact_step_quotes": [],
+      "review": "독자는 단계와 파일 선택을 모두 보류했다. 추천 질문의 설정 복사, 시작 메시지 구성, 버튼 표시를 입증할 세 파일이 영역 입력에서 빠졌다."
+    }
+  ]
+}

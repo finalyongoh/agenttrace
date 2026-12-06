@@ -1,0 +1,198 @@
+{
+  "version": "structure-v1",
+  "cases": [
+    {
+      "id": "python-direct-chain",
+      "stratum": "python",
+      "rationale": "main calls create_agent, which calls load_state; all three definitions are necessary to explain the execution chain.",
+      "sources": [
+        {"path": "main.py", "content": "from agent import create_agent\n\ndef main():\n    return create_agent()\n"},
+        {"path": "agent.py", "content": "from storage import load_state\n\ndef create_agent():\n    return load_state()\n"},
+        {"path": "storage.py", "content": "def load_state():\n    return dict()\n"}
+      ],
+      "definitions": ["main.py::main", "agent.py::create_agent", "storage.py::load_state"],
+      "edges": [["main.py", "agent.py"], ["agent.py", "storage.py"]],
+      "ranking_targets": [
+        {"area": "execution-flow", "relevant_files": ["main.py"]},
+        {"area": "state-and-storage", "relevant_files": ["storage.py"]}
+      ],
+      "required_context_files": ["main.py", "agent.py", "storage.py"]
+    },
+    {
+      "id": "python-import-alias",
+      "stratum": "python",
+      "rationale": "total is an alias for domain.calculate_total; both the explicit import and its invocation depend on domain.py.",
+      "sources": [
+        {"path": "main.py", "content": "from domain import calculate_total as total\n\ndef main():\n    return total()\n"},
+        {"path": "domain.py", "content": "def calculate_total():\n    return 100\n"}
+      ],
+      "definitions": ["main.py::main", "domain.py::calculate_total"],
+      "edges": [["main.py", "domain.py"]],
+      "ranking_targets": [{"area": "execution-flow", "relevant_files": ["main.py"]}],
+      "required_context_files": ["main.py", "domain.py"]
+    },
+    {
+      "id": "python-same-name-collision",
+      "stratum": "python",
+      "rationale": "The import binds process to primary.py only; unrelated.process is not a dependency of main.py.",
+      "sources": [
+        {"path": "main.py", "content": "from primary import process\n\ndef main():\n    return process()\n"},
+        {"path": "primary.py", "content": "def process():\n    return 1\n"},
+        {"path": "unrelated.py", "content": "def process():\n    return 2\n"}
+      ],
+      "definitions": ["main.py::main", "primary.py::process", "unrelated.py::process"],
+      "edges": [["main.py", "primary.py"]],
+      "ranking_targets": [{"area": "execution-flow", "relevant_files": ["main.py"]}],
+      "required_context_files": ["main.py", "primary.py"]
+    },
+    {
+      "id": "python-cycle",
+      "stratum": "python",
+      "rationale": "alpha and beta import and call one another; both directed edges should survive the cycle.",
+      "sources": [
+        {"path": "alpha.py", "content": "from beta import beta\n\ndef alpha():\n    return beta()\n"},
+        {"path": "beta.py", "content": "from alpha import alpha\n\ndef beta():\n    return alpha()\n"}
+      ],
+      "definitions": ["alpha.py::alpha", "beta.py::beta"],
+      "edges": [["alpha.py", "beta.py"], ["beta.py", "alpha.py"]],
+      "required_context_files": ["alpha.py", "beta.py"]
+    },
+    {
+      "id": "typescript-relative-import",
+      "stratum": "typescript",
+      "rationale": "The local module import and invocation both resolve to agent.ts.",
+      "sources": [
+        {"path": "src/main.ts", "content": "import { runAgent } from './agent';\nexport function main() { return runAgent(); }\n"},
+        {"path": "src/agent.ts", "content": "export function runAgent() { return true; }\n"}
+      ],
+      "definitions": ["src/main.ts::main", "src/agent.ts::runAgent"],
+      "edges": [["src/main.ts", "src/agent.ts"]],
+      "ranking_targets": [{"area": "agent-and-llm", "relevant_files": ["src/agent.ts"]}],
+      "required_context_files": ["src/main.ts", "src/agent.ts"]
+    },
+    {
+      "id": "typescript-import-alias",
+      "stratum": "typescript",
+      "rationale": "A renamed local import still depends on domain.ts.",
+      "sources": [
+        {"path": "src/main.ts", "content": "import { computeTotal as total } from './domain';\nexport function main() { return total(); }\n"},
+        {"path": "src/domain.ts", "content": "export function computeTotal() { return 100; }\n"}
+      ],
+      "definitions": ["src/main.ts::main", "src/domain.ts::computeTotal"],
+      "edges": [["src/main.ts", "src/domain.ts"]],
+      "required_context_files": ["src/main.ts", "src/domain.ts"]
+    },
+    {
+      "id": "typescript-re-export",
+      "stratum": "typescript",
+      "rationale": "main imports the facade and invokes the implementation's exported runAgent; the facade re-exports from impl. Gold includes module-import and resolved-use dependencies, not just a call graph.",
+      "sources": [
+        {"path": "src/main.ts", "content": "import { runAgent } from './facade';\nexport function main() { return runAgent(); }\n"},
+        {"path": "src/facade.ts", "content": "export { runAgent } from './impl';\n"},
+        {"path": "src/impl.ts", "content": "export function runAgent() { return true; }\n"}
+      ],
+      "definitions": ["src/main.ts::main", "src/impl.ts::runAgent"],
+      "edges": [["src/main.ts", "src/facade.ts"], ["src/main.ts", "src/impl.ts"], ["src/facade.ts", "src/impl.ts"]],
+      "required_context_files": ["src/main.ts", "src/facade.ts", "src/impl.ts"]
+    },
+    {
+      "id": "javascript-direct-call",
+      "stratum": "javascript",
+      "rationale": "CommonJS-free ES module example: boot imports and calls createClient.",
+      "sources": [
+        {"path": "src/main.js", "content": "import { createClient } from './client';\nexport function boot() { return createClient(); }\n"},
+        {"path": "src/client.js", "content": "export function createClient() { return null; }\n"}
+      ],
+      "definitions": ["src/main.js::boot", "src/client.js::createClient"],
+      "edges": [["src/main.js", "src/client.js"]],
+      "required_context_files": ["src/main.js", "src/client.js"]
+    },
+    {
+      "id": "go-same-package-call",
+      "stratum": "go",
+      "rationale": "Go functions in the same package may call one another across files without an explicit import.",
+      "sources": [
+        {"path": "main.go", "content": "package main\nfunc main() { runAgent() }\n"},
+        {"path": "agent.go", "content": "package main\nfunc runAgent() { println(1) }\n"}
+      ],
+      "definitions": ["main.go::main", "agent.go::runAgent"],
+      "edges": [["main.go", "agent.go"]],
+      "ranking_targets": [{"area": "execution-flow", "relevant_files": ["main.go"]}],
+      "required_context_files": ["main.go", "agent.go"]
+    },
+    {
+      "id": "java-fallback-probe",
+      "stratum": "java-fallback",
+      "rationale": "Two package-local Java classes have a main method and a static execute method. Methods are definitions even if the current regex cannot extract them.",
+      "sources": [
+        {"path": "Api.java", "content": "class Api { public static void main(String[] args) { Worker.execute(); } }\n"},
+        {"path": "Worker.java", "content": "class Worker { static int execute() { return 1; } }\n"}
+      ],
+      "definitions": ["Api.java::Api", "Api.java::main", "Worker.java::Worker", "Worker.java::execute"],
+      "edges": [["Api.java", "Worker.java"]],
+      "required_context_files": ["Api.java", "Worker.java"]
+    },
+    {
+      "id": "rust-fallback-probe",
+      "stratum": "rust-fallback",
+      "rationale": "Rust fn items are function definitions. main imports the worker module and calls its exported function.",
+      "sources": [
+        {"path": "src/main.rs", "content": "mod worker;\nuse crate::worker::execute_work;\nfn main() { execute_work(); }\n"},
+        {"path": "src/worker.rs", "content": "pub fn execute_work() -> i32 { 42 }\n"}
+      ],
+      "definitions": ["src/main.rs::main", "src/worker.rs::execute_work"],
+      "edges": [["src/main.rs", "src/worker.rs"]],
+      "required_context_files": ["src/main.rs", "src/worker.rs"]
+    },
+    {
+      "id": "standalone-entrypoint-and-config",
+      "stratum": "python",
+      "rationale": "A CLI that only calls builtin print is still the execution entrypoint; deployment configuration is explicitly marked critical. helper.py is unrelated.",
+      "sources": [
+        {"path": "cli.py", "content": "def main():\n    print('ready')\n\nif __name__ == '__main__':\n    main()\n"},
+        {"path": "helper.py", "content": "def helper():\n    return 42\n"},
+        {"path": "settings.json", "content": "{\"port\": 8000}\n"}
+      ],
+      "definitions": ["cli.py::main", "helper.py::helper"],
+      "edges": [],
+      "ranking_targets": [{"area": "execution-flow", "relevant_files": ["cli.py"]}],
+      "required_context_files": ["cli.py", "settings.json"],
+      "critical_config_paths": ["settings.json"]
+    },
+    {
+      "id": "context-budget-pressure",
+      "stratum": "python-budget",
+      "rationale": "With four file slots and 120 source characters, the selection should be inspected for losing the entrypoint, state implementation or critical configuration to a frequently called logger. This is a stress diagnostic, not an assertion that every target can fit simultaneously.",
+      "sources": [
+        {"path": "main.py", "content": "from worker import run_work\ndef main():\n    return run_work()\n"},
+        {"path": "worker.py", "content": "from state import load_state\nfrom logger import log_event\ndef run_work():\n    log_event()\n    log_event()\n    return load_state()\n"},
+        {"path": "state.py", "content": "def load_state():\n    return read_db()\n"},
+        {"path": "logger.py", "content": "def log_event():\n    print('event')\n"},
+        {"path": "unused.py", "content": "from logger import log_event\ndef unused_helper():\n    log_event()\n"},
+        {"path": "deploy.json", "content": "{\"replicas\": 2}\n"}
+      ],
+      "definitions": ["main.py::main", "worker.py::run_work", "state.py::load_state", "logger.py::log_event", "unused.py::unused_helper"],
+      "edges": [["main.py", "worker.py"], ["worker.py", "state.py"], ["worker.py", "logger.py"], ["unused.py", "logger.py"]],
+      "ranking_targets": [
+        {"area": "execution-flow", "relevant_files": ["main.py"]},
+        {"area": "state-and-storage", "relevant_files": ["state.py"]}
+      ],
+      "required_context_files": ["main.py", "state.py", "deploy.json"],
+      "critical_config_paths": ["deploy.json"],
+      "max_files": 4,
+      "max_chars": 120
+    },
+    {
+      "id": "python-string-is-not-call",
+      "stratum": "python",
+      "rationale": "A docstring and string literal mentioning save_record do not make notes.py depend on storage.py.",
+      "sources": [
+        {"path": "notes.py", "content": "def describe():\n    \"\"\"Example: save_record()\"\"\"\n    return 'save_record'\n"},
+        {"path": "storage.py", "content": "def save_record():\n    return True\n"}
+      ],
+      "definitions": ["notes.py::describe", "storage.py::save_record"],
+      "edges": [],
+      "required_context_files": []
+    }
+  ]
+}

@@ -1,0 +1,765 @@
+{
+  "version": "real-repos-v1",
+  "label_policy": "Agent-authored positive judgments from pinned source roles before baseline ranking; grade 3=core, 2=supporting. Unjudged files are not proven irrelevant. Descriptions are annotation context, not ranker input.",
+  "repositories": [
+    {
+      "id": "flask",
+      "repository": "pallets/flask",
+      "tag": "3.1.2",
+      "commit": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+      "split": "dev",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "HTTP request dispatch and CLI entry points",
+          "judgments": [
+            {
+              "path": "src/flask/app.py",
+              "anchor": "def wsgi_app(",
+              "grade": 3,
+              "file_sha256": "5c6aa0151b0b8018732280761d27eda0c4c83378630e21faadd57b73783720a7",
+              "line": 1479
+            },
+            {
+              "path": "src/flask/cli.py",
+              "anchor": "def main(",
+              "grade": 2,
+              "file_sha256": "3df87bdbe07196fa07d101c20ce7351ef5c6ecaab95deb5fdf3ccdcf690d4879",
+              "line": 1130
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Application and blueprint composition boundaries",
+          "judgments": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "anchor": "class App(",
+              "grade": 3,
+              "file_sha256": "e446f1c0739c86072966a4326a503dbf20c1a299273af0e0e815705c5c850f6b",
+              "line": 59
+            },
+            {
+              "path": "src/flask/sansio/blueprints.py",
+              "anchor": "class Blueprint(",
+              "grade": 3,
+              "file_sha256": "4ea7beec4919fad6d67219bc883a027c3f38f1fd3fde72efe8d3637883ef1f03",
+              "line": 119
+            },
+            {
+              "path": "src/flask/app.py",
+              "anchor": "class Flask(",
+              "grade": 2,
+              "file_sha256": "5c6aa0151b0b8018732280761d27eda0c4c83378630e21faadd57b73783720a7",
+              "line": 81
+            },
+            {
+              "path": "src/flask/blueprints.py",
+              "anchor": "class Blueprint(",
+              "grade": 2,
+              "file_sha256": "a79404da5635f0622d6ddaff44a46967c0e8d7b8343ef4062206644940e15f69",
+              "line": 18
+            },
+            {
+              "path": "src/flask/sansio/scaffold.py",
+              "anchor": "class Scaffold:",
+              "grade": 3,
+              "file_sha256": "c120125d8745456266a9c2f45eaf93ecdf8f0d55128851af8cef643d9839f1b9",
+              "line": 52
+            }
+          ]
+        },
+        {
+          "area": "state-and-storage",
+          "description": "Session and request/application context state",
+          "judgments": [
+            {
+              "path": "src/flask/sessions.py",
+              "anchor": "class SessionInterface:",
+              "grade": 3,
+              "file_sha256": "76ebd81a608687f1f772032ecb6a1e4a3ac2b02bcbca517808128e5e9374426b",
+              "line": 114
+            },
+            {
+              "path": "src/flask/ctx.py",
+              "anchor": "class AppContext:",
+              "grade": 3,
+              "file_sha256": "b0f2b36a1aad831692eced32f44fcdcd424d503c930fa3381a40eb56ed9f5376",
+              "line": 238
+            },
+            {
+              "path": "src/flask/globals.py",
+              "anchor": "current_app",
+              "grade": 2,
+              "file_sha256": "5dd419992b4198f22cf2df77b63c7aa4eec19b78286c068e3569057141da19ab",
+              "line": 28
+            }
+          ]
+        },
+        {
+          "area": "configuration-and-deployment",
+          "description": "Runtime configuration loading and package/build configuration",
+          "judgments": [
+            {
+              "path": "src/flask/config.py",
+              "anchor": "class Config(dict)",
+              "grade": 3,
+              "file_sha256": "3e2a85d033da9ba1d6d051f8087d61a574c17b7d0d4b38cf10ec2bcf56fa92dd",
+              "line": 50
+            },
+            {
+              "path": "pyproject.toml",
+              "anchor": "[build-system]",
+              "grade": 2,
+              "file_sha256": "e14476b8d0cadf862b25eee62f63793db0cf941a96cb8b8a9eaee6ce2a70c4f6",
+              "line": 86
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hono",
+      "repository": "honojs/hono",
+      "tag": "v4.7.2",
+      "commit": "5e1f54caf99cc158b0d20dc02ed44d0a4a596842",
+      "split": "dev",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "Fetch dispatch and middleware invocation",
+          "judgments": [
+            {
+              "path": "src/hono-base.ts",
+              "anchor": "#dispatch(",
+              "grade": 3,
+              "file_sha256": "1e309b95c998c348086fe4d333047f2e71a8971b8b76d4ee33d0f1ef044eb58f",
+              "line": 387
+            },
+            {
+              "path": "src/compose.ts",
+              "anchor": "export const compose",
+              "grade": 3,
+              "file_sha256": "49ca484ce36dfda99d64472553524b978954274c6cdceeb5fa05070406360901",
+              "line": 15
+            },
+            {
+              "path": "src/hono.ts",
+              "anchor": "export class Hono",
+              "grade": 2,
+              "file_sha256": "e2d00ccf2187ef565d527ca02f7c5f958fe138d723e4c7d6114e11e02b3bddfc",
+              "line": 16
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Router contract and framework composition",
+          "judgments": [
+            {
+              "path": "src/router.ts",
+              "anchor": "export interface Router",
+              "grade": 3,
+              "file_sha256": "61db3b5e0a9c0c055e38882bb25c900418b324b398397e9466090f37ce34e90f",
+              "line": 29
+            },
+            {
+              "path": "src/hono-base.ts",
+              "anchor": "class Hono",
+              "grade": 3,
+              "file_sha256": "1e309b95c998c348086fe4d333047f2e71a8971b8b76d4ee33d0f1ef044eb58f",
+              "line": 98
+            },
+            {
+              "path": "src/hono.ts",
+              "anchor": "export class Hono",
+              "grade": 2,
+              "file_sha256": "e2d00ccf2187ef565d527ca02f7c5f958fe138d723e4c7d6114e11e02b3bddfc",
+              "line": 16
+            },
+            {
+              "path": "src/types.ts",
+              "anchor": "export type",
+              "grade": 2,
+              "file_sha256": "b0c27b813ce86de7b75dd5bf4078676c28424c7d3b786c7e6e8bb53f88cfe949",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "area": "state-and-storage",
+          "description": "Per-request context variables, response and request body cache",
+          "judgments": [
+            {
+              "path": "src/context.ts",
+              "anchor": "export class Context",
+              "grade": 3,
+              "file_sha256": "43808499079154e5fdbd62d75dab2888b6299107bc6e0ffadb66df799531ea5c",
+              "line": 290
+            },
+            {
+              "path": "src/request.ts",
+              "anchor": "class HonoRequest",
+              "grade": 3,
+              "file_sha256": "c5887187529f9a22e21384038fa79f6ebcfd8a827c21e1f1fe5193ca5702ba09",
+              "line": 29
+            }
+          ]
+        },
+        {
+          "area": "configuration-and-deployment",
+          "description": "Package scripts and TypeScript build configuration",
+          "judgments": [
+            {
+              "path": "package.json",
+              "anchor": "\"scripts\"",
+              "grade": 3,
+              "file_sha256": "e92628cc88ad26253c4fabc6f7ab233ec401a9e463a106c27eab6c801b9551c4",
+              "line": 12
+            },
+            {
+              "path": "tsconfig.build.json",
+              "anchor": "\"compilerOptions\"",
+              "grade": 3,
+              "file_sha256": "f5e5323675533ccb6528232e7b4a0cdebcdb94cd499c1098b9dc148a6b69729e",
+              "line": 3
+            },
+            {
+              "path": "tsconfig.json",
+              "anchor": "\"compilerOptions\"",
+              "grade": 2,
+              "file_sha256": "cc7c51928daf9ebc90590d4b250e66249d7af8ee452050040650525f86065512",
+              "line": 2
+            },
+            {
+              "path": "build/build.ts",
+              "anchor": "const commonOptions: BuildOptions",
+              "grade": 3,
+              "file_sha256": "e04ca1e80f6c1c316b5e3b872ab0e96372d09d3612582b275b138bd59eb1c575",
+              "line": 69
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cobra",
+      "repository": "spf13/cobra",
+      "tag": "v1.9.1",
+      "commit": "40b5bc1437a564fc795d388b23835e84f54cd1d1",
+      "split": "dev",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "Command discovery and execution lifecycle",
+          "judgments": [
+            {
+              "path": "command.go",
+              "anchor": "func (c *Command) ExecuteC()",
+              "grade": 3,
+              "file_sha256": "4b4faa8b0f9a922f5cd93e5682059034926b5271b2909847fd8b911fd6e19873",
+              "line": 1084
+            },
+            {
+              "path": "cobra.go",
+              "anchor": "func OnInitialize(",
+              "grade": 2,
+              "file_sha256": "aae7502e789e42469bcb2fc110af87fd02451d3b509c5b0bed782ada17338c5f",
+              "line": 99
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Command tree abstraction and argument validation components",
+          "judgments": [
+            {
+              "path": "command.go",
+              "anchor": "type Command struct",
+              "grade": 3,
+              "file_sha256": "4b4faa8b0f9a922f5cd93e5682059034926b5271b2909847fd8b911fd6e19873",
+              "line": 54
+            },
+            {
+              "path": "args.go",
+              "anchor": "type PositionalArgs",
+              "grade": 2,
+              "file_sha256": "db24bf6cce3df231100f6b79387e8b4f96b994b438a05d653b0c0a869f605660",
+              "line": 22
+            },
+            {
+              "path": "cobra.go",
+              "anchor": "package cobra",
+              "grade": 2,
+              "file_sha256": "aae7502e789e42469bcb2fc110af87fd02451d3b509c5b0bed782ada17338c5f",
+              "line": 18
+            }
+          ]
+        },
+        {
+          "area": "tools-and-integrations",
+          "description": "Shell completion protocol and script integration",
+          "judgments": [
+            {
+              "path": "completions.go",
+              "anchor": "InitDefaultCompletionCmd",
+              "grade": 3,
+              "file_sha256": "16ddb6261682dab96929fec3785860190aa622041da29f05bfcfa493b18d1d68",
+              "line": 725
+            },
+            {
+              "path": "shell_completions.go",
+              "anchor": "package cobra",
+              "grade": 2,
+              "file_sha256": "38244d5514d8de4c7bd1e03890992a9ee73885af53aab4294d8bed2d76f8938d",
+              "line": 15
+            },
+            {
+              "path": "bash_completionsV2.go",
+              "anchor": "GenBashCompletionV2",
+              "grade": 3,
+              "file_sha256": "1a90ae94435505c55c315c5e40a64ee3fbcf4aa790f741ecbeff5ee37116f149",
+              "line": 477
+            },
+            {
+              "path": "bash_completions.go",
+              "anchor": "GenBashCompletion",
+              "grade": 2,
+              "file_sha256": "7370190d5344eec0325b2fd2dd7a0f39ca2acc5881f818adb5124b16ee7ac507",
+              "line": 682
+            },
+            {
+              "path": "zsh_completions.go",
+              "anchor": "GenZshCompletion",
+              "grade": 3,
+              "file_sha256": "a80998389020b259308582d539cb3ae0979f83b55e8ffa68b20c46b015feae24",
+              "line": 24
+            },
+            {
+              "path": "fish_completions.go",
+              "anchor": "GenFishCompletion",
+              "grade": 3,
+              "file_sha256": "86ee8a7c124ab4034290ec156f32ac0c051038fd560bb8d3c95214bdaf2e858a",
+              "line": 275
+            },
+            {
+              "path": "powershell_completions.go",
+              "anchor": "GenPowerShellCompletion",
+              "grade": 3,
+              "file_sha256": "6357a6d1adc9e798f21731cded574fc3e6e95240c92ee471541d61478b63351a",
+              "line": 330
+            }
+          ]
+        },
+        {
+          "area": "configuration-and-deployment",
+          "description": "Module/dependency and lint/build configuration",
+          "judgments": [
+            {
+              "path": "go.mod",
+              "anchor": "module github.com/spf13/cobra",
+              "grade": 3,
+              "file_sha256": "c6b11572b04c87aee664fdaabd91e94cd3fb8c4b69d811d598b06747bed04663",
+              "line": 1
+            },
+            {
+              "path": ".golangci.yml",
+              "anchor": "linters:",
+              "grade": 2,
+              "file_sha256": "48affa94de2dc4bcf4b0ce157e9a0d432400b65a325f90902e1f78fbe0a38a75",
+              "line": 18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mcp",
+      "repository": "modelcontextprotocol/python-sdk",
+      "tag": "v1.9.4",
+      "commit": "20dc0fbabb31a33ee52ae6d452445464cca35508",
+      "split": "dev",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "FastMCP and low-level request serving loops",
+          "judgments": [
+            {
+              "path": "src/mcp/server/fastmcp/server.py",
+              "anchor": "class FastMCP:",
+              "grade": 3,
+              "file_sha256": "16cad913e985fbd6d7494fd4d13cd925b74db698eacebb5e9a4810956cb071cd",
+              "line": 133
+            },
+            {
+              "path": "src/mcp/server/lowlevel/server.py",
+              "anchor": "class Server(",
+              "grade": 3,
+              "file_sha256": "7b9272d29fc18a633ec0cd0d22b4c50d124f108b812fc3edbb2dbda4ba8e5416",
+              "line": 126
+            }
+          ]
+        },
+        {
+          "area": "agent-and-llm",
+          "description": "MCP agent-facing tool and prompt APIs (not model inference)",
+          "judgments": [
+            {
+              "path": "src/mcp/server/fastmcp/server.py",
+              "anchor": "class FastMCP:",
+              "grade": 3,
+              "file_sha256": "16cad913e985fbd6d7494fd4d13cd925b74db698eacebb5e9a4810956cb071cd",
+              "line": 133
+            },
+            {
+              "path": "src/mcp/server/fastmcp/tools/tool_manager.py",
+              "anchor": "class ToolManager:",
+              "grade": 3,
+              "file_sha256": "f878efead01f3fe45efd0bede15fc9bb52e5f1220a13f929a47bbd42e2c12b29",
+              "line": 19
+            },
+            {
+              "path": "src/mcp/server/fastmcp/prompts/manager.py",
+              "anchor": "class PromptManager:",
+              "grade": 3,
+              "file_sha256": "1545727ee6a5bfe8482780cc307b95ea3df93e6c20044617b05d77137f151aab",
+              "line": 11
+            },
+            {
+              "path": "src/mcp/client/session.py",
+              "anchor": "class ClientSession(",
+              "grade": 2,
+              "file_sha256": "a2725001183e48bcc551b3caeaef3a8d58f0ddbdef966d8b246fcab0690835ae",
+              "line": 79
+            },
+            {
+              "path": "src/mcp/server/lowlevel/server.py",
+              "anchor": "def call_tool(",
+              "grade": 3,
+              "file_sha256": "7b9272d29fc18a633ec0cd0d22b4c50d124f108b812fc3edbb2dbda4ba8e5416",
+              "line": 383
+            },
+            {
+              "path": "src/mcp/types.py",
+              "anchor": "class Tool(BaseModel):",
+              "grade": 2,
+              "file_sha256": "2bbc5e3969cec3ef9588304103e27c4417b737cc5cebfdf47476b8fa2ac945e2",
+              "line": 755
+            }
+          ]
+        },
+        {
+          "area": "tools-and-integrations",
+          "description": "Client and server stdio/SSE/streamable HTTP transport adapters",
+          "judgments": [
+            {
+              "path": "src/mcp/client/stdio/__init__.py",
+              "anchor": "async def stdio_client(",
+              "grade": 3,
+              "file_sha256": "22c1326d27284e07d99558daf24011ce0ab25cbc8cf97f5422d2b4821a0c1865",
+              "line": 97
+            },
+            {
+              "path": "src/mcp/client/sse.py",
+              "anchor": "async def sse_client(",
+              "grade": 3,
+              "file_sha256": "3f7a3cb61c36e3a3a6aec7ebcf4729d0d4fcb09092785ba5b93ece4514254132",
+              "line": 24
+            },
+            {
+              "path": "src/mcp/client/streamable_http.py",
+              "anchor": "async def streamablehttp_client(",
+              "grade": 3,
+              "file_sha256": "8a80b68d6d82c1c1769ca96880dbb8aa7a43f26f479c6025f463c21771895414",
+              "line": 404
+            },
+            {
+              "path": "src/mcp/server/stdio.py",
+              "anchor": "async def stdio_server(",
+              "grade": 3,
+              "file_sha256": "e6c79c68ffce53d8c76dab8b73414b976f0871958989a048cf39c9aaa99e0fa8",
+              "line": 34
+            },
+            {
+              "path": "src/mcp/server/sse.py",
+              "anchor": "class SseServerTransport:",
+              "grade": 3,
+              "file_sha256": "a81348a1ecd03ffc26098ce2cf53d523946e66b6f8d6ea3cfc9743a35a9d297d",
+              "line": 60
+            },
+            {
+              "path": "src/mcp/server/streamable_http.py",
+              "anchor": "class StreamableHTTPServerTransport:",
+              "grade": 3,
+              "file_sha256": "124eba722cc242ee492d43ec2f486b92faf8d96639b7e8675f71f913e9adc1a1",
+              "line": 117
+            }
+          ]
+        },
+        {
+          "area": "state-and-storage",
+          "description": "JSON-RPC request correlation and session lifecycle state",
+          "judgments": [
+            {
+              "path": "src/mcp/shared/session.py",
+              "anchor": "class BaseSession(",
+              "grade": 3,
+              "file_sha256": "45f7a354efef5c7385aebf9ed9cd4163e21a5caf304ce5443a72dcc757680122",
+              "line": 159
+            },
+            {
+              "path": "src/mcp/server/session.py",
+              "anchor": "class ServerSession(",
+              "grade": 3,
+              "file_sha256": "42325a908a10d874d235392b2c96f8419d3a3d28e2dc68ef1888f8438afa3633",
+              "line": 71
+            },
+            {
+              "path": "src/mcp/client/session.py",
+              "anchor": "class ClientSession(",
+              "grade": 2,
+              "file_sha256": "a2725001183e48bcc551b3caeaef3a8d58f0ddbdef966d8b246fcab0690835ae",
+              "line": 79
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "httpx",
+      "repository": "encode/httpx",
+      "tag": "0.28.1",
+      "commit": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+      "split": "holdout",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "Sync/async request send flow and network transport",
+          "judgments": [
+            {
+              "path": "httpx/_client.py",
+              "anchor": "class Client(",
+              "grade": 3,
+              "file_sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+              "line": 594
+            },
+            {
+              "path": "httpx/_transports/default.py",
+              "anchor": "class HTTPTransport(",
+              "grade": 3,
+              "file_sha256": "03379a454c95c0271c4f2c8d25ec437f49f57457f3cf2769748420bf0ecf2e79",
+              "line": 135
+            },
+            {
+              "path": "httpx/_api.py",
+              "anchor": "def request(",
+              "grade": 2,
+              "file_sha256": "aff660b388c8a5c3c92ea2b975b6d26b2aa8fe254c2856b164277ea0e1f12c4b",
+              "line": 39
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Client/model/transport abstraction boundaries",
+          "judgments": [
+            {
+              "path": "httpx/_client.py",
+              "anchor": "class BaseClient:",
+              "grade": 3,
+              "file_sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+              "line": 188
+            },
+            {
+              "path": "httpx/_transports/base.py",
+              "anchor": "class BaseTransport:",
+              "grade": 3,
+              "file_sha256": "9194bf54c6d58987c5e7bd29a205022756ee973fb26df2f9d4faacf7292d79b5",
+              "line": 14
+            },
+            {
+              "path": "httpx/_models.py",
+              "anchor": "class Request:",
+              "grade": 2,
+              "file_sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+              "line": 382
+            }
+          ]
+        },
+        {
+          "area": "tools-and-integrations",
+          "description": "Network, ASGI, WSGI and mock transport adapters",
+          "judgments": [
+            {
+              "path": "httpx/_transports/default.py",
+              "anchor": "class HTTPTransport(",
+              "grade": 3,
+              "file_sha256": "03379a454c95c0271c4f2c8d25ec437f49f57457f3cf2769748420bf0ecf2e79",
+              "line": 135
+            },
+            {
+              "path": "httpx/_transports/asgi.py",
+              "anchor": "class ASGITransport(",
+              "grade": 3,
+              "file_sha256": "1d17e20d830fb78c101f6805807660e1cfa2dec6e5a3a6cbe464ea7044fec73f",
+              "line": 63
+            },
+            {
+              "path": "httpx/_transports/wsgi.py",
+              "anchor": "class WSGITransport(",
+              "grade": 3,
+              "file_sha256": "35c3d7dd76a9fc4c0215958efce692c9036e227098c7540c35b3bc1807a2ea36",
+              "line": 44
+            },
+            {
+              "path": "httpx/_transports/mock.py",
+              "anchor": "class MockTransport(",
+              "grade": 3,
+              "file_sha256": "3d3a34779ebb4484d7c46ae48ba90deffebbc300317f088c0dcb972626428c4a",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "area": "configuration-and-deployment",
+          "description": "Timeout/pool/proxy configuration and package metadata",
+          "judgments": [
+            {
+              "path": "httpx/_config.py",
+              "anchor": "class Timeout:",
+              "grade": 3,
+              "file_sha256": "a4fa7653ec2271f70ab05f8a6111352d876dddee84446788a1767c1a3a372d67",
+              "line": 72
+            },
+            {
+              "path": "pyproject.toml",
+              "anchor": "[build-system]",
+              "grade": 2,
+              "file_sha256": "df6ead82c82909bacc1f54fa0de8edc52dab17742d548d41c284506e3c05706f",
+              "line": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "typer",
+      "repository": "fastapi/typer",
+      "tag": "0.16.0",
+      "commit": "9138340f90258c9ef42a5159fc6bebc7373dbdf8",
+      "split": "holdout",
+      "queries": [
+        {
+          "area": "execution-flow",
+          "description": "Typer registration to Click command/group construction and invocation",
+          "judgments": [
+            {
+              "path": "typer/main.py",
+              "anchor": "def get_command(",
+              "grade": 3,
+              "file_sha256": "5296f686b5e2772cc2912650e417438a91b7738291539bfb2fe7d5fbd6f5f4cc",
+              "line": 353
+            },
+            {
+              "path": "typer/core.py",
+              "anchor": "class TyperCommand(",
+              "grade": 3,
+              "file_sha256": "4ec76da0960e39ae3eb29a646326ec01b2c9ea0377109c8f497509bb989be6b0",
+              "line": 633
+            },
+            {
+              "path": "typer/cli.py",
+              "anchor": "def main(",
+              "grade": 2,
+              "file_sha256": "61a5e90ee77bc11b430ac26c5a41352f404f5a1a481c068f6ef64d2d327ce78c",
+              "line": 314
+            }
+          ]
+        },
+        {
+          "area": "architecture-and-modules",
+          "description": "Typer API, Click wrappers and registration models",
+          "judgments": [
+            {
+              "path": "typer/main.py",
+              "anchor": "class Typer:",
+              "grade": 3,
+              "file_sha256": "5296f686b5e2772cc2912650e417438a91b7738291539bfb2fe7d5fbd6f5f4cc",
+              "line": 129
+            },
+            {
+              "path": "typer/core.py",
+              "anchor": "class TyperGroup(",
+              "grade": 3,
+              "file_sha256": "4ec76da0960e39ae3eb29a646326ec01b2c9ea0377109c8f497509bb989be6b0",
+              "line": 715
+            },
+            {
+              "path": "typer/models.py",
+              "anchor": "class CommandInfo:",
+              "grade": 2,
+              "file_sha256": "43abfd05062eb4d947e388bb7e7d186d9f8e7915ec8226f5a3fb51e204e6aa8c",
+              "line": 85
+            }
+          ]
+        },
+        {
+          "area": "tools-and-integrations",
+          "description": "Shell completion and Rich terminal integration",
+          "judgments": [
+            {
+              "path": "typer/completion.py",
+              "anchor": "def get_completion_inspect_parameters(",
+              "grade": 3,
+              "file_sha256": "775022a6daec13051e48f41a200e688afe13dd7cb7303ab9a375488cadfd41e8",
+              "line": 22
+            },
+            {
+              "path": "typer/_completion_shared.py",
+              "anchor": "def get_completion_script(",
+              "grade": 3,
+              "file_sha256": "e2514e5215d2af2d9b21947d6a5ed4ab7de2b69812ce0e9e6a0aae032b0d98e1",
+              "line": 82
+            },
+            {
+              "path": "typer/_completion_classes.py",
+              "anchor": "class BashComplete(",
+              "grade": 3,
+              "file_sha256": "3f1f5b579e98e09fc5f52fec508da23e9521fe2fbe0a1a1cc6b9381c0badd871",
+              "line": 42
+            },
+            {
+              "path": "typer/rich_utils.py",
+              "anchor": "def rich_format_help(",
+              "grade": 3,
+              "file_sha256": "b2fca04d34943acf782b7aff54d9e63233b518e5c655ad06a97e7d93673beda5",
+              "line": 548
+            }
+          ]
+        },
+        {
+          "area": "configuration-and-deployment",
+          "description": "Package/build and documentation tool configuration",
+          "judgments": [
+            {
+              "path": "pyproject.toml",
+              "anchor": "[build-system]",
+              "grade": 3,
+              "file_sha256": "15f74ae7ba03cdb480445441501d43e7dc480a957387e57c597b5926b20c6d42",
+              "line": 1
+            },
+            {
+              "path": "mkdocs.yml",
+              "anchor": "site_name:",
+              "grade": 2,
+              "file_sha256": "2a170d8de9e9e60f1cbd312423962e7ecf181061d2da4729491d3fb3631790f0",
+              "line": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "annotation_review": "Independent blind agent source review before any ranking run: repaired generic completion anchors; added Scaffold, build script, low-level MCP APIs/protocol and HTTPX public API; aligned shell-adapter grades. No human/exhaustive relevance claim."
+}

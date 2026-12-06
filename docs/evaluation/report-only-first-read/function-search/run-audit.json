@@ -1,0 +1,863 @@
+{
+  "reports": {
+    "aider": {
+      "current": {
+        "report_sha256": "30921768c2c903449cd46b77748d8e60b5272678bdc3fcfc5998487312bda9d9",
+        "source_hash": "443f15b607bb1ab1c9be415c72a3c34b5b52535afc4c77be6a1f8ce905c6db05",
+        "commit": "fcf83cb9eecd0afcf0cc53b24bffe171f52251fe",
+        "sections": 11,
+        "areas": 8,
+        "quality": {
+          "warnings": [],
+          "critical_errors": []
+        },
+        "responses": 7,
+        "tokens_in": 99190,
+        "tokens_out": 16792,
+        "estimated_usd": 0.3634215,
+        "actions": [
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/main.py",
+              "start_line": 1,
+              "end_line": 240
+            },
+            "size": 6595
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/models.py",
+              "start_line": 477,
+              "end_line": 716
+            },
+            "size": 8084
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/sendchat.py",
+              "start_line": 95,
+              "end_line": 334
+            },
+            "size": 516
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/scrape.py",
+              "start_line": 17,
+              "end_line": 256
+            },
+            "size": 7286
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/scrape.py",
+              "start_line": 69,
+              "end_line": 308
+            },
+            "size": 6277
+          },
+          {
+            "tool": "locate_files",
+            "args": {
+              "question": "main CLI model selection Coder.create and run; EditBlockCoder get_edits apply_edits",
+              "include_evidence": true,
+              "scope": "function"
+            },
+            "size": 2647
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/coders/base_coder.py",
+              "start_line": 1155,
+              "end_line": 1227
+            },
+            "size": 2542
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/coders/base_coder.py",
+              "start_line": 1751,
+              "end_line": 1817
+            },
+            "size": 1902
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/coders/editblock_coder.py",
+              "start_line": 12,
+              "end_line": 83
+            },
+            "size": 2302
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/coders/base_coder.py",
+              "start_line": 584,
+              "end_line": 799
+            },
+            "size": 7748
+          }
+        ]
+      },
+      "file": {
+        "report_sha256": "40d9c68a825e278a7c1959a37f8ef212f4507b4dea1974e43722b7f01958f343",
+        "source_hash": "443f15b607bb1ab1c9be415c72a3c34b5b52535afc4c77be6a1f8ce905c6db05",
+        "commit": "fcf83cb9eecd0afcf0cc53b24bffe171f52251fe",
+        "sections": 11,
+        "areas": 8,
+        "quality": {
+          "warnings": [],
+          "critical_errors": []
+        },
+        "responses": 7,
+        "tokens_in": 94380,
+        "tokens_out": 15735,
+        "estimated_usd": 0.3432315,
+        "actions": [
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/main.py",
+              "start_line": 1,
+              "end_line": 240
+            },
+            "size": 6595
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/models.py",
+              "start_line": 477,
+              "end_line": 716
+            },
+            "size": 8084
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/sendchat.py",
+              "start_line": 95,
+              "end_line": 334
+            },
+            "size": 516
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/scrape.py",
+              "start_line": 17,
+              "end_line": 256
+            },
+            "size": 7286
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "aider/scrape.py",
+              "start_line": 69,
+              "end_line": 308
+            },
+            "size": 6277
+          },
+          {
+            "tool": "locate_files",
+            "args": {
+              "question": "main Coder.create coder.run send_message apply_updates auto_commit editblock",
+              "include_evidence": false,
+              "scope": "file"
+            },
+            "size": 276
+          },
+          {
+            "tool": "locate_files",
+            "args": {
+              "question": "base coder send_message apply_updates auto_commit diff editblock and fresh files repo map",
+              "include_evidence": true,
+              "scope": "file"
+            },
+            "size": 5014
+          }
+        ]
+      }
+    },
+    "browser": {
+      "current": {
+        "report_sha256": "0c24c9b73586d2209cde40c287846f6b458a0b12772682648c341278407358b0",
+        "source_hash": "f9ec83d52e2cdd2708ce18d55d970b1500fd252f5cda9aba766a9ee705b76b71",
+        "commit": "eb3a82a87d32605abe30041271023cb2b6cd5dc5",
+        "sections": 11,
+        "areas": 8,
+        "quality": {
+          "warnings": [],
+          "critical_errors": []
+        },
+        "responses": 7,
+        "tokens_in": 109533,
+        "tokens_out": 16360,
+        "estimated_usd": 0.3797875,
+        "actions": [
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/agent/service.py",
+              "start_line": 123,
+              "end_line": 362
+            },
+            "size": 10171
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/llm/openai/chat.py",
+              "start_line": 37,
+              "end_line": 276
+            },
+            "size": 7649
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/controller/service.py",
+              "start_line": 49,
+              "end_line": 288
+            },
+            "size": 9824
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/mcp/client.py",
+              "start_line": 47,
+              "end_line": 286
+            },
+            "size": 7404
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/mcp/client.py",
+              "start_line": 47,
+              "end_line": 286
+            },
+            "size": 7404
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/llm/openai/chat.py",
+              "start_line": 37,
+              "end_line": 276
+            },
+            "size": 7649
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/llm/openai/chat.py",
+              "start_line": 37,
+              "end_line": 276
+            },
+            "size": 7649
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/logging_config.py",
+              "start_line": 62,
+              "end_line": 301
+            },
+            "size": 2659
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/config.py",
+              "start_line": 463,
+              "end_line": 702
+            },
+            "size": 443
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/telemetry/service.py",
+              "start_line": 24,
+              "end_line": 263
+            },
+            "size": 2671
+          },
+          {
+            "tool": "locate_files",
+            "args": {
+              "question": "MCPClient register_to_controller connect disconnect and bound tool execution",
+              "include_evidence": true,
+              "scope": "function"
+            },
+            "size": 4528
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/utils.py",
+              "start_line": 325,
+              "end_line": 564
+            },
+            "size": 8153
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/controller/service.py",
+              "start_line": 49,
+              "end_line": 288
+            },
+            "size": 9824
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/agent/views.py",
+              "start_line": 28,
+              "end_line": 267
+            },
+            "size": 7652
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/tokens/service.py",
+              "start_line": 46,
+              "end_line": 285
+            },
+            "size": 8488
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/agent/views.py",
+              "start_line": 70,
+              "end_line": 309
+            },
+            "size": 7853
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/agent/views.py",
+              "start_line": 305,
+              "end_line": 544
+            },
+            "size": 8998
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/agent/message_manager/service.py",
+              "start_line": 95,
+              "end_line": 334
+            },
+            "size": 9416
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/agent/prompts.py",
+              "start_line": 15,
+              "end_line": 254
+            },
+            "size": 10227
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "browser_use/mcp/client.py",
+              "start_line": 80,
+              "end_line": 340
+            },
+            "size": 8420
+          }
+        ]
+      }
+    },
+    "crew": {
+      "current": {
+        "report_sha256": "1fe59b762a2238b9377dd227efa601158c1d8a5048c9ceb7fc5b19fc591ce5ef",
+        "source_hash": "33549d8115d04bf87fb0377379ed8884c3ae5745d44a17b72e1c78d3da001edb",
+        "commit": "128ce919514bcac76062f36fe14b49eb283eb7dc",
+        "sections": 11,
+        "areas": 8,
+        "quality": {
+          "warnings": [],
+          "critical_errors": []
+        },
+        "responses": 7,
+        "tokens_in": 91828,
+        "tokens_out": 19280,
+        "estimated_usd": 0.3735775,
+        "actions": [
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/task.py",
+              "start_line": 15,
+              "end_line": 254
+            },
+            "size": 8229
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/crew.py",
+              "start_line": 28,
+              "end_line": 267
+            },
+            "size": 10003
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/utilities/logger.py",
+              "start_line": 4,
+              "end_line": 243
+            },
+            "size": 505
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/utilities/rpm_controller.py",
+              "start_line": 10,
+              "end_line": 249
+            },
+            "size": 1605
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/crew.py",
+              "start_line": 241,
+              "end_line": 315
+            },
+            "size": 2365
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/tools/agent_tools.py",
+              "start_line": 1,
+              "end_line": 120
+            },
+            "size": 2540
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/utilities/converter.py",
+              "start_line": 1,
+              "end_line": 130
+            },
+            "size": 3088
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/agents/executor.py",
+              "start_line": 19,
+              "end_line": 235
+            },
+            "size": 8033
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/utilities/instructor.py",
+              "start_line": 7,
+              "end_line": 246
+            },
+            "size": 1507
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/tools/tool_usage.py",
+              "start_line": 24,
+              "end_line": 263
+            },
+            "size": 9865
+          }
+        ]
+      },
+      "file": {
+        "report_sha256": "9575bc72fc231c4552c5ecf5ab62f330f98c345981fc1c16d59882170a8b9d65",
+        "source_hash": "33549d8115d04bf87fb0377379ed8884c3ae5745d44a17b72e1c78d3da001edb",
+        "commit": "128ce919514bcac76062f36fe14b49eb283eb7dc",
+        "sections": 11,
+        "areas": 8,
+        "quality": {
+          "warnings": [],
+          "critical_errors": []
+        },
+        "responses": 7,
+        "tokens_in": 82649,
+        "tokens_out": 16952,
+        "estimated_usd": 0.334818,
+        "actions": [
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/task.py",
+              "start_line": 15,
+              "end_line": 254
+            },
+            "size": 8229
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/crew.py",
+              "start_line": 28,
+              "end_line": 267
+            },
+            "size": 10003
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/utilities/logger.py",
+              "start_line": 4,
+              "end_line": 243
+            },
+            "size": 505
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/utilities/rpm_controller.py",
+              "start_line": 10,
+              "end_line": 249
+            },
+            "size": 1605
+          },
+          {
+            "tool": "locate_files",
+            "args": {
+              "question": "kickoff hierarchical finish format output; delegation AgentTools; task output Converter",
+              "include_evidence": false,
+              "scope": "file"
+            },
+            "size": 254
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/utilities/converter.py",
+              "start_line": 17,
+              "end_line": 256
+            },
+            "size": 2642
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "src/crewai/tools/agent_tools.py",
+              "start_line": 11,
+              "end_line": 250
+            },
+            "size": 2337
+          },
+          {
+            "tool": "locate_files",
+            "args": {
+              "question": "kickoff hierarchical finish format and executor tool usage",
+              "include_evidence": false,
+              "scope": "file"
+            },
+            "size": 301
+          }
+        ]
+      }
+    },
+    "dify": {
+      "current": {
+        "report_sha256": "a2670007ace003f9a3547d551798e0c7e7ae362f3a4d4052e8f20226011a95e0",
+        "source_hash": "e119a228ad915d93d138898511059dbc4412bc58b40ef38d3300852e966191fa",
+        "commit": "25b0a97851c143a9252594d9949f38334a5b06cb",
+        "sections": 11,
+        "areas": 8,
+        "quality": {
+          "warnings": [],
+          "critical_errors": []
+        },
+        "responses": 7,
+        "tokens_in": 104258,
+        "tokens_out": 15360,
+        "estimated_usd": 0.3592375,
+        "actions": [
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "web/app/components/workflow/store.ts",
+              "start_line": 215,
+              "end_line": 454
+            },
+            "size": 316
+          },
+          {
+            "tool": "locate_files",
+            "args": {
+              "question": "useOneStepRun handleRun workflow node draft single run",
+              "include_evidence": true,
+              "scope": "function"
+            },
+            "size": 4955
+          },
+          {
+            "tool": "search_code",
+            "args": {
+              "query": "run_draft_workflow_node("
+            },
+            "size": 584
+          }
+        ]
+      },
+      "file": {
+        "report_sha256": "0b02a201b04ccd227dbf6c86d337e92ff7d22673078284bc159a9731afb4562d",
+        "source_hash": "e119a228ad915d93d138898511059dbc4412bc58b40ef38d3300852e966191fa",
+        "commit": "25b0a97851c143a9252594d9949f38334a5b06cb",
+        "sections": 11,
+        "areas": 8,
+        "quality": {
+          "warnings": [],
+          "critical_errors": []
+        },
+        "responses": 7,
+        "tokens_in": 100743,
+        "tokens_out": 14320,
+        "estimated_usd": 0.3418075,
+        "actions": [
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "web/app/components/workflow/store.ts",
+              "start_line": 215,
+              "end_line": 454
+            },
+            "size": 316
+          },
+          {
+            "tool": "locate_files",
+            "args": {
+              "question": "workflow single node debug useOneStepRun HTTP and app generate mode dispatch",
+              "include_evidence": false,
+              "scope": "file"
+            },
+            "size": 602
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "web/app/components/workflow/nodes/_base/hooks/use-one-step-run.ts",
+              "start_line": 1,
+              "end_line": 210
+            },
+            "size": 7788
+          }
+        ]
+      }
+    },
+    "openhands": {
+      "current": {
+        "report_sha256": "44415208ebbbb9d9f5b472bf2cf38a675a9774525692a1ed2ce33710ef57154f",
+        "source_hash": "10fd240ea3759e9c33ae70064a1e9adb80519f57dde3aa3bc0fa62603b6c30ff",
+        "commit": "2491a3524e9b112ef9fe4d5059161ec3f85cbc69",
+        "sections": 11,
+        "areas": 8,
+        "quality": {
+          "warnings": [],
+          "critical_errors": []
+        },
+        "responses": 7,
+        "tokens_in": 76837,
+        "tokens_out": 16813,
+        "estimated_usd": 0.3189255,
+        "actions": [
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "opendevin/server/listen.py",
+              "start_line": 1,
+              "end_line": 240
+            },
+            "size": 4062
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "opendevin/server/agent/agent.py",
+              "start_line": 1,
+              "end_line": 170
+            },
+            "size": 5918
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "opendevin/action/fileop.py",
+              "start_line": 1,
+              "end_line": 65
+            },
+            "size": 1432
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "opendevin/controller/command_manager.py",
+              "start_line": 1,
+              "end_line": 140
+            },
+            "size": 2563
+          },
+          {
+            "tool": "locate_files",
+            "args": {
+              "question": "AgentController step invokes action.run and broadcasts observations",
+              "include_evidence": true,
+              "scope": "function"
+            },
+            "size": 3448
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "opendevin/server/auth/auth.py",
+              "start_line": 9,
+              "end_line": 248
+            },
+            "size": 656
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "opendevin/files.py",
+              "start_line": 25,
+              "end_line": 264
+            },
+            "size": 548
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "opendevin/action/base.py",
+              "start_line": 47,
+              "end_line": 286
+            },
+            "size": 281
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "opendevin/observation/message.py",
+              "start_line": 8,
+              "end_line": 247
+            },
+            "size": 524
+          },
+          {
+            "tool": "locate_files",
+            "args": {
+              "question": "AgentController.step action execution and start_loop",
+              "include_evidence": true,
+              "scope": "function"
+            },
+            "size": 4586
+          }
+        ]
+      },
+      "file": {
+        "report_sha256": "8ecc9e74ab63e1c001195c36c238eba14b46ff093e8ff99be8c13c78d69ea0dd",
+        "source_hash": "10fd240ea3759e9c33ae70064a1e9adb80519f57dde3aa3bc0fa62603b6c30ff",
+        "commit": "2491a3524e9b112ef9fe4d5059161ec3f85cbc69",
+        "sections": 11,
+        "areas": 8,
+        "quality": {
+          "warnings": [],
+          "critical_errors": []
+        },
+        "responses": 7,
+        "tokens_in": 65903,
+        "tokens_out": 14668,
+        "estimated_usd": 0.2756075,
+        "actions": [
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "opendevin/server/listen.py",
+              "start_line": 1,
+              "end_line": 240
+            },
+            "size": 4062
+          },
+          {
+            "tool": "locate_files",
+            "args": {
+              "question": "workspace file tree get_folder_structure Files selectFile and browser agent action run",
+              "include_evidence": false,
+              "scope": "file"
+            },
+            "size": 300
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "opendevin/server/auth/auth.py",
+              "start_line": 9,
+              "end_line": 248
+            },
+            "size": 656
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "file_path": "opendevin/files.py",
+              "start_line": 25,
+              "end_line": 264
+            },
+            "size": 548
+          },
+          {
+            "tool": "locate_files",
+            "args": {
+              "question": "UI Files selectFile getWorkspace bound calls and code editor",
+              "include_evidence": false,
+              "scope": "file"
+            },
+            "size": 297
+          }
+        ]
+      }
+    }
+  },
+  "assessment": 4,
+  "cost": {
+    "estimated_new_usd": 3.090414,
+    "estimated_cumulative_usd": 15.7441606,
+    "booked_cumulative_usd": 19.6754691,
+    "unsettled_usd": 0.62783,
+    "final_request": {
+      "bytes": 101699,
+      "messages": 2,
+      "cap": 12000,
+      "reserve": 0.3857675
+    },
+    "limit_usd": 20
+  }
+}

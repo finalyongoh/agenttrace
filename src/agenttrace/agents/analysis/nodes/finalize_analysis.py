@@ -11,6 +11,8 @@ from pathlib import Path
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
+from agenttrace.agents.analysis.call_navigation import bound_calls
+from agenttrace.agents.analysis.react_tools import create_react_tools
 from agenttrace.agents.analysis.schemas.result import COMMON_ANALYSIS_AREAS, AnalysisResult
 from agenttrace.agents.analysis.state import AnalysisState
 from agenttrace.config import get_settings
@@ -389,6 +391,123 @@ def _format_evidence_lines(evidence_refs: list[dict]) -> list[str]:
     return lines
 
 
+def _flow_source_context(
+    state: AnalysisState, areas: list[dict], refs: list[dict]
+) -> tuple[str, str]:
+    """Give synthesis the actual implementation and call sites behind flow findings."""
+    directory = state.get("local_repo_dir")
+    if not directory:
+        return "", ""
+    repo_map = state.get("repo_map") or {}
+    files = repo_map.get("files", {})
+    edges = repo_map.get("edges", {})
+    flow = [area for area in areas if area.get("area_id") == "execution-flow"]
+    cited = _section_evidence_refs(flow, {ref["id"]: ref for ref in refs if ref.get("id")}, [])
+    read = create_react_tools(Path(directory), {}, [])[0]
+    windows: list[str] = []
+    notes: list[str] = []
+    seen: set[tuple[str, int]] = set()
+
+    def add(path: str, line: int, label: str, budget: int) -> list[str]:
+        if (path, line) in seen:
+            return []
+        source = read.invoke({"file_path": path, "start_line": line})
+        if not source or source.startswith(("Error", "File not found:")):
+            return []
+        seen.add((path, line))
+        windows.append(f"{label} {path}:{line}\n{source[:budget]}")
+        return source[:budget].splitlines()
+
+    available = set(files)
+    full_read = create_react_tools(Path(directory), {}, [], max_read_chars=None)[0]
+    caller_links = {}
+    for ref in cited[:6]:
+        path = ref.get("path", "")
+        symbol = (ref.get("symbol") or "").rsplit(".", 1)[-1]
+        tags = files.get(path, {}).get("symbol_tags", [])
+        defs = [
+            t for t in tags if t.get("tag_kind") == "definition" and t.get("symbol_name") == symbol
+        ]
+        if len(defs) != 1:
+            continue
+        line = defs[0]["line_start"]
+        if (path, line) in seen:
+            continue
+        source = add(path, line, "Definition", 4200)
+        next_def = min(
+            (
+                t["line_start"]
+                for t in tags
+                if t.get("tag_kind") == "definition" and t["line_start"] > line
+            ),
+            default=line + len(source),
+        )
+        call_lines = sorted(
+            {
+                t["line_start"]
+                for t in tags
+                if t.get("symbol_kind") in {"call", "public_member_call"}
+                and line <= t["line_start"] < min(next_def, line + len(source))
+            }
+        )
+        if call_lines:
+            notes.append(f"**`{symbol}` 정의 부근의 호출** (`{path}:{line}`)")
+            notes.extend(
+                f"- `{path}:{n}` · `{source[n - line].strip()[:180]}`" for n in call_lines[:10]
+            )
+        callers = [
+            p
+            for p, targets in edges.items()
+            if path in targets and p != path and files.get(p, {}).get("category") != "test"
+        ]
+        for caller in sorted(callers, key=lambda p: (-edges[p][path], p)):
+            bindings = files[caller].get("import_bindings", {})
+            if not any(binding["name"] == symbol for binding in bindings.values()):
+                continue
+            if caller not in caller_links:
+                # Parse the full caller once so that calls beyond the preview can be matched.
+                body = full_read.invoke({"file_path": caller})
+                caller_links[caller] = list(
+                    bound_calls(caller, body, 1, files, available, bindings)
+                )
+            match = next(
+                (
+                    link
+                    for link in caller_links[caller]
+                    if link.path == path and link.symbol == symbol
+                ),
+                None,
+            )
+            if match:
+                n = match.line
+                call = add(caller, n, "Import-bound call", 280)
+                if call:
+                    notes.append(
+                        f"- import 경로로 연결되는 호출 · `{caller}:{n}` · `{call[0].strip()[:180]}`"
+                    )
+                break
+    # Launch recipes are a second entrypoint, independent of the primary library call.
+    for path in ("Makefile", "package.json", "pyproject.toml", "Dockerfile"):
+        if path in (state.get("critical_config_paths") or []) and path in files:
+            manifest = add(path, 1, "Root launch/build manifest", 8000)
+            # A literal local module:object gives a navigable startup target.
+            target = ""
+            launch_lines = []
+            for n, raw in enumerate(manifest, 1):
+                if path == "Makefile" and re.fullmatch(r"[\w.-]+:.*", raw):
+                    target = raw.split(":", 1)[0]
+                for module in re.findall(r"\b([a-zA-Z_]\w*(?:\.\w+)+):[a-zA-Z_]\w*", raw):
+                    destination = module.replace(".", "/") + ".py"
+                    if destination in files:
+                        launch_lines.append(
+                            f"- `{path}:{n}` {target} · `{raw.strip()[:220]}` → `{destination}`"
+                        )
+            if launch_lines:
+                notes.extend(["**실행 설정이 가리키는 모듈**", *launch_lines[:5]])
+            break
+    return "\n\n".join(windows)[:32000], "\n".join(notes)
+
+
 def _build_report_sections(
     state: AnalysisState, area_findings: list[dict], evidence_refs: list[dict]
 ) -> tuple[list[dict], int]:
@@ -433,7 +552,7 @@ def _build_report_sections(
             "7. Use markdown formatting: headings (##, ###), bullet points, numbered lists, code blocks for technical terms.\n"
             "8. For section 1 (핵심 요약): Include the project name, what it does, target audience, key technologies, and a brief overview of the architecture.\n"
             "9. For section 3 (핵심 기능): List 4-6 specific features. For each feature, describe what it does, which file/function implements it, and how it works.\n"
-            "10. For section 4 (전체 동작 방식): Describe the step-by-step execution flow with specific function/file references. Explain how data flows through the system.\n"
+            "10. For section 4 (전체 동작 방식): Describe the step-by-step execution flow with specific function/file references. Preserve the ordered caller, callee, arguments or state change, and observed branches from execution-flow findings. Quote concrete call expressions from the source windows. Show the call into the function and the call it makes, with both paths and the value passed. Check receivers. Explain startup separately: name the actual build commands, what artifact they produce, the process launch target and its initialization. Keep gaps explicit.\n"
             "11. For section 5 (아키텍처): Describe each major module/package and its responsibility. Explain how modules interact with each other.\n"
             "12. For section 7 (중요한 코드): List 4-6 key files with their full paths and describe what each file does in detail.\n"
             "13. For section 8 (설치·실행): Include specific commands (npm install, npx, docker, etc.), configuration steps, environment variables, and requirements.\n"
@@ -448,6 +567,7 @@ def _build_report_sections(
             "{readme}\n\n"
             "Verified Area Findings:\n"
             "{area_findings}\n\n"
+            "Actual definition, candidate caller and startup source windows:\n{flow_source}\n\n"
             "Evidence References:\n"
             "{evidence_refs}\n"
         )
@@ -459,10 +579,12 @@ def _build_report_sections(
             ]
         )
 
+        flow_source, flow_notes = _flow_source_context(state, area_findings, evidence_refs)
         prompt_value = prompt.invoke(
             {
                 "readme": readme[:40000],
                 "area_findings": area_findings_str,
+                "flow_source": flow_source,
                 "evidence_refs": evidence_refs_str,
             }
         )
@@ -533,6 +655,8 @@ def _build_report_sections(
         for sec in final_sections:
             sid = sec.get("section_id")
             sec["mermaid_diagram"] = mermaid_results.get(sid)
+            if sid == 4 and flow_notes:
+                sec["body_markdown"] += "\n\n### 소스에서 따라갈 위치\n\n" + flow_notes
 
         return final_sections, mermaid_ms
 

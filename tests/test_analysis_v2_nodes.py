@@ -1264,3 +1264,68 @@ def test_finalize_model_config_defaults():
     settings = get_settings()
     assert settings.finalize_model_timeout == 90
     assert settings.finalize_model_max_tokens == 8192
+
+
+def test_synthesis_sees_actual_definition_and_call_site_across_files(tmp_path):
+    from agenttrace.agents.analysis.nodes.finalize_analysis import _flow_source_context
+    from agenttrace.agents.analysis.repo_map import build_repo_map
+
+    files = {
+        "engine.py": "def unrelated(): pass\n"
+        + "# filler\n" * 200
+        + "def dispatch(job):\n    return worker.submit(job)\n",
+        "main.py": "from engine import dispatch\ndef run(job):\n    return dispatch(job)\n",
+    }
+    for path, content in files.items():
+        (tmp_path / path).write_text(content)
+    state: LegacyAnalysisState = {
+        "local_repo_dir": str(tmp_path),
+        "repo_map": build_repo_map([{"path": p, "content": c} for p, c in files.items()]),
+    }
+    areas = [{"area_id": "execution-flow", "findings": [{"evidence_refs": ["hop"]}]}]
+    refs = [{"id": "hop", "symbol": "dispatch", "path": "engine.py", "line_start": 1}]
+    context, _ = _flow_source_context(state, areas, refs)
+    assert "engine.py:202" in context and "worker.submit(job)" in context
+    assert "main.py:3" in context and "return dispatch(job)" in context
+    assert "unrelated" not in context
+
+
+def test_execution_section_keeps_actual_call_lines_even_when_model_omits_them(tmp_path):
+    from agenttrace.agents.analysis.nodes.finalize_analysis import _flow_source_context
+    from agenttrace.agents.analysis.repo_map import build_repo_map
+
+    files = {
+        "engine.py": "def dispatch(job):\n    return worker.submit(job)\n",
+        "main.py": "from engine import dispatch\ndef run(job):\n    return dispatch(job)\n",
+    }
+    for path, code in files.items():
+        (tmp_path / path).write_text(code)
+    state: LegacyAnalysisState = {
+        "local_repo_dir": str(tmp_path),
+        "repo_map": build_repo_map([{"path": p, "content": c} for p, c in files.items()]),
+    }
+    areas = [{"area_id": "execution-flow", "findings": [{"evidence_refs": ["ref"]}]}]
+    refs = [{"id": "ref", "symbol": "dispatch", "path": "engine.py"}]
+    _, notes = _flow_source_context(state, areas, refs)
+    assert "engine.py:2" in notes and "return worker.submit(job)" in notes
+    assert "main.py:3" in notes and "return dispatch(job)" in notes
+
+
+def test_synthesis_does_not_attach_same_named_method_on_another_receiver(tmp_path):
+    from agenttrace.agents.analysis.nodes.finalize_analysis import _flow_source_context
+    from agenttrace.agents.analysis.repo_map import build_repo_map
+
+    sources = {
+        "engine.py": "def start(): pass\ndef finish(): pass\n",
+        "main.py": "from engine import finish\nfinish()\nother.start()\n",
+    }
+    for path, content in sources.items():
+        (tmp_path / path).write_text(content)
+    state: LegacyAnalysisState = {
+        "local_repo_dir": str(tmp_path),
+        "repo_map": build_repo_map([{"path": p, "content": s} for p, s in sources.items()]),
+    }
+    areas = [{"area_id": "execution-flow", "findings": [{"evidence_refs": ["ref"]}]}]
+    refs = [{"id": "ref", "symbol": "start", "path": "engine.py"}]
+    _, notes = _flow_source_context(state, areas, refs)
+    assert "other.start()" not in notes

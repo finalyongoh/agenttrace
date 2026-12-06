@@ -1,12 +1,19 @@
 from __future__ import annotations
 
 import math
-import posixpath
-import re
 from collections import Counter, defaultdict
 from typing import Any, TypedDict
 
-from agenttrace.agents.analysis.symbol_extractor import extract_symbols_tree_sitter
+from agenttrace.agents.analysis.area_ranking import DEFAULT_RELEVANCE_WEIGHT, blend_area_scores
+from agenttrace.agents.analysis.import_bindings import (
+    ImportBinding,
+    extract_import_bindings,
+    resolve_module,
+)
+from agenttrace.agents.analysis.symbol_extractor import (
+    extract_public_callables,
+    extract_symbols_tree_sitter,
+)
 
 AREA_SEEDS: dict[str, set[str]] = {
     "project-purpose": {"readme", "overview", "purpose", "about"},
@@ -19,11 +26,6 @@ AREA_SEEDS: dict[str, set[str]] = {
     "examples-and-tests": {"test", "spec", "example", "fixture", "demo"},
 }
 
-IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
-IMPORT_RE = re.compile(
-    r"(?:from\s+['\"]([^'\"]+)['\"]|import\s+['\"]([^'\"]+)['\"]|from\s+\S+\s+import\s+([A-Za-z_][A-Za-z0-9_\.]*))"
-)
-
 
 class ExtractedSymbols(TypedDict):
     definitions: list[str]
@@ -31,6 +33,8 @@ class ExtractedSymbols(TypedDict):
     references_raw: list[str]
     imports: list[str]
     symbol_tags: list[dict[str, Any]]
+    import_bindings: dict[str, ImportBinding]
+    public_callables: list[str]
 
 
 def extract_symbols(path: str, content: str) -> ExtractedSymbols:
@@ -40,12 +44,17 @@ def extract_symbols(path: str, content: str) -> ExtractedSymbols:
     references = sorted({t.symbol_name for t in ref_tags})
     # 중복 포함 참조 리스트 (간선 가중치 참조 횟수 계산용)
     references_with_duplicates = [t.symbol_name for t in ref_tags]
+    bindings = extract_import_bindings(path, content)
     return {
         "definitions": definitions,
         "references": references,
         "references_raw": references_with_duplicates,
-        "imports": sorted(_extract_imports(content)),
+        "imports": sorted(
+            {binding["module"] for key, binding in bindings.items() if not key.startswith("@call:")}
+        ),
+        "import_bindings": bindings,
         "symbol_tags": [t.model_dump() for t in tags],
+        "public_callables": extract_public_callables(path, content),
     }
 
 
@@ -70,10 +79,13 @@ def build_repo_map(
             "references": symbols["references"],
             "references_raw": symbols.get("references_raw", symbols["references"]),
             "imports": symbols["imports"],
+            "import_bindings": symbols["import_bindings"],
+            "symbol_tags": symbols["symbol_tags"],
+            "public_callables": symbols["public_callables"],
             "category": _category(path),
         }
         for symbol in symbols["definitions"]:
-            definitions_by_symbol[symbol.lower()].add(path)
+            definitions_by_symbol[symbol].add(path)
 
     mentioned_idents_set = {i.lower() for i in (mentioned_idents or [])}
     mentioned_fnames_set = set(mentioned_fnames or [])
@@ -94,7 +106,7 @@ def build_repo_map(
     )
 
     area_file_ranks = {
-        area_id: _rank_files(files, edges, seeds, personalization=personalization)
+        area_id: _rank_files(files, edges, seeds, personalization=personalization, area_id=area_id)
         for area_id, seeds in AREA_SEEDS.items()
     }
 
@@ -107,7 +119,9 @@ def build_repo_map(
         "area_file_ranks": area_file_ranks,
         "definition_ranks": {
             f"{path}::{symbol}": score
-            for (path, symbol), score in sorted(definition_ranks.items(), key=lambda x: -x[1])
+            for (path, symbol), score in sorted(
+                definition_ranks.items(), key=lambda x: (-x[1], x[0])
+            )
         },
     }
 
@@ -148,7 +162,7 @@ def _edge_weight(
     if symbol.startswith("_"):
         weight *= 0.1
     # §8.4 5개 초과 파일 정의 ×0.1
-    if len(definitions_by_symbol.get(symbol.lower(), set())) > 5:
+    if len(definitions_by_symbol.get(symbol, set())) > 5:
         weight *= 0.1
     # §8.5 현재 대화 파일 참조 ×50
     if source_path in chat_file_paths:
@@ -173,13 +187,30 @@ def _build_edges(
     for source_path, data in files.items():
         # Count references per symbol (중복 포함 raw 리스트 사용)
         ref_counts: Counter[str] = Counter(data.get("references_raw", data["references"]))
+        qualified_counts: Counter[str] = Counter()
+        for key, imported in data.get("import_bindings", {}).items():
+            if key.startswith("@call:"):
+                qualified_counts[key.rsplit(".", 1)[-1]] += imported.get("calls", 0)
         for reference in data["references"]:
-            for target_path in definitions_by_symbol.get(reference.lower(), set()):
+            count = ref_counts[reference] - qualified_counts[reference]
+            if count <= 0:
+                continue
+            binding = data.get("import_bindings", {}).get(reference)
+            if binding is not None:
+                target = _resolve_bound_symbol(source_path, binding, files, available_paths, set())
+                candidates = {target} if target else set()
+            elif reference in data["definitions"]:
+                candidates = set()
+            else:
+                candidates = definitions_by_symbol.get(reference, set())
+                if len(candidates) > 1:
+                    candidates = set()  # Ambiguous names are not resolved dependencies.
+            for target_path in sorted(candidates):
                 if target_path == source_path:
                     continue
                 weight = _edge_weight(
                     reference,
-                    ref_counts[reference],
+                    count,
                     mentioned_idents=mentioned_idents,
                     chat_file_paths=chat_file_paths,
                     source_path=source_path,
@@ -187,9 +218,27 @@ def _build_edges(
                 )
                 edges[source_path][target_path] = edges[source_path].get(target_path, 0.0) + weight
         for import_target in data.get("imports", []):
-            target_path = _resolve_import_path(source_path, import_target, available_paths)
+            target_path = resolve_module(source_path, import_target, available_paths)
             if target_path and target_path != source_path:
                 edges[source_path][target_path] = edges[source_path].get(target_path, 0.0) + 1.0
+        for binding in data.get("import_bindings", {}).values():
+            if not binding["name"]:
+                continue
+            target_path = _resolve_bound_symbol(source_path, binding, files, available_paths, set())
+            if target_path and target_path != source_path:
+                weight = (
+                    _edge_weight(
+                        binding["name"],
+                        binding.get("calls", 0),
+                        mentioned_idents=mentioned_idents,
+                        chat_file_paths=chat_file_paths,
+                        source_path=source_path,
+                        definitions_by_symbol=definitions_by_symbol,
+                    )
+                    if binding.get("calls")
+                    else 1.0
+                )
+                edges[source_path][target_path] = edges[source_path].get(target_path, 0.0) + weight
 
     # §7.4: 참조가 없는 정의에 self-edge (weight=0.1)
     for path in files:
@@ -199,39 +248,38 @@ def _build_edges(
     return edges
 
 
-def _extract_imports(content: str) -> set[str]:
-    imports: set[str] = set()
-    for match in IMPORT_RE.findall(content):
-        target = next((part for part in match if part), "")
-        if target:
-            imports.add(target)
-    return imports
-
-
-def _resolve_import_path(
-    source_path: str, import_target: str, available_paths: set[str]
+def _resolve_bound_symbol(
+    source: str,
+    binding: ImportBinding,
+    files: dict[str, dict[str, Any]],
+    available: set[str],
+    visited: set[tuple[str, str, str]],
 ) -> str | None:
-    if not import_target.startswith("."):
+    marker = (source, binding["module"], binding["name"])
+    if marker in visited:
         return None
-    source_dir = posixpath.dirname(source_path)
-    base = posixpath.normpath(posixpath.join(source_dir, import_target))
-    candidates = [
-        base,
-        f"{base}.ts",
-        f"{base}.tsx",
-        f"{base}.js",
-        f"{base}.jsx",
-        f"{base}.py",
-        posixpath.join(base, "index.ts"),
-        posixpath.join(base, "index.tsx"),
-        posixpath.join(base, "index.js"),
-        posixpath.join(base, "index.jsx"),
-        posixpath.join(base, "__init__.py"),
-    ]
-    for candidate in candidates:
-        if candidate in available_paths:
-            return candidate
-    return None
+    visited.add(marker)
+    target = resolve_module(source, binding["module"], available)
+    if target is None:
+        # `from package import submodule` can bind a module rather than a symbol.
+        if source.endswith(".py") and binding["name"]:
+            module = binding["module"]
+            separator = "" if module.endswith(".") else "."
+            return resolve_module(source, module + separator + binding["name"], available)
+        return None
+    name = binding["name"]
+    if not name or name in files[target]["definitions"]:
+        return target
+    forwarded = files[target].get("import_bindings", {}).get(name)
+    if forwarded is not None:
+        return _resolve_bound_symbol(target, forwarded, files, available, visited)
+    if source.endswith(".py"):
+        module = binding["module"]
+        separator = "" if module.endswith(".") else "."
+        child = resolve_module(source, module + separator + name, available)
+        if child is not None:
+            return child
+    return target
 
 
 def _category(path: str) -> str:
@@ -270,6 +318,22 @@ def _build_personalization(
 
 
 def _rank_files(
+    files: dict[str, dict[str, Any]],
+    edges: dict[str, dict[str, float]],
+    seeds: set[str],
+    *,
+    personalization: dict[str, float] | None = None,
+    area_id: str | None = None,
+) -> dict[str, float]:
+    structural = _pagerank_scores(files, edges, seeds, personalization=personalization)
+    if area_id is None or (personalization and any(personalization.values())):
+        return structural
+    return blend_area_scores(
+        files, structural, area_id, seeds=seeds, weight=DEFAULT_RELEVANCE_WEIGHT
+    )
+
+
+def _pagerank_scores(
     files: dict[str, dict[str, Any]],
     edges: dict[str, dict[str, float]],
     seeds: set[str],
@@ -319,15 +383,19 @@ def _rank_definitions(
 ) -> dict[tuple[str, str], float]:
     """파일 PageRank를 정의 단위 점수로 분해. algorithm.md §10."""
     definition_scores: dict[tuple[str, str], float] = defaultdict(float)
+    # Every extracted definition remains eligible even with no inbound call.
+    for path, data in files.items():
+        for symbol in data["definitions"]:
+            definition_scores[(path, symbol)] = file_ranks.get(path, 0.0) / len(data["definitions"])
     for source_path, targets in edges.items():
         total_outgoing = math.fsum(targets.values())
         if total_outgoing <= 0:
             continue
         source_pr = file_ranks.get(source_path, 0.0)
-        source_refs_lower = {r.lower() for r in files.get(source_path, {}).get("references", [])}
+        source_refs = set(files.get(source_path, {}).get("references", []))
         for target_path, weight in targets.items():
             for symbol in files.get(target_path, {}).get("definitions", []):
-                if symbol.lower() in source_refs_lower:
+                if symbol in source_refs:
                     contribution = source_pr * weight / total_outgoing
                     definition_scores[(target_path, symbol)] += contribution
     return dict(definition_scores)
@@ -341,7 +409,7 @@ def _average_file_ranks(area_file_ranks: dict[str, dict[str, float]]) -> dict[st
     for ranks in area_file_ranks.values():
         all_paths.update(ranks.keys())
     avg = {}
-    for path in all_paths:
+    for path in sorted(all_paths):
         scores = [ranks.get(path, 0.0) for ranks in area_file_ranks.values()]
         avg[path] = math.fsum(scores) / len(scores) if scores else 0.0
     return avg

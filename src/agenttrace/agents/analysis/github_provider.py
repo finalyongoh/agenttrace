@@ -65,7 +65,7 @@ def _is_source_file(path: str, size: int) -> bool:
     # Dockerfile 계열
     if "dockerfile" in lower.split("/")[-1]:
         return True
-    return any(lower.endswith(ext) for ext in SOURCE_EXTENSIONS)
+    return any(lower.endswith(ext) for ext in SOURCE_EXTENSIONS) or _is_critical_config(path)
 
 
 # 항상 포함을 보장할 중요 설정 파일 파터는 이름/경로 기준
@@ -200,7 +200,9 @@ class GitHubInputProvider:
         all_blobs = [
             item
             for item in data.get("tree", [])
-            if item["type"] == "blob" and _is_source_file(item["path"], item.get("size", 0))
+            if item["type"] == "blob"
+            and item.get("mode", "100644") in {"100644", "100755"}
+            and _is_source_file(item["path"], item.get("size", 0))
         ]
         blobs = _filter_blobs(all_blobs)
 

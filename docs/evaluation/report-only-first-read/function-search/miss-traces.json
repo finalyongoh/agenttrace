@@ -1,0 +1,213 @@
+{
+  "aider-current": {
+    "area_request_sha256": "8ab9e0fd55a8d7c3b3bd750a5105e476b19f5c184ae30e29b65b4bf5ed1219e9",
+    "report_sha256": "30921768c2c903449cd46b77748d8e60b5272678bdc3fcfc5998487312bda9d9",
+    "paired": true,
+    "misses": {
+      "anchor1": "source",
+      "anchor2": "source",
+      "anchor3": "source",
+      "next_file": "path_absent"
+    },
+    "approved_paths_in_report": [],
+    "literal_witnesses": {
+      "language = get_language(lang)": [],
+      "query.captures(tree.root_node)": [],
+      "nx.pagerank(G": []
+    }
+  },
+  "aider-file": {
+    "area_request_sha256": "03f6107831bbcdf54829c7af14114536f66e7788562e35dcbc0f53c7fdb9e244",
+    "report_sha256": "40d9c68a825e278a7c1959a37f8ef212f4507b4dea1974e43722b7f01958f343",
+    "paired": true,
+    "misses": {
+      "anchor1": "source",
+      "anchor2": "source",
+      "anchor3": "source",
+      "next_file": "path_absent"
+    },
+    "approved_paths_in_report": [],
+    "literal_witnesses": {
+      "language = get_language(lang)": [],
+      "query.captures(tree.root_node)": [],
+      "nx.pagerank(G": []
+    }
+  },
+  "browser-current": {
+    "area_request_sha256": "f24a8b0613f69f8588369f44d5b3c666507dda4e6b366d8acccb054c88288bfe",
+    "report_sha256": "0c24c9b73586d2209cde40c287846f6b458a0b12772682648c341278407358b0",
+    "paired": false,
+    "misses": {},
+    "approved_paths_in_report": [
+      "browser_use/browser/session.py",
+      "browser_use/agent/service.py"
+    ],
+    "literal_witnesses": {
+      "return self.browser_session.browser": [],
+      "await self.browser_session.stop()": [],
+      "if self.browser_profile.keep_alive:": [],
+      "if not self._owns_browser_resources:": []
+    }
+  },
+  "crew-current": {
+    "area_request_sha256": "8fc43db033d73701bbb45ba510b315d066f24fdc53b840243f85186f4d09d70c",
+    "report_sha256": "1fe59b762a2238b9377dd227efa601158c1d8a5048c9ceb7fc5b19fc591ce5ef",
+    "paired": true,
+    "misses": {
+      "anchor3": "area_finding"
+    },
+    "approved_paths_in_report": [
+      "src/crewai/agent.py",
+      "src/crewai/agents/executor.py"
+    ],
+    "literal_witnesses": {
+      "self.agent.plan(": [
+        "windows"
+      ],
+      "except OutputParserException as e:": [
+        "windows"
+      ]
+    }
+  },
+  "crew-file": {
+    "area_request_sha256": "9838143acc5a3695534df3923208b40eb05bf4a2f8c44a54ee5fed59dd5e425c",
+    "report_sha256": "9575bc72fc231c4552c5ecf5ab62f330f98c345981fc1c16d59882170a8b9d65",
+    "paired": true,
+    "misses": {
+      "anchor3": "source"
+    },
+    "approved_paths_in_report": [
+      "src/crewai/agent.py",
+      "src/crewai/agents/executor.py"
+    ],
+    "literal_witnesses": {
+      "self.agent.plan(": [],
+      "except OutputParserException as e:": []
+    }
+  },
+  "dify-current": {
+    "area_request_sha256": "b6b863004222749a9c336f88dfe47baed3fdbc6527477b7e6a991a40e7332568",
+    "report_sha256": "a2670007ace003f9a3547d551798e0c7e7ae362f3a4d4052e8f20226011a95e0",
+    "paired": true,
+    "misses": {
+      "topic4": "source",
+      "anchor1": "source",
+      "anchor2": "source",
+      "anchor3": "source",
+      "next_file": "path_absent"
+    },
+    "approved_paths_in_report": [],
+    "literal_witnesses": {
+      "model_instance.invoke_llm(": [],
+      "features.opening?.suggested_questions": [],
+      "suggestedQuestions: config.suggested_questions": [],
+      "!isOpeningStatement || !suggestedQuestions?.length": [],
+      "const setAuthorization": [
+        "preview"
+      ],
+      "singleNodeRun(appId": [
+        "windows",
+        "area",
+        "report"
+      ]
+    }
+  },
+  "dify-file": {
+    "area_request_sha256": "3c7535c1679ea3a259a7c5a12a00d0a3328a07fc375003b03b188713c6319442",
+    "report_sha256": "0b02a201b04ccd227dbf6c86d337e92ff7d22673078284bc159a9731afb4562d",
+    "paired": true,
+    "misses": {
+      "topic4": "source",
+      "anchor1": "source",
+      "anchor2": "source",
+      "anchor3": "source",
+      "next_file": "path_absent",
+      "topic5": "reader"
+    },
+    "approved_paths_in_report": [],
+    "literal_witnesses": {
+      "model_instance.invoke_llm(": [],
+      "features.opening?.suggested_questions": [],
+      "suggestedQuestions: config.suggested_questions": [],
+      "!isOpeningStatement || !suggestedQuestions?.length": [],
+      "const setAuthorization": [
+        "preview"
+      ],
+      "singleNodeRun(appId": [
+        "windows",
+        "report",
+        "reader"
+      ]
+    }
+  },
+  "openhands-current": {
+    "area_request_sha256": "70790cb66994d7ef269691ec058ecce51756314a889d2c3f7408eb392f8c35ae",
+    "report_sha256": "44415208ebbbb9d9f5b472bf2cf38a675a9774525692a1ed2ce33710ef57154f",
+    "paired": true,
+    "misses": {
+      "topic4": "source",
+      "anchor1": "reader",
+      "anchor3": "dependency"
+    },
+    "approved_paths_in_report": [
+      "Makefile",
+      "opendevin/server/listen.py",
+      "frontend/package.json"
+    ],
+    "literal_witnesses": {
+      "self.llm.completion(": [],
+      "npm install": [
+        "preview",
+        "report"
+      ],
+      "npm run make-i18n": [
+        "preview",
+        "report",
+        "reader"
+      ],
+      "uvicorn opendevin.server.listen:app": [
+        "preview",
+        "report",
+        "reader"
+      ],
+      "StaticFiles(directory='./frontend/dist')": [
+        "windows"
+      ]
+    }
+  },
+  "openhands-file": {
+    "area_request_sha256": "1546e5b980c9ab40c064b3dd4fb8747fb6d9225455c220306b68bf20ef30e299",
+    "report_sha256": "8ecc9e74ab63e1c001195c36c238eba14b46ff093e8ff99be8c13c78d69ea0dd",
+    "paired": true,
+    "misses": {
+      "topic4": "source",
+      "anchor2": "reader",
+      "anchor3": "dependency",
+      "next_file": "reader"
+    },
+    "approved_paths_in_report": [
+      "Makefile",
+      "opendevin/server/listen.py",
+      "frontend/package.json"
+    ],
+    "literal_witnesses": {
+      "self.llm.completion(": [],
+      "npm install": [
+        "preview",
+        "report"
+      ],
+      "npm run make-i18n": [
+        "preview",
+        "report",
+        "reader"
+      ],
+      "uvicorn opendevin.server.listen:app": [
+        "preview",
+        "report"
+      ],
+      "StaticFiles(directory='./frontend/dist')": [
+        "windows"
+      ]
+    }
+  }
+}

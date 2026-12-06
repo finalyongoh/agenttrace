@@ -1,0 +1,1722 @@
+{
+  "n": 48,
+  "summary": {
+    "current": {
+      "ndcg10": 0.7071418934433719,
+      "hit1": 0.5208333333333334,
+      "hit10": 0.875,
+      "recall10": 0.875,
+      "span": 0.3333333333333333
+    },
+    "bm25": {
+      "ndcg10": 0.5683207339114791,
+      "hit1": 0.3541666666666667,
+      "hit10": 0.7916666666666666,
+      "recall10": 0.7916666666666666,
+      "span": 0.2708333333333333
+    },
+    "aider": {
+      "ndcg10": 0.12532896251493444,
+      "hit1": 0.041666666666666664,
+      "hit10": 0.25,
+      "recall10": 0.25,
+      "span": 0.125
+    },
+    "functions": {
+      "ndcg10": 0.7134297291088518,
+      "hit1": 0.6041666666666666,
+      "hit10": 0.8333333333333334,
+      "recall10": 0.8333333333333334,
+      "span": 0.6666666666666666
+    }
+  },
+  "lower": {
+    "aider": 0.467825597243309,
+    "bm25": 0.03595451986780848,
+    "current": 0.16666666666666666
+  },
+  "symbol_top1": 16,
+  "passed": true,
+  "records": [
+    {
+      "id": "c95c14ae91a058caf643",
+      "repo": "pyg-team/pytorch_geometric",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.43067655807339306,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.38685280723454163,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "f1f85aae3b50b1b06e07",
+      "repo": "reactive-python/reactpy",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "d179805be6b9fbd69ad4",
+      "repo": "ethereum/web3.py",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "19aca02c86684d7bca8b",
+      "repo": "mlc-ai/mlc-llm",
+      "scores": {
+        "current": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "bdf558d1989393aa38c4",
+      "repo": "python-poetry/poetry",
+      "scores": {
+        "current": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "f5721e1eec14c73945c7",
+      "repo": "openai/openai-python",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "8fbbfab948b8b7c33f64",
+      "repo": "psf/black",
+      "scores": {
+        "current": {
+          "ndcg10": 0.5,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 0.5,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.2890648263178879,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "f8a08425a3849069aca1",
+      "repo": "marshmallow-code/marshmallow",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "17b02fdeab43917d017b",
+      "repo": "sass/node-sass",
+      "scores": {
+        "current": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 0.31546487678572877,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "cc8e97815c457bd890a6",
+      "repo": "ml-explore/mlx",
+      "scores": {
+        "current": {
+          "ndcg10": 0.3010299956639812,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.43067655807339306,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.3010299956639812,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "a25a3251aa45464d34fb",
+      "repo": "ClickHouse/clickhouse-cpp",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "f4f124102d39fe7977be",
+      "repo": "WasmEdge/WasmEdge",
+      "scores": {
+        "current": {
+          "ndcg10": 0.43067655807339306,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 0.43067655807339306,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.43067655807339306,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "4ca5fd45b6e0f242c532",
+      "repo": "skypjack/uvw",
+      "scores": {
+        "current": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "0fa9384b05f823310688",
+      "repo": "oatpp/oatpp",
+      "scores": {
+        "current": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "9f09dcc0fd5fded272ad",
+      "repo": "drogonframework/drogon",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "9d8cfdd570c0e6faa1f9",
+      "repo": "scylladb/seastar",
+      "scores": {
+        "current": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "8f8fb04355b8fc00d7a1",
+      "repo": "palantir/palantir-java-format",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 0.5,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.43067655807339306,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "623c78c46998c1cf061a",
+      "repo": "karatelabs/karate",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "662ebcf4465da5dda95e",
+      "repo": "microsoft/mssql-jdbc",
+      "scores": {
+        "current": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.38685280723454163,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "194c6f634c51c7f2c7fe",
+      "repo": "microsoft/gctoolkit",
+      "scores": {
+        "current": {
+          "ndcg10": 0.43067655807339306,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.38685280723454163,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "cf280a0e6bcf6536c0f4",
+      "repo": "apache/flink-ml",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "ac59ba0e7eb0a076322a",
+      "repo": "GoogleContainerTools/jib",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.3562071871080222,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "6c75070fb9e942fd31fd",
+      "repo": "google/conscrypt",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.31546487678572877,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "512b565e66b71d421e5e",
+      "repo": "google/gson",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.5,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "c1a58df932f33272d45f",
+      "repo": "cheeriojs/cheerio",
+      "scores": {
+        "current": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "592816cafbb60cb46b7e",
+      "repo": "firebase/firebase-admin-node",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "8081e7b5eb24f13ce702",
+      "repo": "openai/openai-node",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "25f2c2dde8f0c14d4fdc",
+      "repo": "mrdoob/three.js",
+      "scores": {
+        "current": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.2890648263178879,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "af80afaae07ae2916276",
+      "repo": "date-fns/date-fns",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "47d480dc3e6c9975a197",
+      "repo": "langchain-ai/langchainjs",
+      "scores": {
+        "current": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.43067655807339306,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "fd79e406d0a00ba58867",
+      "repo": "expressjs/express",
+      "scores": {
+        "current": {
+          "ndcg10": 0.5,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "7b9c6b4cd119324f4509",
+      "repo": "umami-software/umami",
+      "scores": {
+        "current": {
+          "ndcg10": 0.3010299956639812,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 0.31546487678572877,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "352cb350f00f4d897217",
+      "repo": "alacritty/alacritty",
+      "scores": {
+        "current": {
+          "ndcg10": 0.5,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.43067655807339306,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "7df1b24713f019a10ede",
+      "repo": "AFLplusplus/LibAFL",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "d521b81faaf4a59618f3",
+      "repo": "tokio-rs/tracing",
+      "scores": {
+        "current": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.5,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "cab4cd876136bceca79d",
+      "repo": "serde-rs/serde",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "a8dd46dae1c22189b5b8",
+      "repo": "cloudflare/pingora",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 0.2890648263178879,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.38685280723454163,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "d50393cce5983c24f211",
+      "repo": "rust-bakery/nom",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "a9e96cca576f6a18afa2",
+      "repo": "helix-editor/helix",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.43067655807339306,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "a9acca2792860540bd2e",
+      "repo": "seanmonstar/warp",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.5,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "33485d6384659a33bb1d",
+      "repo": "zeromicro/go-zero",
+      "scores": {
+        "current": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "1d726b6f8dc2602388cb",
+      "repo": "nsqio/nsq",
+      "scores": {
+        "current": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.3333333333333333,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "120886defceaaf0cd1a9",
+      "repo": "fatedier/frp",
+      "scores": {
+        "current": {
+          "ndcg10": 0.3010299956639812,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.5,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "33bc68412369b7077654",
+      "repo": "iawia002/lux",
+      "scores": {
+        "current": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    },
+    {
+      "id": "491a6caef1664e36d381",
+      "repo": "schollz/croc",
+      "scores": {
+        "current": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "705263da13c41bc7796f",
+      "repo": "jesseduffield/lazydocker",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "bm25": {
+          "ndcg10": 0.5,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 0
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "cba1985cc5b2c1fcbc52",
+      "repo": "projectdiscovery/nuclei",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 0.6309297535714575,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.0,
+          "hit1": 0,
+          "hit10": 0,
+          "recall10": 0.0,
+          "span": 0
+        },
+        "functions": {
+          "ndcg10": 0.31546487678572877,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": false
+    },
+    {
+      "id": "7fd97fb50c0b8e66561a",
+      "repo": "lima-vm/lima",
+      "scores": {
+        "current": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "bm25": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "aider": {
+          "ndcg10": 0.3562071871080222,
+          "hit1": 0,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        },
+        "functions": {
+          "ndcg10": 1.0,
+          "hit1": 1,
+          "hit10": 1,
+          "recall10": 1.0,
+          "span": 1
+        }
+      },
+      "symbol_top1": true
+    }
+  ]
+}

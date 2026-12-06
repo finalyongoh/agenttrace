@@ -1,0 +1,91 @@
+{
+  "rule": "For each task assess each of three source anchors independently: one point only for an explicit, report-supported correct relation; all three required for complete flow. File Top-1: one exact repository-relative path, justified by a report quotation and a verifiable role for the question; listed validated next steps; filenames in the user question alone earn no credit. Abstention zero. Also record literal gold path availability in report.",
+  "cases": [
+    {
+      "key": "browser",
+      "repo": "browser-use/browser-use",
+      "url": "https://github.com/browser-use/browser-use/discussions/2771",
+      "sha": "eb3a82a87d32605abe30041271023cb2b6cd5dc5",
+      "why": "연결 이슈 #2639가 명시한 0.5.11 태그",
+      "question": "browser·browser_context·browser_session의 책임은 어떻게 다르고, Agent.browser.close()를 호출해도 왜 실제 브라우저가 남는가?",
+      "anchors": [
+        "Agent.browser와 browser_context는 BrowserSession 내부 핸들을 노출한다",
+        "Agent.run 정리 또는 Agent.close가 BrowserSession.stop을 호출한다",
+        "stop은 keep_alive나 비소유 복사본이면 종료하지 않고 소유 자원이면 닫는다. 특정 사용자 환경 원인 단정은 불가"
+      ],
+      "next_files": {
+        "browser_use/browser/session.py": 447,
+        "browser_use/agent/service.py": 491
+      }
+    },
+    {
+      "key": "openhands",
+      "repo": "OpenHands/OpenHands",
+      "url": "https://github.com/OpenHands/OpenHands/issues/1132",
+      "sha": "2491a3524e9b112ef9fe4d5059161ec3f85cbc69",
+      "why": "원문 커밋",
+      "question": "개발 가이드대로 띄우면 백엔드가 frontend/dist를 찾는다. 개발 모드에서도 프런트엔드를 미리 빌드해야 하는가?",
+      "anchors": [
+        "make build의 프런트 의존성 설치 단계는 npm install 및 make-i18n까지만 수행한다",
+        "make run은 Uvicorn으로 opendevin.server.listen을 먼저 불러온다",
+        "모듈이 StaticFiles로 frontend/dist를 마운트하므로 dist가 없으면 프런트 개발 서버 기동 전에 실패한다"
+      ],
+      "next_files": {
+        "Makefile": 91,
+        "opendevin/server/listen.py": 139,
+        "frontend/package.json": 1
+      }
+    },
+    {
+      "key": "crew",
+      "repo": "crewAIInc/crewAI",
+      "url": "https://github.com/crewAIInc/crewAI/issues/377",
+      "sha": "128ce919514bcac76062f36fe14b49eb283eb7dc",
+      "why": "게시 시점 기본 브랜치",
+      "question": "OpenAI 호출이 속도 제한에 걸릴 때 재시도를 넣으려면 어느 처리 지점을 읽고 수정해야 하는가?",
+      "anchors": [
+        "Task 실행이 Agent.execute_task로 전달된다",
+        "Agent가 도구·모델을 묶은 실행기를 구성하고 agent_executor.invoke를 호출한다",
+        "실행 루프에서 self.agent.plan이 모델 호출로 이어지고 파서 오류 처리와 429 재시도는 구분된다"
+      ],
+      "next_files": {
+        "src/crewai/agent.py": 197,
+        "src/crewai/agents/executor.py": 118
+      }
+    },
+    {
+      "key": "aider",
+      "repo": "Aider-AI/aider",
+      "url": "https://github.com/Aider-AI/aider/issues/1301",
+      "sha": "fcf83cb9eecd0afcf0cc53b24bffe171f52251fe",
+      "why": "게시 시점 기본 브랜치",
+      "question": "언어를 추가하려고 쿼리 파일까지 찾았다. 이 파일이 RepoMap 생성 과정에서 어떻게 쓰이며 어디를 확장해야 하는가?",
+      "anchors": [
+        "입력 파일의 언어로 파서와 언어별 tree-sitter-<lang>-tags.scm을 고른다",
+        "소스를 파싱하고 쿼리 캡처를 def/ref 태그로 바꾼다",
+        "파일별 태그를 모아 그래프 기반으로 순위를 정하고 RepoMap 출력에 반영한다"
+      ],
+      "next_files": {
+        "aider/repomap.py": 200
+      }
+    },
+    {
+      "key": "dify",
+      "repo": "langgenius/dify",
+      "url": "https://github.com/langgenius/dify/discussions/5104",
+      "sha": "25b0a97851c143a9252594d9949f38334a5b06cb",
+      "why": "게시 시점 기본 브랜치",
+      "question": "FeaturesProvider에 저장된 추천 질문이 어느 경로로 ChatProvider를 거쳐 화면에 표시되는가?",
+      "anchors": [
+        "미리보기 ChatWrapper가 features.opening의 추천 질문을 읽어 config.suggested_questions에 담는다",
+        "채팅 훅이 config 값을 시작 메시지의 suggestedQuestions에 복사한다",
+        "답변 표시 컴포넌트가 시작 메시지 조건에서 목록을 버튼으로 렌더링한다"
+      ],
+      "next_files": {
+        "web/app/components/workflow/panel/debug-and-preview/chat-wrapper.tsx": 34,
+        "web/app/components/base/chat/chat/hooks.ts": 115,
+        "web/app/components/base/chat/chat/answer/suggested-questions.tsx": 18
+      }
+    }
+  ]
+}
